@@ -1,5 +1,7 @@
 import { getServerSession, type NextAuthOptions } from 'next-auth'
 import GoogleProvider from 'next-auth/providers/google'
+import { redirect } from 'next/navigation'
+import { cache } from 'react'
 
 import { isAdminEmail } from '@/lib/permissions'
 
@@ -27,6 +29,18 @@ export const authOptions: NextAuthOptions = {
 export function getAdminSession() {
   return getServerSession(authOptions)
 }
+
+export const requireAdminPage = cache(async () => {
+  const session = await getAdminSession()
+
+  if (!session) {
+    redirect('/admin/login')
+  }
+
+  if (!isAdminEmail(session.user?.email)) {
+    redirect('/admin/login?error=unauthorized')
+  }
+})
 
 export async function requireAdmin() {
   const session = await getAdminSession()

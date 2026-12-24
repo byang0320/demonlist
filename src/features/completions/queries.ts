@@ -33,7 +33,7 @@ export function getCompletionForAdmin(id: string) {
       videoUrl: true,
       notes: true,
       player: {
-        select: { name: true },
+        select: { name: true, slug: true },
       },
       level: {
         select: { name: true, publishedBy: true },

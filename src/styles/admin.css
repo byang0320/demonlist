@@ -214,7 +214,7 @@
     @apply flex items-center gap-3 border border-white/10 bg-[#0c1120]/70 p-4 text-white transition hover:bg-[#171e35];
   }
 
-  /* Public player-profile link inside the admin player list. */
+  /* Player profile link inside the admin player list. */
   .admin-player-link {
     @apply flex min-w-0 flex-1 items-center gap-4 no-underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25;
   }
@@ -244,7 +244,7 @@
     @apply mt-1 block text-xs text-[#8c97b2];
   }
 
-  /* Edit button beside each admin player record. */
+  /* Edit buttons for player profiles and completion records. */
   .admin-edit-link {
     @apply shrink-0 border border-[#ae9dff]/30 px-3 py-2 text-xs font-bold text-[#c6beff] no-underline transition hover:bg-[#9c8cff]/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25 sm:px-4 sm:text-sm;
   }

@@ -41,7 +41,7 @@ export default async function AdminPlayersPage() {
                 className="admin-player-row"
               >
                 <Link
-                  href={`/players/${player.slug}`}
+                  href={`/admin/players/${player.slug}`}
                   className="admin-player-link"
                 >
                   <span

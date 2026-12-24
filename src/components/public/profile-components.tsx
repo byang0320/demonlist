@@ -87,6 +87,7 @@ function InfoCard({ label, children }: { label: string; children: React.ReactNod
 }
 
 export type PlayerCompletion = {
+  editHref?: string
   times: number
   completedAt: Date | null
   videoUrl: string | null
@@ -128,6 +129,7 @@ type CompletionTableProps = { selection?: CompletionSortSelection } & (
   | {
       type: 'player'
       completions: PlayerCompletion[]
+      showEdit?: boolean
     }
   | {
       type: 'level'
@@ -142,7 +144,16 @@ export function CompletionTable(props: CompletionTableProps) {
     <div className="completion-table-shell">
       <div className="completion-table-scroll">
         {props.type === 'player' ? (
-          <table className="completion-table">
+          <table className={props.showEdit ? 'completion-table completion-table-with-edit' : 'completion-table'}>
+            {props.showEdit && (
+              <colgroup>
+                <col className="completion-table-rank-column" />
+                <col />
+                <col className="completion-table-date-column" />
+                <col className="completion-table-video-column" />
+                <col className="completion-table-edit-column" />
+              </colgroup>
+            )}
             <thead className="completion-table-head">
               <tr>
                 <th
@@ -164,6 +175,7 @@ export function CompletionTable(props: CompletionTableProps) {
                   Completed
                 </th>
                 <th className="completion-table-heading completion-table-heading-right">Video</th>
+                {props.showEdit && <td />}
               </tr>
             </thead>
             <tbody className="completion-table-body">
@@ -203,6 +215,20 @@ export function CompletionTable(props: CompletionTableProps) {
                       <span className="completion-video-empty">—</span>
                     )}
                   </td>
+                  {props.showEdit && (
+                    <td className="completion-table-edit">
+                      {completion.editHref && (
+                        <Link
+                          href={completion.editHref}
+                          className="admin-edit-link inline-flex"
+                          aria-label={`Edit completion for ${completion.level.name}`}
+                          prefetch={false}
+                        >
+                          Edit
+                        </Link>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -312,7 +338,11 @@ function defaultSortDirection(type: CompletionTableProps['type'], sort: Completi
 
 function subscribeToStoredSort(onChange: () => void) {
   window.addEventListener('storage', onChange)
-  return () => window.removeEventListener('storage', onChange)
+  window.addEventListener('completion-sort-change', onChange)
+  return () => {
+    window.removeEventListener('storage', onChange)
+    window.removeEventListener('completion-sort-change', onChange)
+  }
 }
 
 function emptyStoredSort() {
@@ -344,6 +374,7 @@ export function SortableCompletionRecords(
     | {
         type: 'player'
         completions: PlayerCompletion[]
+        showEdit?: boolean
         initialSort?: PlayerCompletionSort
         emptyMessage: string
       }
@@ -356,13 +387,13 @@ export function SortableCompletionRecords(
 ) {
   const [preferences, setPreferences] = useState<CompletionSortPreferences | null>(null)
   const isPlayer = props.type === 'player'
-  const storage = isPlayer ? 'sessionStorage' : 'localStorage'
   const storageKey = isPlayer ? 'player-completion-sort' : 'level-completion-sort'
   const storedSort = useSyncExternalStore(
     subscribeToStoredSort,
     () => {
       try {
-        return window[storage].getItem(storageKey)
+        return window.localStorage.getItem(storageKey) ??
+          (isPlayer ? window.sessionStorage.getItem(storageKey) : null)
       } catch {
         return null
       }
@@ -381,15 +412,19 @@ export function SortableCompletionRecords(
       : directions?.[nextSort] ?? defaultSortDirection(props.type, nextSort)
     const nextDirections = { ...directions, [nextSort]: nextDirection }
 
-    setPreferences({ activeSort: nextSort, directions: nextDirections })
+    const nextPreferences = { activeSort: nextSort, directions: nextDirections }
+    if (!isPlayer || props.initialSort) {
+      setPreferences(nextPreferences)
+    }
 
     try {
       const otherDirections = Object.entries(nextDirections)
         .filter(([category]) => category !== nextSort)
         .map(([category, direction]) => `${category}:${direction}`)
-      window[storage].setItem(storageKey, [`${nextSort}:${nextDirection}`, ...otherDirections].join(','))
+      window.localStorage.setItem(storageKey, [`${nextSort}:${nextDirection}`, ...otherDirections].join(','))
+      window.dispatchEvent(new Event('completion-sort-change'))
     } catch {
-      // Sorting still works when browser storage is unavailable.
+      setPreferences(nextPreferences)
     }
   }
 
@@ -463,10 +498,11 @@ export function SortableCompletionRecords(
         <div className="empty-state">
           {props.emptyMessage}
         </div>
-      ) : isPlayer ? (
+      ) : props.type === 'player' ? (
         <CompletionTable
           type="player"
           completions={sortedCompletions as PlayerCompletion[]}
+          showEdit={props.showEdit}
           selection={{ sort, direction }}
         />
       ) : (

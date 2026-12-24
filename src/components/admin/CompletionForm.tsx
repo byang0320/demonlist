@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { startTransition, useActionState, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 
 import type { CompletionActionState } from '@/app/admin/completions/new/actions'
@@ -407,9 +408,9 @@ export default function CompletionForm({
           </p>
           <p className="form-hint-leading">
             Before doing so, make sure that both the level you beat and your player profile have already been created.{' '}
-            <a className="form-hint-link" href="/admin/levels/new">Create New Level</a>{' '}
+            <Link className="form-hint-link" href="/admin/levels/new" prefetch={false}>Create New Level</Link>{' '}
             <span>(if you are the first person to beat it)</span>{' '}
-            <a className="form-hint-link" href="/admin/players/new">Create New Player</a>{' '}
+            <Link className="form-hint-link" href="/admin/players/new" prefetch={false}>Create New Player</Link>{' '}
             <span>(if you have not created your Stream VC profile yet)</span>
           </p>
         </div>

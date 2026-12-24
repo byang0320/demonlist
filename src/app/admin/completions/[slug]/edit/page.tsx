@@ -5,6 +5,7 @@ import type { Metadata } from 'next'
 import CompletionForm from '@/components/admin/CompletionForm'
 import { updateCompletionAction } from '@/app/admin/completions/[slug]/edit/actions'
 import { getCompletionForAdmin, getCompletionFormOptions } from '@/features/completions/queries'
+import { getAdminPlayerProfilePath, getPlayerProfileViewParams, playerProfileSource } from '@/features/players/navigation'
 import { getDateFormat } from '@/lib/date-preference'
 
 export async function generateMetadata({
@@ -26,9 +27,8 @@ export const dynamic = 'force-dynamic'
 
 export default async function EditCompletionPage({
   params,
-}: {
-  params: Promise<{ slug: string }>
-}) {
+  searchParams,
+}: PageProps<'/admin/completions/[slug]/edit'>) {
   const { slug } = await params
   const [completion, options, dateFormat] = await Promise.all([
     getCompletionForAdmin(slug),
@@ -40,13 +40,19 @@ export default async function EditCompletionPage({
     notFound()
   }
 
-  const updateAction = updateCompletionAction.bind(null, completion.id, dateFormat)
+  const requestedParams = await searchParams
+  const fromPlayerProfile = requestedParams.from === playerProfileSource
+  const profileQuery = fromPlayerProfile ? getPlayerProfileViewParams(requestedParams).toString() : null
+  const backHref = profileQuery === null
+    ? '/admin/completions'
+    : getAdminPlayerProfilePath(completion.player.slug, profileQuery)
+  const updateAction = updateCompletionAction.bind(null, completion.id, dateFormat, profileQuery)
 
   return (
     <main className="admin-page">
       <div className="admin-form-content">
-        <Link href="/admin/completions" className="back-link">
-          <span aria-hidden="true">←</span> Back to Completion Management
+        <Link href={backHref} className="back-link">
+          <span aria-hidden="true">←</span> {fromPlayerProfile ? 'Back to Player Profile' : 'Back to Completion Management'}
         </Link>
         <header>
           <h1 className="admin-page-title">Edit Completion</h1>

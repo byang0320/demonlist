@@ -97,6 +97,7 @@ export function getPlayerBySlugWithLevels(
       country2: true,
       completions: {
         select: {
+          id: true,
           times: true,
           completedAt: true,
           videoUrl: true,

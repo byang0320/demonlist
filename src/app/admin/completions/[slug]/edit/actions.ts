@@ -12,6 +12,7 @@ import {
   getCompletionFormSubmittedValues,
   updateCompletionSchema,
 } from '@/features/completions/schemas'
+import { getAdminPlayerProfilePath } from '@/features/players/navigation'
 import { requireAdmin } from '@/lib/auth'
 import type { DateFormat } from '@/lib/date-formats'
 import type { CompletionActionState } from '@/app/admin/completions/new/actions'
@@ -19,6 +20,7 @@ import type { CompletionActionState } from '@/app/admin/completions/new/actions'
 export async function updateCompletionAction(
   completionId: string,
   dateFormat: DateFormat,
+  profileQuery: string | null,
   _previousState: CompletionActionState,
   formData: FormData,
 ): Promise<CompletionActionState> {
@@ -38,8 +40,10 @@ export async function updateCompletionAction(
     }
   }
 
+  let updatedCompletion: Awaited<ReturnType<typeof updateCompletion>>
+
   try {
-    await updateCompletion(parsed.data)
+    updatedCompletion = await updateCompletion(parsed.data)
   } catch (error) {
     console.error('Unable to update completion', error)
 
@@ -57,7 +61,12 @@ export async function updateCompletionAction(
   revalidatePath('/')
   revalidatePath('/admin')
   revalidatePath('/admin/completions')
+  revalidatePath(getAdminPlayerProfilePath(updatedCompletion.player.slug))
   revalidatePath('/demonlist')
 
-  redirect('/admin/completions')
+  redirect(
+    profileQuery === null
+      ? '/admin/completions'
+      : getAdminPlayerProfilePath(updatedCompletion.player.slug, profileQuery),
+  )
 }

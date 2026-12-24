@@ -63,6 +63,7 @@ export async function updateCompletion(input: UpdateCompletionInput) {
         id: true,
         playerId: true,
         levelId: true,
+        player: { select: { slug: true } },
       },
     })
   } catch (error) {

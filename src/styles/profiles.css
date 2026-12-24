@@ -9,6 +9,14 @@
     @apply grid gap-6 p-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8 sm:p-8;
   }
 
+  .player-profile-header-admin {
+    @apply grid-cols-[minmax(0,1fr)_max-content] sm:grid-cols-[9rem_minmax(0,1fr)_max-content];
+  }
+
+  .player-profile-edit-link {
+    @apply col-start-2 row-span-2 row-start-1 self-center justify-self-end sm:col-start-3 sm:row-span-1;
+  }
+
   /* Player completion controls and summary cards below the profile header. */
   .player-completion-summary {
     @apply mt-4;
@@ -256,8 +264,9 @@
     @apply text-left;
   }
 
-  /* Right-aligned video cell in a completion table. */
-  .completion-table-video {
+  /* Right-aligned actions layered above the full-row link. */
+  .completion-table-video,
+  .completion-table-edit {
     @apply relative z-10 px-5 py-4 text-right;
   }
 
@@ -294,6 +303,55 @@
   /* Placeholder shown when a completion has no video. */
   .completion-video-empty {
     @apply text-sm text-[#59627b];
+  }
+
+  /* Fixed column boundaries keep the admin table actions aligned. */
+  .completion-table-with-edit {
+    @apply min-w-0 table-fixed;
+  }
+
+  .completion-table-rank-column {
+    @apply w-11 sm:w-20;
+  }
+
+  .completion-table-date-column {
+    @apply w-19 sm:w-38;
+  }
+
+  .completion-table-video-column {
+    @apply w-19 sm:w-32;
+  }
+
+  .completion-table-edit-column {
+    @apply w-13 sm:w-24;
+  }
+
+  .completion-table-with-edit :is(th, td) {
+    @apply max-sm:px-1;
+  }
+
+  .completion-table-with-edit .completion-table-heading {
+    @apply max-sm:wrap-anywhere max-sm:text-[10px] max-sm:tracking-normal;
+  }
+
+  .completion-table-with-edit .completion-table-rank {
+    @apply wrap-anywhere max-sm:text-base sm:pr-2;
+  }
+
+  .completion-table-with-edit .completion-table-level-name {
+    @apply whitespace-normal wrap-anywhere max-sm:text-sm;
+  }
+
+  .completion-table-with-edit .completion-table-date {
+    @apply max-sm:whitespace-normal max-sm:text-xs;
+  }
+
+  .completion-table-with-edit .completion-video-link {
+    @apply whitespace-nowrap max-sm:text-[11px];
+  }
+
+  .completion-table-with-edit .admin-edit-link {
+    @apply max-sm:px-1.5;
   }
 
   /* Large rank column on a level profile header. */
