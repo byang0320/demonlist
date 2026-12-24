@@ -1,14 +1,11 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { listRankedLevels, type LevelType } from '@/features/levels/queries'
+import { AdminRankedLevels } from '@/components/admin/AdminRankedLevels'
 import { DemonListToggle } from '@/components/public/demon-list-toggle'
 import { LevelPlaceholder, LevelThumbnail } from '@/components/public/level-thumbnail'
+import { listRankedLevels, type LevelType, type RankedLevel } from '@/features/levels/queries'
 import { getLevelThumbnailUrl } from '@/lib/level-thumbnails'
-
-export type RankedLevel = Awaited<ReturnType<typeof listRankedLevels>>[number]
-
-const cardClassName = 'level-card'
 
 function LevelCardDetails({ level }: { level: RankedLevel }) {
   return (
@@ -70,40 +67,12 @@ function ThumbnailPreloads({ levels }: { levels: RankedLevel[] }) {
   )
 }
 
-export function LevelCard({ level, admin = false }: { level: RankedLevel; admin?: boolean }) {
-  const levelHref = `/levels/${level.slug}`
-
-  if (admin) {
-    return (
-      <li>
-        <div className={`${cardClassName} level-card-admin`}>
-          <Link
-            className="level-card-admin-link"
-            href={levelHref}
-            aria-label={`Rank ${level.rank}: ${level.name} by ${level.publishedBy}`}
-          >
-            <span className="level-card-rank">{level.rank}</span>
-            <span className="level-card-admin-details">
-              <span className="level-card-name" title={level.name}>{level.name}</span>
-              <span className="level-card-publisher mt-0" title={level.publishedBy}>by {level.publishedBy}</span>
-            </span>
-          </Link>
-          <Link
-            className="level-card-edit-link"
-            href={`/admin/levels/${level.slug}/edit`}
-          >
-            Edit
-          </Link>
-        </div>
-      </li>
-    )
-  }
-
+function LevelCard({ level }: { level: RankedLevel }) {
   return (
     <li>
       <Link
-        className={`${cardClassName} level-card-public`}
-        href={levelHref}
+        className="level-card level-card-public"
+        href={`/levels/${level.slug}`}
         aria-label={`Rank ${level.rank}: ${level.name}`}
       >
         <LevelCardDetails level={level} />
@@ -134,9 +103,14 @@ export async function DemonList({
           <h2 className="level-list-empty-title">No ranked levels yet</h2>
           <p className="level-list-empty-description">The list will appear here once levels have been added.</p>
         </div>
+      ) : admin ? (
+        <AdminRankedLevels
+          type={type}
+          levels={levels.map(({ id, name, slug, rank, publishedBy }) => ({ id, name, slug, rank, publishedBy }))}
+        />
       ) : (
         <ol className="level-list" aria-label={`${type} ranked demon levels`}>
-          {levels.map((level) => <LevelCard key={level.id} level={level} admin={admin} />)}
+          {levels.map((level) => <LevelCard key={level.id} level={level} />)}
         </ol>
       )}
     </section>

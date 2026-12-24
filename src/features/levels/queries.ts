@@ -67,6 +67,8 @@ export function listRankedLevels(type: LevelType) {
   })
 }
 
+export type RankedLevel = Awaited<ReturnType<typeof listRankedLevels>>[number]
+
 export function getLevelBySlugWithPlayers(
   slug: string,
   sort: LevelCompletionSort = 'date',

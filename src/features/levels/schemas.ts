@@ -69,9 +69,13 @@ export const updateLevelSchema = levelFieldsSchema.extend({
 })
 
 export const moveLevelSchema = z.object({
-  levelId: z.string().trim().min(1, 'Level ID is required'),
-  targetRank: rank,
-})
+  levelId: z.string().min(1),
+  targetLevelId: z.string().min(1),
+  type: levelFieldsSchema.shape.type,
+  originalRank: z.int().positive(),
+  targetRank: z.int().positive(),
+  changelogMessage: z.string().min(1),
+}).refine(({ originalRank, targetRank }) => originalRank !== targetRank)
 
 export type LevelFields = z.infer<typeof levelFieldsSchema>
 export type CreateLevelInput = z.infer<typeof createLevelSchema>

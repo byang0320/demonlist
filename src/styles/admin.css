@@ -264,11 +264,13 @@
     @apply w-full max-w-xl border border-white/15 bg-[#111725] p-6 text-center shadow-2xl sm:p-8;
   }
 
-  .admin-date-confirmation {
+  .admin-date-confirmation,
+  .admin-rank-confirmation {
     @apply fixed m-auto w-[calc(100%-2rem)] text-white;
   }
 
-  .admin-date-confirmation::backdrop {
+  .admin-date-confirmation::backdrop,
+  .admin-rank-confirmation::backdrop {
     @apply bg-[#050711]/75;
   }
 
@@ -305,5 +307,43 @@
 
   .admin-confirmation-delete-form {
     @apply m-0;
+  }
+
+  .admin-rank-row[data-dragging] {
+    @apply relative z-20;
+  }
+
+  .admin-rank-row[data-dragging] .level-card {
+    @apply border-[#ae9dff]/50 shadow-xl;
+  }
+
+  .admin-rank-handle {
+    @apply grid h-11 w-11 touch-none cursor-grab select-none place-items-center text-[#b9c2d8] transition hover:bg-[#9c8cff]/10 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#9c8cff]/40 active:cursor-grabbing disabled:cursor-default disabled:opacity-45;
+  }
+
+  .admin-rank-handle-dots {
+    @apply pointer-events-none grid grid-cols-2 gap-[3px];
+  }
+
+  .admin-rank-handle-dots span {
+    @apply size-1 rounded-full bg-current;
+  }
+
+  .admin-rank-changelog {
+    @apply my-4 border border-white/10 bg-[#0c1120] px-4 py-3 text-left text-sm leading-5 break-words text-[#f4f6ff];
+  }
+
+  .admin-rank-confirmation .admin-confirmation-save:disabled {
+    @apply cursor-not-allowed;
+  }
+
+  .admin-rank-notice {
+    @apply mb-3 text-sm text-[#b9c2d8] empty:sr-only;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-rank-row {
+      transition: none !important;
+    }
   }
 }

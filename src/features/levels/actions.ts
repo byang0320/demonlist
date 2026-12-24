@@ -1,17 +1,15 @@
 import { Prisma } from '@prisma/client'
 
+import { buildChangelogMessage } from '@/features/levels/changelog'
+import type { CreateLevelInput, MoveLevelInput, UpdateLevelInput } from '@/features/levels/schemas'
 import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import { slugify } from '@/lib/slugs'
-import type { CreateLevelInput, UpdateLevelInput } from '@/features/levels/schemas'
-
-type ReorderableLevel = {
-  id: string
-  rank: number
-}
 
 export const LEVEL_NAME_PUBLISHER_CONFLICT =
   'A level with this name and publisher already exists.'
+
+export class StaleLevelMoveError extends Error {}
 
 export function isLevelIngameIdConflict(error: unknown) {
   if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') {
@@ -272,42 +270,32 @@ export async function updateLevel(input: UpdateLevelInput) {
 
 /**
  * Move an active level to a new rank while keeping ranks unique within its type.
- *
- * The caller only needs to provide the level identity and its known rank. The
- * current row is read again inside the transaction so stale page data cannot
- * silently reorder the wrong range.
+ * Recheck the proposal and its changelog inside the transaction.
  */
-export async function moveLevel(level: ReorderableLevel, newRank: number) {
+export async function moveLevel({
+  levelId,
+  targetLevelId,
+  type,
+  originalRank,
+  targetRank: newRank,
+  changelogMessage,
+}: MoveLevelInput) {
   await requireAdmin()
-
-  if (!Number.isInteger(newRank) || newRank < 1) {
-    throw new Error('New rank must be a positive whole number')
-  }
 
   return prisma.$transaction(
     async (tx) => {
       const currentLevel = await tx.level.findUnique({
-        where: { id: level.id },
+        where: { id: levelId },
         select: {
-          id: true,
           name: true,
-          slug: true,
           rank: true,
           type: true,
           status: true,
         },
       })
 
-      if (!currentLevel) {
-        throw new Error('Level not found')
-      }
-
-      if (currentLevel.status !== 'ACTIVE') {
-        throw new Error('Only active levels can be reordered')
-      }
-
-      if (currentLevel.rank === newRank) {
-        return currentLevel
+      if (currentLevel?.status !== 'ACTIVE' || currentLevel.type !== type || currentLevel.rank !== originalRank) {
+        throw new StaleLevelMoveError()
       }
 
       const activeLevels = await tx.level.findMany({
@@ -317,88 +305,57 @@ export async function moveLevel(level: ReorderableLevel, newRank: number) {
         },
         select: {
           id: true,
+          name: true,
           rank: true,
         },
         orderBy: { rank: 'asc' },
       })
 
-      if (newRank > activeLevels.length) {
-        throw new Error(`New rank must be between 1 and ${activeLevels.length}`)
+      if (activeLevels[newRank - 1]?.id !== targetLevelId || targetLevelId === levelId) {
+        throw new StaleLevelMoveError()
       }
 
-      const expectedRanks = activeLevels.map((activeLevel, index) => index + 1)
-      const hasContiguousRanks = activeLevels.every(
-        (activeLevel, index) => activeLevel.rank === expectedRanks[index],
-      )
-
-      if (!hasContiguousRanks) {
+      if (activeLevels.some((level, index) => level.rank !== index + 1)) {
         throw new Error('Active levels must have contiguous ranks before reordering')
       }
 
-      const rangeStart = Math.min(currentLevel.rank, newRank)
-      const rangeEnd = Math.max(currentLevel.rank, newRank)
-      const archivedLevelInRange = await tx.level.findFirst({
+      const expectedMessage = buildChangelogMessage({
+        name: currentLevel.name,
+        originalRank,
+        rankValue: String(newRank),
+        levels: activeLevels.filter((level) => level.id !== levelId),
+        levelType: type,
+      })
+
+      if (changelogMessage !== expectedMessage) {
+        throw new StaleLevelMoveError()
+      }
+
+      const rangeStart = Math.min(originalRank, newRank)
+      const rangeEnd = Math.max(originalRank, newRank)
+      const rankOffset = activeLevels.length + 1
+      const rankDelta = newRank < originalRank ? 1 : -1
+
+      // Free the affected rank slots, then restore the neighbors with their one-rank shift.
+      await tx.level.updateMany({
+        where: { type, status: 'ACTIVE', rank: { gte: rangeStart, lte: rangeEnd } },
+        data: { rank: { decrement: rankOffset } },
+      })
+
+      await tx.level.updateMany({
         where: {
-          status: 'ARCHIVED',
-          type: currentLevel.type,
-          rank: {
-            gte: rangeStart,
-            lte: rangeEnd,
-          },
+          type,
+          status: 'ACTIVE',
+          id: { not: levelId },
+          rank: { gte: rangeStart - rankOffset, lte: rangeEnd - rankOffset },
         },
-        select: { id: true },
+        data: { rank: { increment: rankOffset + rankDelta } },
       })
 
-      if (archivedLevelInRange) {
-        throw new Error('Cannot reorder across an archived level rank')
-      }
-
-      const affectedLevels = activeLevels.filter((activeLevel) => {
-        if (newRank < currentLevel.rank) {
-          return (
-            activeLevel.rank >= newRank && activeLevel.rank < currentLevel.rank
-          )
-        }
-
-        return (
-          activeLevel.rank > currentLevel.rank && activeLevel.rank <= newRank
-        )
-      })
-
-      // Move every row that would otherwise collide into a temporary range.
-      // Negative ranks are temporary only; the transaction never commits them.
       await tx.level.update({
-        where: { id: currentLevel.id },
-        data: { rank: -1 },
-      })
-
-      for (const [index, affectedLevel] of affectedLevels.entries()) {
-        await tx.level.update({
-          where: { id: affectedLevel.id },
-          data: { rank: -(index + 2) },
-        })
-      }
-
-      const rankDelta = newRank < currentLevel.rank ? 1 : -1
-
-      for (const affectedLevel of affectedLevels) {
-        await tx.level.update({
-          where: { id: affectedLevel.id },
-          data: { rank: affectedLevel.rank + rankDelta },
-        })
-      }
-
-      return tx.level.update({
-        where: { id: currentLevel.id },
+        where: { id: levelId },
         data: { rank: newRank },
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          rank: true,
-          type: true,
-          status: true,
-        },
+        select: { id: true },
       })
     },
     {
