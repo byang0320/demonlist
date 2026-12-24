@@ -15,16 +15,6 @@ export default async function HomePage() {
 
   return (
     <main className="home-page">
-      <div className="home-admin-overlay">
-        <div className="home-admin-overlay-inner">
-          <Link
-            href="/admin"
-            className="admin-faint-link"
-          >
-            Admin
-          </Link>
-        </div>
-      </div>
       <div className="content-width">
         <header className="home-header">
           <div className="home-header-glow" />
