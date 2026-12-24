@@ -1,6 +1,6 @@
 'use client' 
 
-import { type FormEvent, useActionState, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useActionState, useEffect, useId, useRef, useState } from 'react'
 
 import {
   createLevelAction,
@@ -44,12 +44,12 @@ function getInputClassName(hasError: boolean, additionalClassName = '') {
     .join(' ')
 }
 
-function FieldError({ errors }: { errors?: string[] }) {
+function FieldError({ errors, id }: { errors?: string[]; id?: string }) {
   if (!errors?.length) {
     return null
   }
 
-  return <p className="form-error" role="alert">{errors[0]}</p>
+  return <p id={id} className="form-error" role="alert">{errors[0]}</p>
 }
 
 export default function LevelForm({
@@ -87,6 +87,9 @@ export default function LevelForm({
   const [autofilling, setAutofilling] = useState(false)
   const [autofilled, setAutofilled] = useState(false)
   const [autofillMessage, setAutofillMessage] = useState('')
+  const [autofillError, setAutofillError] = useState<{ id: string; message: string } | null>(null)
+  const levelIdInputId = useId()
+  const levelIdErrorId = `${levelIdInputId}-error`
   const changelogMessage = buildChangelogMessage({
     name: levelName,
     rankValue,
@@ -96,7 +99,7 @@ export default function LevelForm({
   })
   const { getErrors, validateField } = useFormFieldValidation<LevelFieldName>(state.fieldErrors)
   const fieldErrors = {
-    ingameId: getErrors('ingameId'),
+    ingameId: autofillError?.id === gdLevelId ? [autofillError.message] : getErrors('ingameId'),
     name: getErrors('name'),
     slug: getErrors('slug'),
     rank: getErrors('rank'),
@@ -107,6 +110,7 @@ export default function LevelForm({
     description: getErrors('description'),
     videoUrl: getErrors('videoUrl'),
   }
+  const hasLevelIdError = Boolean(fieldErrors.ingameId?.length)
 
   useEffect(() => {
     if (state.formError || Object.keys(state.fieldErrors ?? {}).length > 0) {
@@ -197,6 +201,7 @@ export default function LevelForm({
 
     setAutofilling(true)
     setAutofillMessage('')
+    setAutofillError(null)
 
     try {
       const response = await fetch(`/api/gd-level/${gdLevelId}`)
@@ -262,7 +267,10 @@ export default function LevelForm({
       setAutofilled(true)
       setAutofillMessage('Level information autofilled. You can edit any field before saving.')
     } catch (error) {
-      setAutofillMessage(error instanceof Error ? error.message : 'Unable to autofill this level.')
+      setAutofillError({
+        id: gdLevelId,
+        message: error instanceof Error ? error.message : 'Unable to autofill this level.',
+      })
     } finally {
       setAutofilling(false)
     }
@@ -293,11 +301,14 @@ export default function LevelForm({
         </div>
 
         <div className={`form-row ${allowAutofill ? 'form-row-autofill' : ''}`}>
-          <label className="form-label">
-            Level ID
+          <div>
+            <label className="form-label block" htmlFor={levelIdInputId}>Level ID</label>
             <input
+              id={levelIdInputId}
               autoComplete="off"
-              className={getInputClassName(Boolean(fieldErrors.ingameId?.length))}
+              aria-describedby={hasLevelIdError ? levelIdErrorId : undefined}
+              aria-invalid={hasLevelIdError || undefined}
+              className={getInputClassName(hasLevelIdError)}
               inputMode="numeric"
               name="ingameId"
               required
@@ -305,6 +316,7 @@ export default function LevelForm({
               onChange={(event) => {
                 setGdLevelId(event.target.value.replace(/\D/g, ''))
                 setAutofillMessage('')
+                setAutofillError(null)
               }}
               placeholder="e.g. 76159410"
               onBlur={(event) => validateField(
@@ -316,14 +328,14 @@ export default function LevelForm({
                   : undefined,
               )}
             />
-            <FieldError errors={fieldErrors.ingameId} />
-          </label>
+            <FieldError errors={fieldErrors.ingameId} id={levelIdErrorId} />
+          </div>
           {allowAutofill && (
             <button
               type="button"
               onClick={autofillFromGDLevel}
               disabled={autofilling}
-              className="form-secondary-button"
+              className="form-secondary-button sm:mt-7 sm:self-start"
             >
               {autofilling ? 'Autofilling…' : autofilled ? 'Autofill Again' : 'Autofill'}
             </button>
