@@ -82,9 +82,6 @@ export default async function AdminCompletionsPage({
                     <p className="admin-record-card-text">
                       <strong>{completion.player.name}</strong> completed <strong>{completion.level.name}</strong> by <strong>{completion.level.publishedBy}</strong>{date ? <> on <strong>{date}</strong></> : null}
                     </p>
-                    <p className="admin-record-card-meta">
-                      Completion ID: {completion.id}
-                    </p>
                   </Link>
                   <DeleteCompletionButton
                     completionId={completion.id}

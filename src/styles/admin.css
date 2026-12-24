@@ -204,11 +204,6 @@
     @apply m-0 text-base leading-7;
   }
 
-  /* Completion ID metadata beneath an admin record. */
-  .admin-record-card-meta {
-    @apply mt-2 m-0 text-xs text-[#8c97b2];
-  }
-
   /* Stacked list wrapper for admin player records. */
   .admin-player-list {
     @apply grid gap-3;
