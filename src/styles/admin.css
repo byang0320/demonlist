@@ -264,6 +264,14 @@
     @apply w-full max-w-xl border border-white/15 bg-[#111725] p-6 text-center shadow-2xl sm:p-8;
   }
 
+  .admin-date-confirmation {
+    @apply fixed m-auto w-[calc(100%-2rem)] text-white;
+  }
+
+  .admin-date-confirmation::backdrop {
+    @apply bg-[#050711]/75;
+  }
+
   .admin-confirmation-title {
     @apply m-0 text-xl font-bold leading-7;
   }

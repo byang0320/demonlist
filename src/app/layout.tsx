@@ -2,6 +2,8 @@ import './globals.css'
 import type { Metadata } from 'next'
 
 import FeedbackOverlay from '@/components/public/feedback-overlay'
+import { DateFormatProvider } from '@/components/public/preferences'
+import { getDateFormat } from '@/lib/date-preference'
 
 export const metadata: Metadata = {
     title: {
@@ -11,12 +13,16 @@ export const metadata: Metadata = {
     description: 'The Stream VC Geometry Dash demonlist.',
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+    const dateFormat = await getDateFormat()
+
     return (
         <html lang="en">
         <body>
-          {children}
-          <FeedbackOverlay />
+          <DateFormatProvider value={dateFormat}>
+            {children}
+            <FeedbackOverlay />
+          </DateFormatProvider>
         </body>
         </html>
     );

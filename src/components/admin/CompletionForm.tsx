@@ -1,12 +1,10 @@
 'use client'
 
-import { useActionState, useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useActionState, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 
-import {
-  createCompletionAction,
-  type CompletionActionState,
-} from '@/app/admin/completions/new/actions'
+import type { CompletionActionState } from '@/app/admin/completions/new/actions'
 import { useFormFieldValidation } from '@/components/admin/form-validation'
+import { addDateInputSeparators, formatDate, getAmbiguousDate, invalidDateMessage, parseDate, type DateFormat } from '@/lib/date-formats'
 
 type LevelOption = {
   id: string
@@ -26,18 +24,27 @@ type CompletionFormAction = (
 
 type CompletionFieldName = keyof NonNullable<CompletionActionState['fieldErrors']>
 
+type DateDraft = { value: string; format: DateFormat; confirmed: boolean }
+type DateConfirmation = { input: string; date: Date; alternative: Date }
+
 export type CompletionFormValues = {
   levelId: string
   playerId: string
   levelLabel: string
   playerLabel: string
   times: string
-  completedAt: string
+  completedAt: Date | null
   videoUrl: string
   notes: string
 }
 
 const inputClassName = 'form-input'
+const longDate = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
 
 function getInputClassName(hasError: boolean, additionalClassName = '') {
   return [inputClassName, additionalClassName, hasError ? 'form-input-error' : '']
@@ -51,6 +58,124 @@ function FieldError({ errors }: { errors?: string[] }) {
   }
 
   return <p className="form-error" role="alert">{errors[0]}</p>
+}
+
+function CompletionDateField({
+  dateFormat,
+  draft,
+  initialDate,
+  submittedDate,
+  submittedFormat,
+  errors,
+  onDateChange,
+  setError,
+}: {
+  dateFormat: DateFormat
+  draft: DateDraft | null
+  initialDate?: Date | null
+  submittedDate?: string
+  submittedFormat?: DateFormat
+  errors?: string[]
+  onDateChange: (value: string, confirmed?: boolean) => void
+  setError: (error?: string) => void
+}) {
+  const id = useId()
+  const dateInput = useRef<HTMLInputElement>(null)
+  const nextCaret = useRef<number | null>(null)
+  const calendar = useRef<HTMLInputElement>(null)
+  const original = draft ?? (submittedDate !== undefined && submittedFormat
+    ? { value: submittedDate, format: submittedFormat }
+    : null)
+  const originalDate = original ? parseDate(original.value, original.format) : initialDate
+  const value = original && (original.format === dateFormat || originalDate === undefined)
+    ? original.value
+    : originalDate ? formatDate(originalDate, dateFormat) : ''
+  const date = parseDate(value, dateFormat)
+  const hasError = Boolean(errors?.length) && date === undefined
+
+  useLayoutEffect(() => {
+    if (nextCaret.current !== null) {
+      dateInput.current?.setSelectionRange(nextCaret.current, nextCaret.current)
+      nextCaret.current = null
+    }
+  })
+
+  function handleDateChange(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget.value
+    const caret = event.currentTarget.selectionStart ?? input.length
+    const { inputType, data } = event.nativeEvent as InputEvent
+
+    // When a single-character delete lands on a separator, remove the adjacent digit too.
+    if ((inputType === 'deleteContentBackward' || inputType === 'deleteContentForward')
+      && value === `${input.slice(0, caret)}/${input.slice(caret)}`) {
+      if (inputType === 'deleteContentBackward') {
+        const before = input.slice(0, Math.max(0, caret - 1))
+        const after = input.slice(caret)
+        nextCaret.current = before.length
+        onDateChange(after ? `${before}/${after}` : before.replace(/\/+$/, ''))
+      } else {
+        nextCaret.current = caret
+        onDateChange(`${value.slice(0, caret + 1)}${value.slice(caret + 2)}`.replace(/\/+$/, ''))
+      }
+      return
+    }
+
+    if (caret !== input.length) {
+      onDateChange(input)
+    } else if (inputType?.startsWith('delete')) {
+      onDateChange(input.replace(/\/+$/, ''))
+    } else if (data === '/' && input.endsWith('//')) {
+      onDateChange(input.slice(0, -1))
+    } else {
+      onDateChange(addDateInputSeparators(input, dateFormat))
+    }
+  }
+
+  return (
+    <div className="form-label">
+      <label htmlFor={id}>Original completion date</label>
+      <div className="form-date-control">
+        <input
+          id={id}
+          ref={dateInput}
+          autoComplete="off"
+          className={getInputClassName(hasError, 'form-date-input')}
+          name="completedAt"
+          type="text"
+          inputMode="numeric"
+          placeholder={dateFormat}
+          aria-describedby={`${id}-hint`}
+          aria-invalid={hasError}
+          value={value}
+          onChange={handleDateChange}
+          onBlur={() => setError(date === undefined ? invalidDateMessage(dateFormat) : undefined)}
+        />
+        <button type="button" className="form-date-picker" onClick={() => {
+          const input = calendar.current
+          if (input?.showPicker) input.showPicker()
+          else input?.click()
+        }}>
+          Calendar
+        </button>
+        <input
+          ref={calendar}
+          type="date"
+          min="0001-01-01"
+          max="9999-12-31"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="form-native-calendar"
+          value={date?.toISOString().slice(0, 10) ?? ''}
+          onChange={(event) => {
+            const selected = event.currentTarget.valueAsDate
+            onDateChange(selected ? formatDate(selected, dateFormat) : '', true)
+          }}
+        />
+      </div>
+      <p id={`${id}-hint`} className="form-hint">{dateFormat} (optional)</p>
+      <FieldError errors={hasError ? [invalidDateMessage(dateFormat)] : undefined} />
+    </div>
+  )
 }
 
 export function SearchDropdown({
@@ -170,20 +295,27 @@ export function SearchDropdown({
 export default function CompletionForm({
   levels,
   players,
-  action = createCompletionAction,
+  action,
+  dateFormat,
   initialValues,
   submitLabel = 'Create Completion',
   readOnlySelections = false,
 }: {
   levels: LevelOption[]
   players: PlayerOption[]
-  action?: CompletionFormAction
+  action: CompletionFormAction
+  dateFormat: DateFormat
   initialValues?: CompletionFormValues
   submitLabel?: string
   readOnlySelections?: boolean
 }) {
   const [state, formAction, pending] = useActionState(action, {})
   const submittedValues = state.values
+  const formRef = useRef<HTMLFormElement>(null)
+  const dateDialog = useRef<HTMLDialogElement>(null)
+  const dateDialogId = useId()
+  const [dateDraft, setDateDraft] = useState<DateDraft | null>(null)
+  const [dateConfirmation, setDateConfirmation] = useState<DateConfirmation | null>(null)
   const [levelId, setLevelId] = useState(initialValues?.levelId ?? '')
   const [playerId, setPlayerId] = useState(initialValues?.playerId ?? '')
   const [levelSearch, setLevelSearch] = useState(initialValues?.levelLabel ?? '')
@@ -215,10 +347,48 @@ export default function CompletionForm({
     }
   }, [state])
 
+  useEffect(() => {
+    if (dateConfirmation) dateDialog.current?.showModal()
+  }, [dateConfirmation])
+
+  function updateDate(value: string, confirmed = false) {
+    setDateDraft({ value, format: dateFormat, confirmed })
+    setFieldError('completedAt')
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    if (dateDraft?.confirmed) return
+
+    const value = new FormData(event.currentTarget).get('completedAt')
+    if (typeof value !== 'string') return
+
+    const confirmation = getAmbiguousDate(value, dateFormat)
+    if (!confirmation) return
+
+    const initialDate = initialValues?.completedAt
+    if (initialDate && formatDate(initialDate, dateFormat) === formatDate(confirmation.date, dateFormat)) return
+
+    event.preventDefault()
+    setDateConfirmation({ input: value, ...confirmation })
+  }
+
+  function submitConfirmedDate(date: Date) {
+    if (!formRef.current || pending) return
+
+    const value = formatDate(date, dateFormat)
+    const formData = new FormData(formRef.current)
+    formData.set('completedAt', value)
+    updateDate(value, true)
+    dateDialog.current?.close()
+    startTransition(() => formAction(formData))
+  }
+
   return (
     <form
       key={submittedValues ? JSON.stringify(submittedValues) : 'initial'}
+      ref={formRef}
       action={formAction}
+      onSubmit={handleSubmit}
       autoComplete="off"
       className="form-layout"
       noValidate
@@ -301,18 +471,16 @@ export default function CompletionForm({
         </div>
 
         <div className="form-grid">
-          <label className="form-label">
-            Original completion date
-            <input
-              autoComplete="off"
-              className={getInputClassName(Boolean(fieldErrors.completedAt?.length))}
-              name="completedAt"
-              type="date"
-              defaultValue={submittedValues?.completedAt ?? initialValues?.completedAt ?? ''}
-              onBlur={(event) => validateField('completedAt', event.currentTarget, 'Completion date')}
-            />
-            <FieldError errors={fieldErrors.completedAt} />
-          </label>
+          <CompletionDateField
+            dateFormat={dateFormat}
+            draft={dateDraft}
+            initialDate={initialValues?.completedAt}
+            submittedDate={submittedValues?.completedAt}
+            submittedFormat={state.dateFormat}
+            errors={fieldErrors.completedAt}
+            onDateChange={updateDate}
+            setError={(error) => setFieldError('completedAt', error)}
+          />
           <label className="form-label">
             How many times did you beat this?
             <input
@@ -369,6 +537,42 @@ export default function CompletionForm({
           {pending ? `${submitLabel}…` : submitLabel}
         </button>
       </div>
+
+      <dialog
+        ref={dateDialog}
+        className="admin-confirmation-dialog admin-date-confirmation"
+        aria-labelledby={`${dateDialogId}-title`}
+        aria-describedby={`${dateDialogId}-description`}
+        onClick={(event) => {
+          const dialog = event.currentTarget
+          if (event.target !== dialog) return
+
+          const { left, right, top, bottom } = dialog.getBoundingClientRect()
+          const { clientX, clientY } = event
+          if (clientX < left || clientX > right || clientY < top || clientY > bottom) {
+            dialog.close()
+          }
+        }}
+        onClose={() => setDateConfirmation(null)}
+      >
+        {dateConfirmation && (
+          <>
+            <h2 id={`${dateDialogId}-title`} className="admin-confirmation-title">Hold Up!</h2>
+            <p id={`${dateDialogId}-description`} className="admin-confirmation-detail">
+              The original completion date you entered, <strong className="whitespace-pre-wrap">{dateConfirmation.input}</strong>, is ambiguous. Did you mean:{' '}
+              <strong>{longDate.format(dateConfirmation.date)}</strong>?
+            </p>
+            <div className="admin-confirmation-actions">
+              <button type="button" className="admin-confirmation-cancel" onClick={() => submitConfirmedDate(dateConfirmation.alternative)}>
+                No, I meant {longDate.format(dateConfirmation.alternative)}
+              </button>
+              <button type="button" className="admin-confirmation-save" onClick={() => submitConfirmedDate(dateConfirmation.date)}>
+                Yes, that&apos;s correct
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
     </form>
   )
 }

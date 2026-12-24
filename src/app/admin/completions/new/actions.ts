@@ -15,26 +15,30 @@ import {
   type CompletionFormSubmittedValues,
 } from '@/features/completions/schemas'
 import { requireAdmin } from '@/lib/auth'
+import type { DateFormat } from '@/lib/date-formats'
 
 export type CompletionActionState = {
   fieldErrors?: Partial<Record<keyof AddCompletionInput, string[]>>
   formError?: string
   values?: CompletionFormSubmittedValues
+  dateFormat?: DateFormat
 }
 
 export async function createCompletionAction(
+  dateFormat: DateFormat,
   _previousState: CompletionActionState,
   formData: FormData,
 ): Promise<CompletionActionState> {
   await requireAdmin()
 
   const values = getCompletionFormSubmittedValues(formData)
-  const parsed = addCompletionSchema.safeParse(Object.fromEntries(formData.entries()))
+  const parsed = addCompletionSchema(dateFormat).safeParse(Object.fromEntries(formData.entries()))
 
   if (!parsed.success) {
     return {
       fieldErrors: parsed.error.flatten().fieldErrors,
       values,
+      dateFormat,
     }
   }
 
@@ -50,6 +54,7 @@ export async function createCompletionAction(
           ? error.message
           : 'Unable to create the completion. Please try again.',
       values,
+      dateFormat,
     }
   }
 

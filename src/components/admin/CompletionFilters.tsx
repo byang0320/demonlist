@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 
 import { SearchDropdown } from '@/components/admin/CompletionForm'
+import { useDateFormat } from '@/components/public/preferences'
 
 type LevelOption = {
   id: string
@@ -31,6 +32,7 @@ export default function CompletionFilters({
 }) {
   const router = useRouter()
   const pathname = usePathname()
+  const dateFormat = useDateFormat()
   const [levelId, setLevelId] = useState(selectedLevelId)
   const [playerId, setPlayerId] = useState(selectedPlayerId)
   const [search, setSearch] = useState(selectedSearch)
@@ -102,7 +104,7 @@ export default function CompletionFilters({
           type="search"
           value={search}
           onChange={(event) => updateSearch(event.target.value)}
-          placeholder="Search by player, level, publisher, date..."
+          placeholder={`Player, level, publisher, or ${dateFormat}`}
         />
       </label>
       <div className="admin-filter-or" aria-hidden="true">- or -</div>

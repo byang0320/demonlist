@@ -5,6 +5,7 @@ import type { Metadata } from 'next'
 import CompletionForm from '@/components/admin/CompletionForm'
 import { updateCompletionAction } from '@/app/admin/completions/[slug]/edit/actions'
 import { getCompletionForAdmin, getCompletionFormOptions } from '@/features/completions/queries'
+import { getDateFormat } from '@/lib/date-preference'
 
 export async function generateMetadata({
   params,
@@ -29,16 +30,17 @@ export default async function EditCompletionPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const [completion, options] = await Promise.all([
+  const [completion, options, dateFormat] = await Promise.all([
     getCompletionForAdmin(slug),
     getCompletionFormOptions(),
+    getDateFormat(),
   ])
 
   if (!completion) {
     notFound()
   }
 
-  const updateAction = updateCompletionAction.bind(null, completion.id)
+  const updateAction = updateCompletionAction.bind(null, completion.id, dateFormat)
 
   return (
     <main className="admin-page">
@@ -51,6 +53,7 @@ export default async function EditCompletionPage({
         </header>
         <CompletionForm
           action={updateAction}
+          dateFormat={dateFormat}
           levels={options.levels}
           players={options.players}
           initialValues={{
@@ -59,7 +62,7 @@ export default async function EditCompletionPage({
             levelLabel: `${completion.level.name} by ${completion.level.publishedBy}`,
             playerLabel: completion.player.name,
             times: String(completion.times),
-            completedAt: completion.completedAt?.toISOString().slice(0, 10) ?? '',
+            completedAt: completion.completedAt,
             videoUrl: completion.videoUrl ?? '',
             notes: completion.notes ?? '',
           }}

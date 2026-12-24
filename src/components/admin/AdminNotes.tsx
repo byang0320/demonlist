@@ -75,7 +75,7 @@ export default function AdminNotes({ initialNotes }: { initialNotes: string }) {
       }
 
       const target = event.target
-      if (!(target instanceof Element)) {
+      if (!(target instanceof Element) || target.closest('[data-site-preferences]')) {
         return
       }
 

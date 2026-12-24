@@ -2,9 +2,12 @@
 
 import Link from 'next/link'
 import { useMemo, useState, useSyncExternalStore } from 'react'
+
+import { useDateFormat } from '@/components/public/preferences'
 import type { LevelType } from '@/features/levels/queries'
 import type { LevelCompletionSort } from '@/features/levels/queries'
 import type { PlayerCompletionSort } from '@/features/players/queries'
+import { formatDate, type DateFormat } from '@/lib/date-formats'
 
 type PlayerInfoCardsProps = {
   type: 'player'
@@ -133,6 +136,8 @@ type CompletionTableProps = { selection?: CompletionSortSelection } & (
 )
 
 export function CompletionTable(props: CompletionTableProps) {
+  const dateFormat = useDateFormat()
+
   return (
     <div className="completion-table-shell">
       <div className="completion-table-scroll">
@@ -182,7 +187,7 @@ export function CompletionTable(props: CompletionTableProps) {
                     </Link>
                   </td>
                   <td className="completion-table-date">
-                    {formatCompletionDate(completion.completedAt)}
+                    <CompletionDate date={completion.completedAt} format={dateFormat} />
                   </td>
                   <td className="completion-table-video">
                     {completion.videoUrl ? (
@@ -246,7 +251,7 @@ export function CompletionTable(props: CompletionTableProps) {
                     </Link>
                   </td>
                   <td className="completion-table-date completion-table-date-left">
-                    {formatCompletionDate(completion.completedAt)}
+                    <CompletionDate date={completion.completedAt} format={dateFormat} />
                   </td>
                   <td className="completion-table-video">
                     {completion.videoUrl ? (
@@ -488,15 +493,10 @@ function PlayerAvatar({ name, avatarUrl }: { name: string; avatarUrl: string | n
   )
 }
 
-function formatCompletionDate(date: Date | null) {
+function CompletionDate({ date, format }: { date: Date | null; format: DateFormat }) {
   if (!date) {
     return <span className="completion-video-empty">—</span>
   }
 
-  return new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  }).format(date)
+  return <time dateTime={date.toISOString().slice(0, 10)}>{formatDate(date, format)}</time>
 }

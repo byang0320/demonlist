@@ -54,6 +54,22 @@
     @apply cursor-default opacity-70;
   }
 
+  .form-date-control {
+    @apply relative mt-2;
+  }
+
+  .form-date-input {
+    @apply mt-0 pr-24;
+  }
+
+  .form-date-picker {
+    @apply absolute inset-y-1 right-1 cursor-pointer border-l border-white/10 px-3 text-xs text-[#b9c2d8] hover:bg-[#9c8cff]/15 hover:text-white;
+  }
+
+  .form-native-calendar {
+    @apply pointer-events-none absolute bottom-0 right-0 h-full w-20 opacity-0;
+  }
+
   /* Wrapper and custom controls for the inverted Proposed Rank spinner. */
   .form-number-control {
     @apply relative mt-2;

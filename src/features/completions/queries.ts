@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db'
+import { formatDate, parseDate, type DateFormat } from '@/lib/date-formats'
 
 export function getCompletionFormOptions() {
   return Promise.all([
@@ -41,15 +42,16 @@ export function getCompletionForAdmin(id: string) {
   })
 }
 
-export async function listCompletionsForAdmin(filters?: {
+export async function listCompletionsForAdmin(filters: {
   levelId?: string
   playerId?: string
   search?: string
+  dateFormat: DateFormat
 }) {
   const completions = await prisma.completion.findMany({
     where: {
-      ...(filters?.levelId ? { levelId: filters.levelId } : {}),
-      ...(filters?.playerId ? { playerId: filters.playerId } : {}),
+      ...(filters.levelId ? { levelId: filters.levelId } : {}),
+      ...(filters.playerId ? { playerId: filters.playerId } : {}),
     },
     select: {
       id: true,
@@ -68,22 +70,24 @@ export async function listCompletionsForAdmin(filters?: {
     orderBy: { createdAt: 'desc' },
   })
 
-  const search = filters?.search?.trim().toLocaleLowerCase()
+  const search = filters.search?.trim().toLocaleLowerCase()
   if (!search) {
     return completions
   }
 
-  return completions.filter((completion) => {
-    const date = completion.completedAt
-      ? new Intl.DateTimeFormat('en-US', {
-          month: 'numeric',
-          day: 'numeric',
-          year: 'numeric',
-          timeZone: 'UTC',
-        }).format(completion.completedAt)
-      : ''
-    const text = `${completion.player.name} completed ${completion.level.name} by ${completion.level.publishedBy}${date ? ` on ${date}` : ''}`
+  const { dateFormat } = filters
+  const dateQuery = parseDate(search, dateFormat)
+  const exactDate = dateQuery && formatDate(dateQuery, dateFormat)
 
-    return text.toLocaleLowerCase().includes(search)
+  return completions.filter(({ player, level, completedAt }) => {
+    const text = `${player.name} completed ${level.name} by ${level.publishedBy}`.toLocaleLowerCase()
+    if (text.includes(search)) return true
+    if (!completedAt) return false
+
+    const date = formatDate(completedAt, dateFormat)
+    if (exactDate) return date === exactDate
+
+    const unpaddedDate = formatDate(completedAt, dateFormat, false)
+    return `${text} on ${date}`.includes(search) || `${text} on ${unpaddedDate}`.includes(search)
   })
 }

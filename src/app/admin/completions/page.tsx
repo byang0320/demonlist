@@ -2,35 +2,23 @@ import Link from 'next/link'
 
 import DeleteCompletionButton from '@/components/admin/DeleteCompletionButton'
 import CompletionFilters from '@/components/admin/CompletionFilters'
-import { getCompletionFormOptions } from '@/features/completions/queries'
-import { listCompletionsForAdmin } from '@/features/completions/queries'
+import { getCompletionFormOptions, listCompletionsForAdmin } from '@/features/completions/queries'
+import { formatDate } from '@/lib/date-formats'
+import { getDateFormat } from '@/lib/date-preference'
 
 export const metadata = { title: 'Completions' }
 
 export const dynamic = 'force-dynamic'
-
-function formatCompletionDate(date: Date | null) {
-  if (!date) {
-    return null
-  }
-
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'numeric',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date)
-}
 
 export default async function AdminCompletionsPage({
   searchParams,
 }: {
   searchParams: Promise<{ levelId?: string; playerId?: string; search?: string }>
 }) {
-  const { levelId, playerId, search } = await searchParams
+  const [{ levelId, playerId, search }, dateFormat] = await Promise.all([searchParams, getDateFormat()])
   const [{ levels, players }, completions] = await Promise.all([
     getCompletionFormOptions(),
-    listCompletionsForAdmin({ levelId, playerId, search }),
+    listCompletionsForAdmin({ levelId, playerId, search, dateFormat }),
   ])
 
   return (
@@ -68,7 +56,7 @@ export default async function AdminCompletionsPage({
         {completions.length > 0 ? (
           <div className="admin-record-list">
             {completions.map((completion) => {
-              const date = formatCompletionDate(completion.completedAt)
+              const date = completion.completedAt
 
               return (
                 <div
@@ -80,7 +68,7 @@ export default async function AdminCompletionsPage({
                     className="admin-record-card"
                   >
                     <p className="admin-record-card-text">
-                      <strong>{completion.player.name}</strong> completed <strong>{completion.level.name}</strong> by <strong>{completion.level.publishedBy}</strong>{date ? <> on <strong>{date}</strong></> : null}
+                      <strong>{completion.player.name}</strong> completed <strong>{completion.level.name}</strong> by <strong>{completion.level.publishedBy}</strong>{date ? <> on <strong>{formatDate(date, dateFormat)}</strong></> : null}
                     </p>
                   </Link>
                   <DeleteCompletionButton

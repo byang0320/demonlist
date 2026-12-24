@@ -13,17 +13,19 @@ import {
   updateCompletionSchema,
 } from '@/features/completions/schemas'
 import { requireAdmin } from '@/lib/auth'
+import type { DateFormat } from '@/lib/date-formats'
 import type { CompletionActionState } from '@/app/admin/completions/new/actions'
 
 export async function updateCompletionAction(
   completionId: string,
+  dateFormat: DateFormat,
   _previousState: CompletionActionState,
   formData: FormData,
 ): Promise<CompletionActionState> {
   await requireAdmin()
 
   const values = getCompletionFormSubmittedValues(formData)
-  const parsed = updateCompletionSchema.safeParse({
+  const parsed = updateCompletionSchema(dateFormat).safeParse({
     ...Object.fromEntries(formData.entries()),
     id: completionId,
   })
@@ -32,6 +34,7 @@ export async function updateCompletionAction(
     return {
       fieldErrors: parsed.error.flatten().fieldErrors,
       values,
+      dateFormat,
     }
   }
 
@@ -47,6 +50,7 @@ export async function updateCompletionAction(
           ? error.message
           : 'Unable to save the completion. Please try again.',
       values,
+      dateFormat,
     }
   }
 

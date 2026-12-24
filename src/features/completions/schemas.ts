@@ -1,9 +1,6 @@
 import { z } from 'zod'
 
-const optionalDate = z.preprocess(
-  (value) => (value === '' ? null : value),
-  z.coerce.date().nullable().optional(),
-)
+import { invalidDateMessage, parseDate, type DateFormat } from '@/lib/date-formats'
 
 const optionalText = z.preprocess(
   (value) => (value === '' ? null : value),
@@ -15,21 +12,33 @@ const optionalUrl = z.preprocess(
   z.url().nullable().optional(),
 )
 
-export const addCompletionSchema = z.object({
-  playerId: z.string().trim().min(1, 'Player is required'),
-  levelId: z.string().trim().min(1, 'Level is required'),
-  times: z.coerce.number().int('Times must be a whole number').positive('Times must be greater than zero').default(1),
-  completedAt: optionalDate,
-  videoUrl: optionalUrl,
-  notes: optionalText,
-})
+export function addCompletionSchema(dateFormat: DateFormat) {
+  return z.object({
+    playerId: z.string().trim().min(1, 'Player is required'),
+    levelId: z.string().trim().min(1, 'Level is required'),
+    times: z.coerce.number().int('Times must be a whole number').positive('Times must be greater than zero').default(1),
+    completedAt: z.string().transform((value, ctx) => {
+      const date = parseDate(value, dateFormat)
+      if (date === undefined) {
+        ctx.addIssue({ code: 'custom', message: invalidDateMessage(dateFormat) })
+        return z.NEVER
+      }
 
-export const updateCompletionSchema = addCompletionSchema.extend({
-  id: z.string().trim().min(1, 'Completion ID is required'),
-})
+      return date
+    }).nullable().optional(),
+    videoUrl: optionalUrl,
+    notes: optionalText,
+  })
+}
 
-export type AddCompletionInput = z.infer<typeof addCompletionSchema>
-export type UpdateCompletionInput = z.infer<typeof updateCompletionSchema>
+export function updateCompletionSchema(dateFormat: DateFormat) {
+  return addCompletionSchema(dateFormat).extend({
+    id: z.string().trim().min(1, 'Completion ID is required'),
+  })
+}
+
+export type AddCompletionInput = z.infer<ReturnType<typeof addCompletionSchema>>
+export type UpdateCompletionInput = z.infer<ReturnType<typeof updateCompletionSchema>>
 
 export type CompletionFormSubmittedValues = Partial<Record<keyof AddCompletionInput, string>>
 
