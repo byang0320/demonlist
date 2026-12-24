@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import type { LevelType } from '@/features/levels/queries'
 import type { LevelCompletionSort } from '@/features/levels/queries'
 import type { PlayerCompletionSort } from '@/features/players/queries'
@@ -108,7 +108,20 @@ export type LevelCompletion = {
   }
 }
 
-type CompletionTableProps =
+type CompletionSort = PlayerCompletionSort | LevelCompletionSort
+type SortDirection = 'ascending' | 'descending'
+
+type CompletionSortSelection = {
+  sort: CompletionSort
+  direction: SortDirection
+}
+
+type CompletionSortPreferences = {
+  activeSort: CompletionSort
+  directions: Partial<Record<CompletionSort, SortDirection>>
+}
+
+type CompletionTableProps = { selection?: CompletionSortSelection } & (
   | {
       type: 'player'
       completions: PlayerCompletion[]
@@ -117,6 +130,7 @@ type CompletionTableProps =
       type: 'level'
       completions: LevelCompletion[]
     }
+)
 
 export function CompletionTable(props: CompletionTableProps) {
   return (
@@ -126,9 +140,24 @@ export function CompletionTable(props: CompletionTableProps) {
           <table className="completion-table">
             <thead className="completion-table-head">
               <tr>
-                <th className="completion-table-heading completion-table-heading-rank">Rank</th>
-                <th className="completion-table-heading">Level</th>
-                <th className="completion-table-heading completion-table-heading-right">Completed</th>
+                <th
+                  className="completion-table-heading completion-table-heading-rank"
+                  aria-sort={props.selection?.sort === 'rank' ? props.selection.direction : undefined}
+                >
+                  Rank
+                </th>
+                <th
+                  className="completion-table-heading"
+                  aria-sort={props.selection?.sort === 'alphabetical' ? props.selection.direction : undefined}
+                >
+                  Level
+                </th>
+                <th
+                  className="completion-table-heading completion-table-heading-right"
+                  aria-sort={props.selection?.sort === 'date' ? props.selection.direction : undefined}
+                >
+                  Completed
+                </th>
                 <th className="completion-table-heading completion-table-heading-right">Video</th>
               </tr>
             </thead>
@@ -177,8 +206,18 @@ export function CompletionTable(props: CompletionTableProps) {
           <table className="completion-table">
             <thead className="completion-table-head">
               <tr>
-                <th className="completion-table-heading">Player</th>
-                <th className="completion-table-heading">Completed</th>
+                <th
+                  className="completion-table-heading"
+                  aria-sort={props.selection?.sort === 'alphabetical' ? props.selection.direction : undefined}
+                >
+                  Player
+                </th>
+                <th
+                  className="completion-table-heading"
+                  aria-sort={props.selection?.sort === 'date' ? props.selection.direction : undefined}
+                >
+                  Completed
+                </th>
                 <th className="completion-table-heading completion-table-heading-right">Video</th>
               </tr>
             </thead>
@@ -234,12 +273,13 @@ export function CompletionTable(props: CompletionTableProps) {
 }
 
 type SortControlsProps = {
-  sort: PlayerCompletionSort | LevelCompletionSort
-  options: Array<{ value: PlayerCompletionSort | LevelCompletionSort; label: string }>
-  onChange: (sort: PlayerCompletionSort | LevelCompletionSort) => void
+  sort: CompletionSort
+  direction: SortDirection
+  options: Array<{ value: CompletionSort; label: string }>
+  onChange: (sort: CompletionSort) => void
 }
 
-function SortControls({ sort, options, onChange }: SortControlsProps) {
+function SortControls({ sort, direction, options, onChange }: SortControlsProps) {
   return (
     <div className="sort-controls">
       <span>Sort by</span>
@@ -247,14 +287,51 @@ function SortControls({ sort, options, onChange }: SortControlsProps) {
         <button
           key={option.value}
           type="button"
+          aria-pressed={sort === option.value}
           onClick={() => onChange(option.value)}
           className={`sort-button ${sort === option.value ? 'sort-button-active' : 'sort-button-inactive'}`}
         >
           {option.label}
+          {sort === option.value && (
+            <span aria-hidden="true"> {direction === 'ascending' ? '↓' : '↑'}</span>
+          )}
         </button>
       ))}
     </div>
   )
+}
+
+function defaultSortDirection(type: CompletionTableProps['type'], sort: CompletionSort): SortDirection {
+  return type === 'player' && sort === 'date' ? 'descending' : 'ascending'
+}
+
+function subscribeToStoredSort(onChange: () => void) {
+  window.addEventListener('storage', onChange)
+  return () => window.removeEventListener('storage', onChange)
+}
+
+function emptyStoredSort() {
+  return null
+}
+
+function parseStoredSort(value: string | null, type: CompletionTableProps['type']): CompletionSortPreferences | null {
+  let activeSort: CompletionSort | undefined
+  const directions: CompletionSortPreferences['directions'] = {}
+
+  // The active sort is stored first. Older preferences contain only this entry.
+  for (const entry of value?.split(',') ?? []) {
+    const [sort, direction] = entry.split(':')
+
+    if (
+      (sort === 'alphabetical' || sort === 'date' || (type === 'player' && sort === 'rank')) &&
+      (direction === 'ascending' || direction === 'descending')
+    ) {
+      activeSort ??= sort
+      directions[sort] = direction
+    }
+  }
+
+  return activeSort ? { activeSort, directions } : null
 }
 
 export function SortableCompletionRecords(
@@ -262,58 +339,97 @@ export function SortableCompletionRecords(
     | {
         type: 'player'
         completions: PlayerCompletion[]
-        initialSort: PlayerCompletionSort
+        initialSort?: PlayerCompletionSort
         emptyMessage: string
       }
     | {
         type: 'level'
         completions: LevelCompletion[]
-        initialSort: LevelCompletionSort
+        initialSort?: LevelCompletionSort
         emptyMessage: string
       },
 ) {
-  const [sort, setSort] = useState(props.initialSort)
+  const [preferences, setPreferences] = useState<CompletionSortPreferences | null>(null)
+  const isPlayer = props.type === 'player'
+  const storage = isPlayer ? 'sessionStorage' : 'localStorage'
+  const storageKey = isPlayer ? 'player-completion-sort' : 'level-completion-sort'
+  const storedSort = useSyncExternalStore(
+    subscribeToStoredSort,
+    () => {
+      try {
+        return window[storage].getItem(storageKey)
+      } catch {
+        return null
+      }
+    },
+    emptyStoredSort,
+  )
+  const cachedPreferences = parseStoredSort(storedSort, props.type)
+  const sort = preferences?.activeSort ?? props.initialSort ?? cachedPreferences?.activeSort ?? (isPlayer ? 'rank' : 'date')
+  const directions = preferences?.directions ?? cachedPreferences?.directions
+  const direction = directions?.[sort] ?? defaultSortDirection(props.type, sort)
+
+  function selectSort(nextSort: CompletionSort) {
+    const reversedDirection = direction === 'ascending' ? 'descending' : 'ascending'
+    const nextDirection = nextSort === sort
+      ? reversedDirection
+      : directions?.[nextSort] ?? defaultSortDirection(props.type, nextSort)
+    const nextDirections = { ...directions, [nextSort]: nextDirection }
+
+    setPreferences({ activeSort: nextSort, directions: nextDirections })
+
+    try {
+      const otherDirections = Object.entries(nextDirections)
+        .filter(([category]) => category !== nextSort)
+        .map(([category, direction]) => `${category}:${direction}`)
+      window[storage].setItem(storageKey, [`${nextSort}:${nextDirection}`, ...otherDirections].join(','))
+    } catch {
+      // Sorting still works when browser storage is unavailable.
+    }
+  }
 
   const sortedCompletions = useMemo(() => {
+    const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: false })
+    const order = direction === 'ascending' ? 1 : -1
+    const undated = order === 1 ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY
+
     if (props.type === 'player') {
       const completions = [...props.completions]
-      const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: false })
 
       if (sort === 'alphabetical') {
         completions.sort((left, right) => (
-          collator.compare(left.level.name, right.level.name) || left.level.rank - right.level.rank
+          order * collator.compare(left.level.name, right.level.name) || left.level.rank - right.level.rank
         ))
       } else if (sort === 'date') {
         completions.sort((left, right) => {
-          const leftDate = left.completedAt?.getTime() ?? Number.POSITIVE_INFINITY
-          const rightDate = right.completedAt?.getTime() ?? Number.POSITIVE_INFINITY
+          const leftDate = left.completedAt?.getTime() ?? undated
+          const rightDate = right.completedAt?.getTime() ?? undated
 
-          return leftDate - rightDate || left.level.rank - right.level.rank
+          return order * (leftDate - rightDate) || left.level.rank - right.level.rank
         })
       } else {
-        completions.sort((left, right) => left.level.rank - right.level.rank || collator.compare(left.level.name, right.level.name))
+        completions.sort((left, right) => (
+          order * (left.level.rank - right.level.rank) || collator.compare(left.level.name, right.level.name)
+        ))
       }
       return completions
     }
 
     const completions = [...props.completions]
-    const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: false })
 
     if (sort === 'alphabetical') {
-      completions.sort((left, right) => collator.compare(left.player.name, right.player.name))
+      completions.sort((left, right) => order * collator.compare(left.player.name, right.player.name))
     } else {
       completions.sort((left, right) => {
-        const leftDate = left.completedAt?.getTime() ?? Number.POSITIVE_INFINITY
-        const rightDate = right.completedAt?.getTime() ?? Number.POSITIVE_INFINITY
+        const leftDate = left.completedAt?.getTime() ?? undated
+        const rightDate = right.completedAt?.getTime() ?? undated
 
-        return leftDate - rightDate || collator.compare(left.player.name, right.player.name)
+        return order * (leftDate - rightDate) || collator.compare(left.player.name, right.player.name)
       })
     }
 
     return completions
-  }, [props.completions, props.type, sort])
-
-  const isPlayer = props.type === 'player'
+  }, [props.completions, props.type, sort, direction])
 
   return (
     <section className="completion-records-section">
@@ -323,7 +439,8 @@ export function SortableCompletionRecords(
         </h2>
         <SortControls
           sort={sort}
-          onChange={setSort}
+          direction={direction}
+          onChange={selectSort}
           options={isPlayer
             ? [
                 { value: 'rank', label: 'rank' },
@@ -342,9 +459,17 @@ export function SortableCompletionRecords(
           {props.emptyMessage}
         </div>
       ) : isPlayer ? (
-        <CompletionTable type="player" completions={sortedCompletions as PlayerCompletion[]} />
+        <CompletionTable
+          type="player"
+          completions={sortedCompletions as PlayerCompletion[]}
+          selection={{ sort, direction }}
+        />
       ) : (
-        <CompletionTable type="level" completions={sortedCompletions as LevelCompletion[]} />
+        <CompletionTable
+          type="level"
+          completions={sortedCompletions as LevelCompletion[]}
+          selection={{ sort, direction }}
+        />
       )}
     </section>
   )

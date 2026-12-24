@@ -33,9 +33,9 @@ export default async function LevelProfilePage({
 }) {
   const { slug } = await params
   const requestedSort = (await searchParams).sort
-  const sort: LevelCompletionSort = requestedSort === 'alphabetically' || requestedSort === 'alphabetical'
+  const sort: LevelCompletionSort | undefined = requestedSort === 'alphabetically' || requestedSort === 'alphabetical'
     ? 'alphabetical'
-    : 'date'
+    : requestedSort === 'date' ? 'date' : undefined
   const level = await getLevelBySlugWithPlayers(slug, sort)
 
   if (!level) {

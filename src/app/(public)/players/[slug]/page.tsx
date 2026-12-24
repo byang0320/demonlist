@@ -86,13 +86,13 @@ export default async function PlayerProfilePage({
   const { slug } = await params
   const requestedParams = await searchParams
   const requestedSort = requestedParams.sort
-  const sort: PlayerCompletionSort = requestedSort === 'date'
-    ? 'date'
+  const sort: PlayerCompletionSort | undefined = requestedSort === 'date' || requestedSort === 'rank'
+    ? requestedSort
     : requestedSort === 'alphabetically' || requestedSort === 'alphabetical'
       ? 'alphabetical'
-      : 'rank'
+      : undefined
   const levelType: LevelType = requestedParams.type === 'platformer' ? 'Platformer' : 'Classic'
-  const player = await getPlayerBySlugWithLevels(slug, sort)
+  const player = await getPlayerBySlugWithLevels(slug, sort ?? 'rank')
 
   if (!player) {
     notFound()

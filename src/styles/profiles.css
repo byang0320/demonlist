@@ -233,7 +233,7 @@
 
   /* Hoverable completion-table row. */
   .completion-table-row {
-    @apply relative transition hover:bg-white/[0.03];
+    @apply relative transition-[background-color] hover:bg-white/[0.03];
   }
 
   /* Rank cell in a player completion table. */

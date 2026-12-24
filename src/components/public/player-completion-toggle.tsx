@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 
 import type { LevelType } from '@/features/levels/queries'
+import type { PlayerCompletionSort } from '@/features/players/queries'
 
 export function PlayerCompletionToggle({
   initialType,
@@ -13,7 +14,7 @@ export function PlayerCompletionToggle({
   initialType: LevelType
   classicCount: number
   platformerCount: number
-  sort: 'rank' | 'alphabetical' | 'date'
+  sort?: PlayerCompletionSort
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -24,10 +25,8 @@ export function PlayerCompletionToggle({
     if (type === 'Platformer') {
       params.set('type', 'platformer')
     }
-    if (sort === 'alphabetical') {
-      params.set('sort', 'alphabetically')
-    } else if (sort === 'date') {
-      params.set('sort', 'date')
+    if (sort) {
+      params.set('sort', sort === 'alphabetical' ? 'alphabetically' : sort)
     }
     const query = params.toString()
     router.replace(`${pathname}${query ? `?${query}` : ''}`, { scroll: false })
