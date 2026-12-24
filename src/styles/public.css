@@ -204,9 +204,9 @@
     @apply relative overflow-hidden border border-white/10 bg-gradient-to-br from-[#141b2d]/98 to-[#0f1422]/98 text-inherit transition duration-150 hover:from-[#1d223e]/98 hover:to-[#12182b]/98 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25;
   }
 
-  /* Full-height image treatment for level cards in admin demonlist management. */
+  /* Compact level row in admin demonlist management. */
   .level-card-admin {
-    @apply grid min-h-[8.25rem] grid-cols-[5.5rem_minmax(0,1fr)] items-stretch sm:min-h-[9.75rem] sm:grid-cols-[6.5rem_minmax(0,1fr)];
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2 pr-3 sm:pr-4;
   }
 
   /* Full-height image treatment for public level cards. */
@@ -214,9 +214,14 @@
     @apply grid min-h-[8.25rem] grid-cols-[5.5rem_minmax(0,1fr)] items-stretch sm:min-h-[9.75rem] sm:grid-cols-[6.5rem_minmax(0,1fr)];
   }
 
-  /* Contents wrapper that lets a level card expose its full row as a link. */
-  .level-card-link-contents {
-    @apply contents;
+  /* Rank and linked level details in an admin row. */
+  .level-card-admin-link {
+    @apply grid grid-cols-[4rem_minmax(0,1fr)] items-center self-stretch no-underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#9c8cff]/25 sm:grid-cols-[5rem_minmax(0,1fr)];
+  }
+
+  /* Level name and publisher on one line in an admin row. */
+  .level-card-admin-details {
+    @apply flex min-w-0 items-baseline gap-2 sm:gap-3;
   }
 
   /* Rank column in a level card. */
@@ -284,7 +289,7 @@
 
   /* Edit button in an admin level card. */
   .level-card-edit-link {
-    @apply absolute right-3 top-1/2 z-10 -translate-y-1/2 border border-[#c6beff]/60 bg-[#0b0d18]/75 px-3 py-2 text-xs font-bold text-white no-underline shadow-lg transition hover:bg-[#0b0d18]/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25 sm:right-4 sm:px-4 sm:text-sm;
+    @apply border border-[#c6beff]/60 bg-[#0b0d18]/75 px-3 py-2 text-xs font-bold text-white no-underline shadow-lg transition hover:bg-[#0b0d18]/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25 sm:px-4 sm:text-sm;
   }
 
   /* Summary card shown for Classic/Platformer stats on the homepage. */

@@ -78,11 +78,15 @@ export function LevelCard({ level, admin = false }: { level: RankedLevel; admin?
       <li>
         <div className={`${cardClassName} level-card-admin`}>
           <Link
-            className="level-card-link-contents"
+            className="level-card-admin-link"
             href={levelHref}
-            aria-label={`Rank ${level.rank}: ${level.name}`}
+            aria-label={`Rank ${level.rank}: ${level.name} by ${level.publishedBy}`}
           >
-            <LevelCardDetails level={level} />
+            <span className="level-card-rank">{level.rank}</span>
+            <span className="level-card-admin-details">
+              <span className="level-card-name" title={level.name}>{level.name}</span>
+              <span className="level-card-publisher mt-0" title={level.publishedBy}>by {level.publishedBy}</span>
+            </span>
           </Link>
           <Link
             className="level-card-edit-link"
@@ -140,8 +144,12 @@ export async function DemonList({
 
   return (
     <main className="public-page">
-      <ThumbnailPreloads levels={classicLevels} />
-      <ThumbnailPreloads levels={platformerLevels} />
+      {!admin && (
+        <>
+          <ThumbnailPreloads levels={classicLevels} />
+          <ThumbnailPreloads levels={platformerLevels} />
+        </>
+      )}
       <div className="content-width">
         <Link
           href={admin ? '/admin' : '/'}
