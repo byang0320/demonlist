@@ -1,6 +1,8 @@
 import './globals.css'
 import type { Metadata } from 'next'
 
+import FeedbackOverlay from '@/components/public/feedback-overlay'
+
 export const metadata: Metadata = {
     title: {
         default: 'Stream VC Demonlist',
@@ -12,7 +14,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <html lang="en">
-        <body>{children}</body>
+        <body>
+          {children}
+          <FeedbackOverlay />
+        </body>
         </html>
     );
 }
