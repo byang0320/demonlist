@@ -7,7 +7,7 @@ import { useDateFormat } from '@/components/public/preferences'
 import type { LevelType } from '@/features/levels/queries'
 import type { LevelCompletionSort } from '@/features/levels/queries'
 import type { PlayerCompletionSort } from '@/features/players/queries'
-import { formatDate, type DateFormat } from '@/lib/date-formats'
+import { formatDateWithShortMonth, type DateFormat } from '@/lib/date-formats'
 
 type PlayerInfoCardsProps = {
   type: 'player'
@@ -498,5 +498,5 @@ function CompletionDate({ date, format }: { date: Date | null; format: DateForma
     return <span className="completion-video-empty">—</span>
   }
 
-  return <time dateTime={date.toISOString().slice(0, 10)}>{formatDate(date, format)}</time>
+  return <time dateTime={date.toISOString().slice(0, 10)}>{formatDateWithShortMonth(date, format)}</time>
 }

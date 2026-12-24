@@ -7,6 +7,8 @@ export type DateFormat = keyof typeof dateParts
 export const dateFormats = Object.keys(dateParts) as DateFormat[]
 export const defaultDateFormat: DateFormat = 'mm/dd/yyyy'
 
+const shortMonth = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
+
 export function isDateFormat(value: unknown): value is DateFormat {
   return typeof value === 'string' && Object.hasOwn(dateParts, value)
 }
@@ -35,6 +37,21 @@ export function formatDate(date: Date, format: DateFormat, padded = true) {
   }
 
   return dateParts[format].map((part) => values[part]).join('/')
+}
+
+export function formatDateWithShortMonth(date: Date, format: DateFormat) {
+  const values = {
+    year: date.getUTCFullYear(),
+    month: shortMonth.format(date),
+    day: date.getUTCDate(),
+  }
+
+  return dateParts[format].map((part, index) => {
+    if (index === 0) return String(values[part])
+
+    const separator = format === 'mm/dd/yyyy' && part === 'year' ? ', ' : ' '
+    return `${separator}${values[part]}`
+  }).join('')
 }
 
 // Undefined is invalid and null represents an omitted date.
