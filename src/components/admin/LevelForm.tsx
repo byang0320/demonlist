@@ -86,7 +86,7 @@ export default function LevelForm({
   const [gdLevelId, setGdLevelId] = useState(initialValues?.ingameId?.toString() ?? '')
   const [autofilling, setAutofilling] = useState(false)
   const [autofilled, setAutofilled] = useState(false)
-  const [autofillMessage, setAutofillMessage] = useState('')
+  const [autofillStatus, setAutofillStatus] = useState<'success' | 'invalid-id' | null>(null)
   const [autofillError, setAutofillError] = useState<{ id: string; message: string } | null>(null)
   const levelIdInputId = useId()
   const levelIdErrorId = `${levelIdInputId}-error`
@@ -178,7 +178,7 @@ export default function LevelForm({
 
   async function autofillFromGDLevel() {
     if (!/^\d+$/.test(gdLevelId) || autofilling) {
-      setAutofillMessage('Enter a valid numeric Geometry Dash level ID.')
+      setAutofillStatus('invalid-id')
       return
     }
 
@@ -200,7 +200,7 @@ export default function LevelForm({
     }
 
     setAutofilling(true)
-    setAutofillMessage('')
+    setAutofillStatus(null)
     setAutofillError(null)
 
     try {
@@ -265,7 +265,7 @@ export default function LevelForm({
       }
 
       setAutofilled(true)
-      setAutofillMessage('Level information autofilled. You can edit any field before saving.')
+      setAutofillStatus('success')
     } catch (error) {
       setAutofillError({
         id: gdLevelId,
@@ -315,7 +315,7 @@ export default function LevelForm({
               value={gdLevelId}
               onChange={(event) => {
                 setGdLevelId(event.target.value.replace(/\D/g, ''))
-                setAutofillMessage('')
+                setAutofillStatus(null)
                 setAutofillError(null)
               }}
               placeholder="e.g. 76159410"
@@ -329,6 +329,13 @@ export default function LevelForm({
               )}
             />
             <FieldError errors={fieldErrors.ingameId} id={levelIdErrorId} />
+            {allowAutofill && (
+              <div role="status">
+                {autofillStatus === 'success' && (
+                  <p className="form-success">Level information autofilled. You can edit any field before saving.</p>
+                )}
+              </div>
+            )}
           </div>
           {allowAutofill && (
             <button
@@ -343,11 +350,11 @@ export default function LevelForm({
           {allowAutofill && (
             <div className="form-section-full">
               <p className="form-hint-no-margin">
-                Enter the Geometry Dash level ID to pull its name, description, publisher, and type from the GDBrowser API. All fields remain editable after autofilling.
+                Enter a Geometry Dash level ID to pull its name, description, publisher, and type from the Geometry Dash servers. You can review and edit the details before saving.
               </p>
-              {autofillMessage && (
+              {autofillStatus === 'invalid-id' && (
                 <p className="form-hint-leading" aria-live="polite">
-                  {autofillMessage}
+                  Enter a valid numeric Geometry Dash level ID.
                 </p>
               )}
             </div>

@@ -128,6 +128,11 @@
     @apply mt-2 text-xs font-normal leading-5 text-[#8c97b2];
   }
 
+  /* Success feedback beneath an individual form field. */
+  .form-success {
+    @apply mt-2 text-xs leading-5 text-[#9ee6b0];
+  }
+
   /* Helper text variant without top margin. */
   .form-hint-no-margin {
     @apply text-xs leading-5 text-[#8c97b2];
