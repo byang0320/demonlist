@@ -5,16 +5,91 @@
 }
 
 @layer components {
+  .site-shell {
+    @apply relative flex min-h-dvh flex-col bg-canvas text-ink;
+  }
+
+  .site-content {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+
+  .site-content > main {
+    @apply flex-1;
+  }
+
+  .site-skip-link {
+    @apply sr-only;
+
+    &:focus {
+      @apply not-sr-only absolute left-page-gutter top-2 z-10 rounded-control bg-surface px-4 py-2 font-semibold text-ink-strong sm:left-page-gutter-wide;
+    }
+  }
+
+  .site-header {
+    @apply border-b border-line bg-field px-page-gutter sm:px-page-gutter-wide;
+  }
+
+  .site-header-inner {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2;
+    grid-template-areas: "brand actions" "navigation navigation";
+
+    @variant lg {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "brand navigation actions";
+    }
+  }
+
+  .site-brand {
+    @apply flex min-h-action items-center font-bold text-ink-strong no-underline;
+    grid-area: brand;
+  }
+
+  .site-header-actions {
+    @apply flex justify-end gap-1;
+    grid-area: actions;
+  }
+
+  .site-navigation {
+    grid-area: navigation;
+  }
+
+  .site-navigation ul {
+    @apply flex flex-wrap gap-1;
+  }
+
+  .site-navigation .site-nav-link {
+    @apply px-1 sm:px-3;
+  }
+
+  .site-nav-link,
+  .site-utility-button {
+    @apply inline-flex min-h-action items-center rounded-control px-2 text-label font-semibold text-ink-secondary no-underline transition-control hover:bg-hover hover:text-ink-strong sm:px-3;
+  }
+
+  .site-utility-button {
+    @apply cursor-pointer text-center;
+  }
+
+  .site-nav-link[aria-current] {
+    @apply bg-selected text-ink-strong;
+  }
+
   .public-page,
   .home-page,
   .admin-page,
   .auth-page {
-    @apply min-h-screen bg-canvas px-page-gutter text-ink sm:px-page-gutter-wide;
+    @apply bg-canvas px-page-gutter text-ink sm:px-page-gutter-wide;
+  }
+
+  .public-page,
+  .home-page,
+  .admin-page {
+    @apply pt-6 sm:pt-8;
   }
 
   .public-page,
   .home-page {
-    @apply py-6 sm:py-12;
+    @apply pb-6 sm:pb-12;
   }
 
   .public-page {
@@ -26,7 +101,7 @@
   }
 
   .admin-page {
-    @apply py-8 sm:py-12;
+    @apply pb-8 sm:pb-12;
   }
 
   .content-width,
@@ -39,13 +114,8 @@
     @apply max-w-form;
   }
 
-  .back-link,
-  .auth-back-link {
-    @apply inline-flex min-h-action-compact items-center gap-2 text-label font-semibold text-ink-muted no-underline transition-control hover:text-accent-bright;
-  }
-
   .back-link {
-    @apply mb-6;
+    @apply mb-6 flex min-h-action-compact w-fit items-center gap-2 text-label font-semibold text-ink-muted no-underline transition-control hover:text-accent-bright;
   }
 
   .home-title,

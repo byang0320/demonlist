@@ -1,7 +1,6 @@
 import './globals.css'
 import type { Metadata } from 'next'
 
-import FeedbackOverlay from '@/components/public/feedback-overlay'
 import { DateFormatProvider } from '@/components/public/preferences'
 import { getDateFormat } from '@/lib/date-preference'
 
@@ -21,7 +20,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <body>
           <DateFormatProvider value={dateFormat}>
             {children}
-            <FeedbackOverlay />
           </DateFormatProvider>
         </body>
         </html>

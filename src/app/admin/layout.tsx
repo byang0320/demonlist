@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 
 import AdminAuthControls from '@/components/admin/auth-controls'
+import { SiteShell } from '@/components/site-shell'
 import { requireAdminPage } from '@/lib/auth'
 
 export const metadata: Metadata = {
@@ -20,13 +21,8 @@ export default async function AdminLayout({
   await requireAdminPage()
 
   return (
-    <>
-      <div className="admin-auth-overlay">
-        <div className="admin-auth-overlay-inner">
-          <AdminAuthControls />
-        </div>
-      </div>
+    <SiteShell admin actions={<AdminAuthControls />}>
       {children}
-    </>
+    </SiteShell>
   )
 }

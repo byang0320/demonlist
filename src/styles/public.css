@@ -1,24 +1,4 @@
 @layer components {
-  /* Fixed wrapper for the faint Admin link on the public homepage. */
-  .home-admin-overlay {
-    @apply pointer-events-none fixed right-4 top-4 z-50 sm:right-6 sm:top-6;
-  }
-
-  /* Pointer-events bridge around the homepage Admin link. */
-  .home-admin-overlay-inner {
-    @apply pointer-events-auto;
-  }
-
-  /* Fixed wrapper for the faint Feedback link shown on every page. */
-  .feedback-overlay {
-    @apply pointer-events-none fixed bottom-4 left-4 z-50 sm:bottom-6 sm:left-6;
-  }
-
-  /* Fixed links and controls in the lower-left corner. */
-  .feedback-overlay-inner {
-    @apply pointer-events-auto flex gap-2;
-  }
-
   .preferences-dialog {
     @apply max-w-sm;
   }
@@ -36,7 +16,7 @@
   }
 
   .preferences-formats label {
-    @apply flex cursor-pointer items-center gap-2 py-1;
+    @apply flex min-h-action-compact cursor-pointer items-center gap-2 py-1;
   }
 
   .preferences-formats input {
@@ -130,7 +110,7 @@
 
   /* Header row on public demonlist pages. */
   .demonlist-header {
-    @apply flex flex-col items-start justify-between gap-5 pb-6 pt-4 sm:flex-row sm:items-end sm:gap-8 sm:pb-9;
+    @apply flex flex-col items-start justify-between gap-5 pb-6 sm:flex-row sm:items-end sm:gap-8 sm:pb-9;
   }
 
   /* Ordered level-card list on public demonlist pages. */

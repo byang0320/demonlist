@@ -39,10 +39,10 @@
   }
 
   :is(
-    .admin-action-link, .admin-action-link-primary, .admin-auth-button,
+    .admin-action-link, .admin-action-link-primary,
     .admin-confirmation-cancel, .admin-confirmation-delete, .admin-confirmation-save,
-    .admin-create-link, .admin-delete-button, .admin-edit-link, .admin-faint-link,
-    .create-level-link, .feedback-faint-link, .form-copy-button, .form-secondary-button,
+    .admin-create-link, .admin-delete-button, .admin-edit-link,
+    .create-level-link, .form-copy-button, .form-secondary-button,
     .form-submit, .level-card-edit-link, .level-summary-link, .preferences-cancel,
     .preferences-save, .profile-link
   ) {
@@ -69,11 +69,7 @@
     }
   }
 
-  :is(.admin-auth-button, .admin-faint-link, .feedback-faint-link) {
-    @apply border-line bg-field text-ink-muted hover:bg-raised hover:text-ink;
-  }
-
-  :is(.admin-auth-button, .admin-delete-button, .admin-edit-link, .admin-faint-link, .feedback-faint-link, .level-card-edit-link, .profile-link) {
+  :is(.admin-delete-button, .admin-edit-link, .level-card-edit-link, .profile-link) {
     @apply min-h-action-compact px-3;
   }
 

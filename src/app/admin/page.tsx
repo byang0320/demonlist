@@ -19,14 +19,8 @@ export default async function AdminDashboardPage() {
   return (
     <main className="admin-page">
       <div className="admin-page-content">
-        <Link
-          href="/"
-          className="back-link"
-        >
-          <span aria-hidden="true">←</span> Back Home
-        </Link>
         <header className="admin-page-header">
-          <h1 className="admin-page-title admin-page-title-no-margin">Admin Dashboard</h1>
+          <h1 className="admin-page-title">Admin Dashboard</h1>
         </header>
 
         <section className="admin-stat-grid" aria-label="Admin statistics">

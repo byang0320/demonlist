@@ -4,9 +4,10 @@ import { createContext, useContext, useId, useRef, useState, useTransition, type
 
 import { saveDateFormat } from '@/app/preferences-actions'
 import { Dialog, showDialog } from '@/components/dialog'
-import { dateFormats, defaultDateFormat, type DateFormat } from '@/lib/date-formats'
+import { dateFormats, defaultDateFormat, formatDate, type DateFormat } from '@/lib/date-formats'
 
 const DateFormatContext = createContext<DateFormat>(defaultDateFormat)
+const exampleDate = new Date('2026-01-23T00:00:00Z')
 export const DateFormatProvider = DateFormatContext.Provider
 
 export function useDateFormat() {
@@ -32,8 +33,8 @@ export function PreferencesButton() {
 
     startSave(async () => {
       try {
-        await saveDateFormat(data)
-        dialog.current?.close()
+        if (await saveDateFormat(data)) dialog.current?.close()
+        else setError(true)
       } catch {
         setError(true)
       } finally {
@@ -44,7 +45,7 @@ export function PreferencesButton() {
 
   return (
     <>
-      <button type="button" className="feedback-faint-link" aria-haspopup="dialog" data-site-preferences onClick={(event) => {
+      <button type="button" className="site-utility-button" aria-haspopup="dialog" data-site-preferences onClick={(event) => {
         form.current?.reset()
         setError(false)
         event.currentTarget.focus({ preventScroll: true })
@@ -60,7 +61,7 @@ export function PreferencesButton() {
             {dateFormats.map((format) => (
               <label key={format}>
                 <input type="radio" name="dateFormat" value={format} defaultChecked={format === dateFormat} data-dialog-initial-focus={format === dateFormat || undefined} />
-                {format}
+                {formatDate(exampleDate, format)}
               </label>
             ))}
           </fieldset>

@@ -24,12 +24,6 @@ export default async function AdminCompletionsPage({
   return (
     <main className="admin-page">
       <div className="admin-page-content">
-        <Link
-          href="/admin"
-          className="back-link"
-        >
-          <span aria-hidden="true">←</span> Back to Admin Panel
-        </Link>
         <header className="admin-page-header-split">
           <div>
             <h1 id="admin-completions-heading" className="admin-page-title" tabIndex={-1}>Manage Completions</h1>

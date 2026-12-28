@@ -14,12 +14,6 @@ export default async function AdminPlayersPage() {
   return (
     <main className="admin-page">
       <div className="admin-page-content">
-        <Link
-          href="/admin"
-          className="back-link"
-        >
-          <span aria-hidden="true">←</span> Back to Admin Panel
-        </Link>
         <header className="admin-page-header-split">
           <div>
             <h1 className="admin-page-title">Manage Players</h1>

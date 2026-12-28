@@ -1,17 +1,10 @@
 'use client'
 
-import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 
 export default function AdminLoginPage() {
   return (
     <main className="auth-page">
-      <Link
-        href="/"
-        className="auth-back-link"
-      >
-        <span aria-hidden="true">←</span> Back Home
-      </Link>
       <section className="auth-card">
         <p className="auth-kicker">
           Stream VC Demonlist

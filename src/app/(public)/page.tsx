@@ -38,7 +38,7 @@ export default async function HomePage() {
           <LevelListSummary title="Platformer Demonlist" href="/demonlist?type=platformer" stats={stats.platformer} />
         </section>
 
-        <section className="home-profiles-section">
+        <section id="players" className="home-profiles-section">
           <div className="home-section-heading">
             <h2 className="home-section-title">Jump to a profile</h2>
             <p className="home-section-description">

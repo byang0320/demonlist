@@ -90,7 +90,7 @@ export default function PlayerForm({
               }
             }}
             onBlur={(event) => validateField('name', event.currentTarget, 'Name')}
-            placeholder="e.g. Viprin"
+            placeholder="e.g. RobTop"
             required
             maxLength={200}
             defaultValue={submittedValues?.name ?? initialValues?.name ?? ''}
@@ -122,7 +122,7 @@ export default function PlayerForm({
             name="bio"
             maxLength={5000}
             defaultValue={submittedValues?.bio ?? initialValues?.bio ?? ''}
-            placeholder="Write a short biography for this player (optional)"
+            placeholder="Write a biography... (optional)"
             onBlur={(event) => validateField('bio', event.currentTarget, 'Bio')}
           />
         </FormField>
@@ -186,7 +186,7 @@ export default function PlayerForm({
             name="twitterUrl"
             type="url"
             defaultValue={submittedValues?.twitterUrl ?? initialValues?.twitterUrl ?? ''}
-            placeholder="Paste a Twitter/X profile link... (optional)"
+            placeholder="Paste a Twitter profile link... (optional)"
             onBlur={(event) => validateField('twitterUrl', event.currentTarget, 'Twitter URL')}
           />
         </FormField>

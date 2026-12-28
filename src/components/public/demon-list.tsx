@@ -127,12 +127,6 @@ export async function DemonList({
         </>
       )}
       <div className="content-width">
-        <Link
-          href={admin ? '/admin' : '/'}
-          className="back-link"
-        >
-          <span aria-hidden="true">←</span> {admin ? 'Back to Admin Panel' : 'Back Home'}
-        </Link>
         <header className="demonlist-header">
           <div>
             <h1 className="demonlist-title">{admin ? "Manage Levels" : "Stream VC Demonlist"}</h1>

@@ -6,10 +6,12 @@ export default function AdminAuthControls() {
   return (
     <button
       type="button"
-      onClick={() => signOut({ callbackUrl: '/admin/login' })}
-      className="admin-auth-button"
+      onClick={(event) => {
+        if (!event.defaultPrevented) void signOut({ callbackUrl: '/admin/login' })
+      }}
+      className="site-utility-button"
     >
-      Sign Out
+      Sign out
     </button>
   )
 }

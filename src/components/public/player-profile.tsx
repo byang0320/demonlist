@@ -71,10 +71,10 @@ export async function PlayerProfile({
     <main className="public-page">
       <div className="content-width">
         <Link
-          href={isAdmin ? '/admin/players' : '/'}
+          href={isAdmin ? '/admin/players' : '/#players'}
           className="back-link"
         >
-          <span aria-hidden="true">←</span> {isAdmin ? 'Back to Player Management' : 'Back Home'}
+          <span aria-hidden="true">←</span> Back to Players
         </Link>
 
         <header className="profile-header">

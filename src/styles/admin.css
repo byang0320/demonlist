@@ -1,14 +1,4 @@
 @layer components {
-  /* Fixed wrapper for the Sign Out control on authenticated admin pages. */
-  .admin-auth-overlay {
-    @apply pointer-events-none fixed right-4 top-4 z-50 sm:right-6 sm:top-6;
-  }
-
-  /* Pointer-events bridge that makes the Sign Out button clickable. */
-  .admin-auth-overlay-inner {
-    @apply pointer-events-auto;
-  }
-
   /* Header spacing for the admin dashboard. */
   .admin-page-header {
     @apply mb-8;
@@ -19,19 +9,9 @@
     @apply mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between;
   }
 
-  /* Standard admin page heading. */
-  .admin-page-title {
-    @apply mt-3;
-  }
-
-  /* Dashboard heading variant without the standard top margin. */
-  .admin-page-title-no-margin {
-    @apply m-0;
-  }
-
   /* Wrapped admin heading variant for long player/level names. */
   .admin-page-title-wrapped {
-    @apply mt-3 wrap-break-word;
+    @apply wrap-break-word;
   }
 
   /* Supporting description beneath admin page headings. */
