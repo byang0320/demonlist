@@ -1,0 +1,135 @@
+@utility transition-control {
+  transition-property: color, background-color, border-color;
+  transition-duration: var(--default-transition-duration);
+  transition-timing-function: var(--default-transition-timing-function);
+}
+
+@layer components {
+  /* Keep focus visible on both native controls and existing link-based actions. */
+  :where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  :where(
+    .admin-rank-handle,
+    .autocomplete-option,
+    .completion-table-level-link,
+    .completion-table-player-link,
+    .completion-toggle-button,
+    .demonlist-toggle-button,
+    .form-date-picker,
+    .form-number-stepper-button,
+    .level-card-admin-link,
+    .level-profile-video-link,
+    .level-summary-hardest-link
+  ):focus-visible {
+    outline-offset: calc(-1 * var(--focus-offset));
+  }
+
+  :is(
+    .admin-action-link, .admin-action-link-primary, .admin-auth-button,
+    .admin-confirmation-cancel, .admin-confirmation-delete, .admin-confirmation-save,
+    .admin-create-link, .admin-delete-button, .admin-edit-link, .admin-faint-link,
+    .create-level-link, .feedback-faint-link, .form-copy-button, .form-secondary-button,
+    .form-submit, .level-card-edit-link, .level-summary-link, .preferences-cancel,
+    .preferences-save, .profile-link
+  ) {
+    @apply inline-flex min-h-action cursor-pointer items-center justify-center rounded-control border border-transparent px-4 py-2 text-center text-label font-semibold no-underline transition-control;
+  }
+
+  :is(.admin-action-link-primary, .admin-confirmation-save, .form-submit, .level-summary-link, .preferences-save) {
+    @apply bg-accent text-on-accent;
+
+    &:not(:disabled):hover {
+      @apply bg-accent-bright;
+    }
+  }
+
+  :is(
+    .admin-action-link, .admin-confirmation-cancel, .admin-create-link, .admin-edit-link,
+    .create-level-link, .form-copy-button, .form-secondary-button, .level-card-edit-link,
+    .preferences-cancel, .profile-link
+  ) {
+    @apply border-accent-line text-accent-bright;
+
+    &:not(:disabled):hover {
+      @apply bg-accent-hover;
+    }
+  }
+
+  :is(.admin-auth-button, .admin-faint-link, .feedback-faint-link) {
+    @apply border-line bg-field text-ink-muted hover:bg-raised hover:text-ink;
+  }
+
+  :is(.admin-auth-button, .admin-delete-button, .admin-edit-link, .admin-faint-link, .feedback-faint-link, .level-card-edit-link, .profile-link) {
+    @apply min-h-action-compact px-3;
+  }
+
+  .admin-delete-button {
+    @apply border-danger/60 bg-field text-danger-text hover:bg-danger/15;
+  }
+
+  .admin-confirmation-delete {
+    @apply bg-danger-fill text-ink-strong enabled:hover:bg-danger-fill-hover;
+  }
+
+  :is(.admin-delete-button, .admin-confirmation-delete):focus-visible {
+    outline-color: var(--color-danger-text);
+  }
+
+  :is(.admin-confirmation-cancel, .admin-confirmation-delete, .admin-confirmation-save) {
+    @apply w-full;
+  }
+
+  :is(.form-submit, .preferences-save) {
+    @apply min-w-28;
+  }
+
+  .form-secondary-button {
+    @apply min-w-38;
+  }
+
+  .form-copy-button {
+    @apply min-w-40 shrink-0;
+  }
+
+  .admin-rank-confirmation .form-copy-button {
+    min-inline-size: min(100%, 15rem);
+  }
+
+  :is(.admin-confirmation-cancel, .admin-confirmation-delete, .admin-confirmation-save, .form-copy-button, .form-secondary-button, .form-submit, .preferences-cancel, .preferences-save):disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  .completion-toggle,
+  .demonlist-toggle {
+    @apply flex w-full overflow-hidden rounded-control border border-accent-line bg-surface text-label font-semibold text-ink-secondary;
+  }
+
+  .completion-toggle-button,
+  .demonlist-toggle-button {
+    @apply min-h-action flex-1 cursor-pointer px-4 py-2 transition-control focus-visible:z-10;
+  }
+
+  .completion-toggle-button-platformer,
+  .demonlist-toggle-button-platformer {
+    @apply border-l border-accent-line;
+  }
+
+  .completion-toggle-button-active,
+  .demonlist-toggle-button-active {
+    @apply bg-selected text-ink-strong;
+  }
+
+  .completion-toggle-button-inactive,
+  .demonlist-toggle-button-inactive {
+    @apply hover:bg-hover hover:text-ink-strong;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(a, button, input, select, textarea, .admin-player-row, .admin-rank-row, .completion-table-row) {
+      transition-duration: 0s !important;
+    }
+  }
+}

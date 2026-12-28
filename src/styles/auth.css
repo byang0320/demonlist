@@ -1,37 +1,41 @@
 @layer components {
   /* Admin login page shell. */
   .auth-page {
-    @apply relative grid min-h-screen place-items-center bg-[#080b14] px-5 text-[#f4f6ff];
+    @apply relative grid place-items-center;
   }
 
   /* Back-home link shown on the admin login page. */
   .auth-back-link {
-    @apply absolute left-5 top-6 inline-flex items-center gap-2 text-sm font-semibold text-[#69738e] no-underline transition hover:text-[#b9c2d8] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25;
+    @apply absolute left-page-gutter top-6 sm:left-page-gutter-wide;
   }
 
   /* Centered admin login card. */
   .auth-card {
-    @apply w-full max-w-md border border-white/10 bg-[#111725]/90 p-8 text-center shadow-2xl shadow-black/20;
+    @apply w-full max-w-md rounded-surface border border-line bg-surface/90 p-8 text-center shadow-surface;
   }
 
   /* Product-name kicker at the top of the admin login card. */
   .auth-kicker {
-    @apply text-xs font-bold uppercase tracking-[0.10em] text-[#c6beff];
+    @apply text-caption font-bold uppercase tracking-label text-accent-bright;
   }
 
   /* Admin login heading. */
   .auth-title {
-    @apply mt-3 text-3xl font-bold;
+    @apply mt-3;
   }
 
   /* Login instructions beneath the admin login heading. */
   .auth-description {
-    @apply mt-3 text-sm leading-6 text-[#b9c2d8];
+    @apply mt-3 text-label leading-6 text-ink-secondary;
   }
 
   /* Google sign-in button on the admin login page. */
   .google-button {
-    @apply mt-6 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 border border-[#dadce0] bg-white px-5 text-sm font-medium tracking-[0.01em] text-[#3c4043] shadow-[0_1px_2px_rgba(60,64,67,0.15)] transition hover:bg-[#f8fafd] hover:shadow-[0_1px_3px_rgba(60,64,67,0.25)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4285f4]/30;
+    @apply mt-6 inline-flex min-h-action w-full cursor-pointer items-center justify-center gap-3 rounded-control border border-provider-line bg-provider-surface px-5 font-provider text-label font-medium text-provider-ink shadow-surface transition-control hover:bg-provider-hover;
+  }
+
+  .google-button:focus-visible {
+    outline-color: var(--color-provider-focus);
   }
 
   /* Google logo inside the sign-in button. */

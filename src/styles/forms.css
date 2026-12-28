@@ -6,7 +6,7 @@
 
   /* Standard bordered form section, used by completion forms. */
   .form-section {
-    @apply grid gap-5 border border-white/10 bg-[#111725]/80 p-5 sm:p-7;
+    @apply grid gap-5 rounded-surface border border-line bg-surface/80 p-5 sm:p-7;
   }
 
   /* Two-column form-section variant used by level and player forms. */
@@ -21,12 +21,12 @@
 
   /* Section headings inside admin forms and filter panels. */
   .form-section-title {
-    @apply m-0 text-xl font-bold;
+    @apply m-0 text-section font-bold;
   }
 
   /* Labels for admin form controls. */
   .form-label {
-    @apply text-sm font-semibold text-[#d7dcf0];
+    @apply text-label font-semibold text-ink;
   }
 
   /* Adds positioning context for searchable autocomplete labels. */
@@ -36,17 +36,16 @@
 
   /* Shared input/select styling for admin forms and filters. */
   .form-input {
-    @apply mt-2 w-full border border-white/10 bg-[#0c1120] px-4 py-3 text-sm text-[#f4f6ff] outline-none transition placeholder:text-[#59627b] focus:border-[#9c8cff]/70 focus:ring-4 focus:ring-[#9c8cff]/15;
+    @apply mt-2 min-h-action w-full rounded-control border border-control-line bg-field px-4 py-2.5 font-body text-label text-ink transition-control placeholder:text-ink-muted focus:border-accent;
   }
 
   /* Red treatment for controls with a validation error. */
   .form-input-error {
-    @apply border-[#ef7070]/80 bg-[#ef7070]/5;
-    box-shadow: 0 0 0 3px rgb(239 112 112 / 0.12);
+    @apply border-danger bg-danger/5 focus:border-danger-text;
   }
 
-  .form-input-error:focus {
-    @apply border-[#ff9b9b] ring-4 ring-[#ef7070]/25;
+  .form-input-error:focus-visible {
+    outline-color: var(--color-danger-text);
   }
 
   /* Read-only level/player value shown when editing a completion. */
@@ -63,7 +62,7 @@
   }
 
   .form-date-picker {
-    @apply absolute inset-y-1 right-1 cursor-pointer border-l border-white/10 px-3 text-xs text-[#b9c2d8] hover:bg-[#9c8cff]/15 hover:text-white;
+    @apply absolute inset-y-1 right-1 cursor-pointer border-l border-line px-3 text-caption text-ink-secondary transition-control hover:bg-accent-hover hover:text-ink-strong;
   }
 
   .form-native-calendar {
@@ -91,7 +90,7 @@
   }
 
   .form-number-stepper-button {
-    @apply grid h-10 w-10 cursor-pointer place-items-center border-l border-white/10 text-[#8c97b2] transition hover:bg-[#9c8cff]/15 hover:text-white disabled:opacity-30;
+    @apply grid h-10 w-10 cursor-pointer place-items-center border-l border-line text-ink-muted transition-control hover:bg-accent-hover hover:text-ink-strong disabled:opacity-30;
   }
 
   .form-number-stepper-triangle {
@@ -120,32 +119,27 @@
 
   /* Short helper text beneath individual form fields. */
   .form-hint {
-    @apply mt-2 text-xs font-normal text-[#8c97b2];
+    @apply mt-2 text-caption font-normal text-ink-muted;
   }
 
   /* Multi-line helper text with increased line height. */
   .form-hint-leading {
-    @apply mt-2 text-xs font-normal leading-5 text-[#8c97b2];
+    @apply mt-2 text-caption font-normal leading-5 text-ink-muted;
   }
 
   /* Success feedback beneath an individual form field. */
   .form-success {
-    @apply mt-2 text-xs leading-5 text-[#9ee6b0];
+    @apply mt-2 text-caption leading-5 text-success;
   }
 
   /* Helper text variant without top margin. */
   .form-hint-no-margin {
-    @apply text-xs leading-5 text-[#8c97b2];
-  }
-
-  /* Compact helper text used for secondary rank guidance. */
-  .form-hint-tight {
-    @apply mt-1 text-xs font-normal text-[#8c97b2];
+    @apply text-caption leading-5 text-ink-muted;
   }
 
   /* Larger guidance text used in the dedicated proposed-rank section. */
   .form-rank-hint {
-    @apply mt-2 text-sm font-normal leading-6 text-[#b9c2d8];
+    @apply mt-2 text-label font-normal leading-6 text-ink-secondary;
   }
 
   /* Read-only changelog preview and clipboard action in the rank section. */
@@ -154,7 +148,7 @@
   }
 
   .form-copyable-label {
-    @apply block text-sm font-semibold text-[#d7dcf0];
+    @apply block text-label font-semibold text-ink;
   }
 
   .form-copyable-controls {
@@ -162,21 +156,17 @@
   }
 
   .form-copyable-textarea {
-    @apply min-h-12 min-w-0 flex-1 resize-none overflow-hidden border border-white/10 bg-[#0c1120] px-4 py-3 text-sm leading-5 text-[#f4f6ff] outline-none;
-  }
-
-  .form-copy-button {
-    @apply inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center border border-[#ae9dff]/40 px-5 text-sm font-bold text-[#c6beff] transition hover:bg-[#9c8cff]/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25 disabled:opacity-50;
+    @apply min-h-action min-w-0 flex-1 resize-none overflow-hidden rounded-control border border-control-line bg-field px-4 py-2.5 text-label text-ink;
   }
 
   /* Introductory copy at the top of a completion form. */
   .form-intro {
-    @apply mt-3 max-w-3xl text-sm leading-6 text-[#b9c2d8];
+    @apply mt-3 max-w-3xl text-label leading-6 text-ink-secondary;
   }
 
   /* Inline links inside admin form instructions. */
   .form-hint-link {
-    @apply text-[#c6beff] underline underline-offset-4 hover:text-white;
+    @apply text-accent-bright underline underline-offset-4 hover:text-ink-strong;
   }
 
   /* First line of an autocomplete option. */
@@ -187,17 +177,17 @@
 
   /* Secondary publisher/detail line in autocomplete options. */
   .form-option-detail {
-    @apply text-xs font-normal text-[#8c97b2];
+    @apply text-caption font-normal text-ink-muted;
   }
 
   /* Inline validation message for one form field. */
   .form-error {
-    @apply mt-2 text-sm font-medium text-[#ff9b9b];
+    @apply mt-2 text-label font-medium text-danger-text;
   }
 
   /* Top-level validation summary for a form submission. */
   .form-error-summary {
-    @apply border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-200;
+    @apply rounded-control border border-danger/40 bg-danger/10 px-4 py-3 text-label text-danger-text;
   }
 
   /* Geometry Dash level-ID row in the level form. */
@@ -220,16 +210,6 @@
     @apply flex justify-end;
   }
 
-  /* Primary create/save submit button in admin forms. */
-  .form-submit {
-    @apply inline-flex min-h-12 cursor-pointer items-center bg-[#9c8cff] px-6 text-sm font-bold text-[#0b0d18] transition hover:bg-[#c6beff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/30 disabled:cursor-wait disabled:opacity-60;
-  }
-
-  /* Secondary autofill/action button in the level form. */
-  .form-secondary-button {
-    @apply inline-flex min-h-12 cursor-pointer items-center justify-center border border-[#ae9dff]/40 px-5 text-sm font-bold text-[#c6beff] transition hover:bg-[#9c8cff]/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25 disabled:opacity-60;
-  }
-
   /* Checkbox label row for level flags such as Demoted and Unrated. */
   .form-toggle-row {
     @apply flex items-center gap-3;
@@ -247,26 +227,26 @@
 
   /* Typography for checkbox labels. */
   .form-toggle-copy {
-    @apply text-sm font-semibold text-[#d7dcf0];
+    @apply text-label font-semibold text-ink;
   }
 
   /* Checkbox dimensions and accent color for level flags. */
   .form-checkbox {
-    @apply h-4 w-4 accent-[#9c8cff];
+    @apply h-4 w-4 accent-accent;
   }
 
   /* Floating search-results menu for level/player autocomplete fields. */
   .autocomplete-menu {
-    @apply absolute left-0 right-0 top-full z-20 mt-2 max-h-72 overflow-y-auto border border-white/10 bg-[#171e35] p-1 shadow-2xl;
+    @apply absolute left-0 right-0 top-full z-20 mt-2 max-h-72 overflow-y-auto rounded-surface border border-line bg-raised p-1 shadow-floating;
   }
 
   /* Selectable option button inside an autocomplete menu. */
   .autocomplete-option {
-    @apply block w-full cursor-pointer px-3 py-2 text-left text-sm font-semibold text-white transition hover:bg-[#9c8cff]/15 focus:bg-[#9c8cff]/15 focus:outline-none;
+    @apply block min-h-action-compact w-full cursor-pointer rounded-control px-3 py-2 text-left font-body text-label font-semibold text-ink-strong transition-control hover:bg-accent-hover focus:bg-accent-hover;
   }
 
   /* Empty-state message inside an autocomplete menu. */
   .autocomplete-empty {
-    @apply px-3 py-3 text-sm font-normal text-[#8c97b2];
+    @apply px-3 py-3 text-label font-normal text-ink-muted;
   }
 }

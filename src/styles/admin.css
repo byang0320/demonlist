@@ -9,21 +9,6 @@
     @apply pointer-events-auto;
   }
 
-  /* Sign Out button shown in the top-right corner of admin pages. */
-  .admin-auth-button {
-    @apply cursor-pointer border border-white/10 px-3 py-2 text-xs font-semibold text-[#b9c2d8] transition hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25;
-  }
-
-  /* Wide content wrapper for admin dashboards and management lists. */
-  .admin-page-content {
-    @apply mx-auto w-full max-w-280;
-  }
-
-  /* Narrow content wrapper for admin create/edit forms. */
-  .admin-form-content {
-    @apply mx-auto w-full max-w-240;
-  }
-
   /* Header spacing for the admin dashboard. */
   .admin-page-header {
     @apply mb-8;
@@ -36,7 +21,7 @@
 
   /* Standard admin page heading. */
   .admin-page-title {
-    @apply mt-3 text-4xl font-bold sm:text-6xl;
+    @apply mt-3;
   }
 
   /* Dashboard heading variant without the standard top margin. */
@@ -46,22 +31,22 @@
 
   /* Wrapped admin heading variant for long player/level names. */
   .admin-page-title-wrapped {
-    @apply mt-3 break-words text-4xl font-bold sm:text-6xl;
+    @apply mt-3 wrap-break-word;
   }
 
   /* Supporting description beneath admin page headings. */
   .admin-page-description {
-    @apply mt-4 max-w-2xl text-base leading-7 text-[#b9c2d8];
+    @apply mt-4 max-w-2xl text-body leading-7 text-ink-secondary;
   }
 
   /* Create-new action link in admin list-page headers. */
   .admin-create-link {
-    @apply inline-flex min-h-11 items-center self-start border border-[#ae9dff]/30 px-4 text-sm font-bold text-[#c6beff] no-underline transition hover:bg-[#9c8cff]/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25 sm:self-auto;
+    @apply self-start sm:self-auto;
   }
 
   /* Filter panel on the admin completions page. */
   .admin-filter-panel {
-    @apply mb-8 border border-white/10 bg-[#111725]/80 p-5 sm:p-7;
+    @apply mb-8 rounded-surface border border-line bg-surface/80 p-5 sm:p-7;
   }
 
   /* Heading row inside the completion filter panel. */
@@ -71,7 +56,7 @@
 
   /* Clear-filters button in the completion filter panel. */
   .admin-clear-filters {
-    @apply cursor-pointer text-xs font-semibold text-[#8c97b2] underline underline-offset-4 transition hover:text-white;
+    @apply inline-flex min-h-action-compact cursor-pointer items-center text-label font-semibold text-ink-muted underline underline-offset-4 transition-control hover:text-ink-strong;
   }
 
   /* Full-width text search alternative for completion filters. */
@@ -81,17 +66,12 @@
 
   /* Separator between text search and tag-based completion filters. */
   .admin-filter-or {
-    @apply py-4 text-center text-sm font-semibold text-[#59627b];
+    @apply py-4 text-center text-label font-semibold text-ink-muted;
   }
 
-  /* Secondary management links on the admin dashboard. */
-  .admin-action-link {
-    @apply flex min-h-20 items-center justify-center border border-[#ae9dff]/30 bg-[#111725]/80 px-5 py-4 text-center text-sm font-bold text-[#c6beff] no-underline transition hover:bg-[#171e35] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25 sm:text-base;
-  }
-
-  /* Primary create-completion link on the admin dashboard. */
+  .admin-action-link,
   .admin-action-link-primary {
-    @apply flex min-h-20 items-center justify-center border border-[#c6beff] bg-[#9c8cff] px-5 py-4 text-center text-sm font-bold text-[#0b0d18] no-underline shadow-lg shadow-[#9c8cff]/10 transition hover:bg-[#c6beff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/30 sm:text-base;
+    @apply flex min-h-20;
   }
 
   /* Responsive statistics grid on the admin dashboard. */
@@ -101,12 +81,12 @@
 
   /* Combined Classic/Platformer statistics card. */
   .admin-stat-group {
-    @apply grid grid-cols-2 divide-x divide-white/10 border border-white/10 bg-[#111725]/80 md:col-span-2;
+    @apply grid grid-cols-2 divide-x divide-line rounded-surface border border-line bg-surface/80 md:col-span-2;
   }
 
   /* Standalone Registered Players or Completions statistic card. */
   .admin-stat-card {
-    @apply border border-white/10 bg-[#111725]/80 p-5 sm:p-6;
+    @apply rounded-surface border border-line bg-surface/80 p-5 sm:p-6;
   }
 
   /* Individual Classic or Platformer statistic cell. */
@@ -116,17 +96,17 @@
 
   /* Uppercase label above an admin statistic. */
   .admin-stat-label {
-    @apply m-0 text-xs font-bold uppercase tracking-[0.08em] text-[#8c97b2];
+    @apply m-0 text-caption font-bold uppercase tracking-label text-ink-muted;
   }
 
   /* Large numeric value in an admin statistic card. */
   .admin-stat-number {
-    @apply mt-3 text-4xl font-bold tracking-[-0.05em] text-white;
+    @apply mt-3 text-title font-bold tabular-nums tracking-display text-ink-strong;
   }
 
   /* Small suffix such as “active” beneath a statistic. */
   .admin-stat-suffix {
-    @apply mt-1 text-xs text-[#8c97b2];
+    @apply mt-1 text-caption text-ink-muted;
   }
 
   /* Management section spacing on the admin dashboard. */
@@ -136,7 +116,7 @@
 
   /* Heading for level, player, or completion management sections. */
   .admin-management-title {
-    @apply mb-4 text-2xl font-bold sm:text-3xl;
+    @apply mb-4 text-section font-bold;
   }
 
   /* Two-column action-link grid on the admin dashboard. */
@@ -146,7 +126,7 @@
 
   /* Shared freeform notes panel on the admin dashboard. */
   .admin-notes-panel {
-    @apply border border-white/10 bg-[#111725]/80 p-5 sm:p-7;
+    @apply rounded-surface border border-line bg-surface/80 p-5 sm:p-7;
   }
 
   /* Freeform shared admin-notes editor. */
@@ -161,27 +141,27 @@
 
   /* Centered autosave feedback beneath admin notes. */
   .admin-notes-status {
-    @apply m-0 text-center text-sm;
+    @apply m-0 text-center text-label;
   }
 
   /* Unsaved or failed admin-notes changes. */
   .admin-notes-status-unsaved {
-    @apply text-[#f28b8b];
+    @apply text-danger-text;
   }
 
   /* Active admin-notes autosave. */
   .admin-notes-status-saving {
-    @apply text-[#f2d27d];
+    @apply text-warning;
   }
 
   /* Successful admin-notes autosave. */
   .admin-notes-status-saved {
-    @apply text-[#9ee6b0];
+    @apply text-success;
   }
 
   /* Explanatory text above completion-management actions. */
   .admin-management-description {
-    @apply -mt-2 mb-4 text-sm text-[#8c97b2];
+    @apply -mt-2 mb-4 text-label text-ink-muted;
   }
 
   /* Stacked list wrapper for admin completion records. */
@@ -196,12 +176,12 @@
 
   /* Clickable completion record card in the admin completions list. */
   .admin-record-card {
-    @apply block w-full min-w-0 border border-white/10 bg-[#0c1120]/70 p-5 pr-24 text-white no-underline transition hover:bg-[#171e35] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25 sm:pr-28;
+    @apply block w-full min-w-0 rounded-surface border border-line bg-field/70 p-5 pr-24 text-ink-strong no-underline transition-control hover:bg-raised sm:pr-28;
   }
 
   /* Main sentence inside an admin completion record card. */
   .admin-record-card-text {
-    @apply m-0 text-base leading-7;
+    @apply m-0 text-body leading-7;
   }
 
   /* Stacked list wrapper for admin player records. */
@@ -211,12 +191,12 @@
 
   /* Row containing a player link and its Edit button. */
   .admin-player-row {
-    @apply flex items-center gap-3 border border-white/10 bg-[#0c1120]/70 p-4 text-white transition hover:bg-[#171e35];
+    @apply flex items-center gap-3 rounded-surface border border-line bg-field/70 p-4 text-ink-strong transition-control hover:bg-raised;
   }
 
   /* Player profile link inside the admin player list. */
   .admin-player-link {
-    @apply flex min-w-0 flex-1 items-center gap-4 no-underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25;
+    @apply flex min-w-0 flex-1 items-center gap-4 no-underline;
   }
 
   /* Flexible text column inside an admin player row. */
@@ -226,7 +206,7 @@
 
   /* Avatar shown beside each player in the admin player list. */
   .admin-player-avatar {
-    @apply grid h-12 w-12 shrink-0 place-items-center overflow-hidden border border-[#ae9dff]/25 bg-[#252d49] bg-cover bg-center text-lg font-bold text-[#c6beff];
+    @apply grid h-12 w-12 shrink-0 place-items-center overflow-hidden border border-accent/25 bg-media bg-cover bg-center text-item font-bold text-accent-bright;
   }
 
   /* Player name in an admin player row. */
@@ -236,73 +216,55 @@
 
   /* Hover color for the player name in an admin player row. */
   .admin-player-link:hover .admin-player-name {
-    @apply text-[#c6beff];
+    @apply text-accent-bright;
   }
 
   /* Completion-count caption beneath an admin player name. */
   .admin-player-count {
-    @apply mt-1 block text-xs text-[#8c97b2];
+    @apply mt-1 block text-caption text-ink-muted;
   }
 
   /* Edit buttons for player profiles and completion records. */
   .admin-edit-link {
-    @apply shrink-0 border border-[#ae9dff]/30 px-3 py-2 text-xs font-bold text-[#c6beff] no-underline transition hover:bg-[#9c8cff]/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25 sm:px-4 sm:text-sm;
+    @apply shrink-0;
   }
 
   /* Red Delete button beside each admin completion record. */
   .admin-delete-button {
-    @apply absolute right-3 top-1/2 z-10 -translate-y-1/2 cursor-pointer border border-[#ef7070]/60 bg-[#0b0d18]/75 px-3 py-2 text-xs font-bold text-[#ff9b9b] shadow-lg transition hover:bg-[#b83d4d]/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ef7070]/25 sm:right-4 sm:px-4 sm:text-sm;
+    @apply absolute right-3 top-1/2 z-10 -translate-y-1/2 sm:right-4;
   }
 
   /* Full-screen backdrop for the completion deletion confirmation. */
   .admin-confirmation-backdrop {
-    @apply fixed inset-0 z-40 grid place-items-center bg-[#050711]/75 p-4;
+    @apply fixed inset-0 z-40 grid place-items-center bg-scrim/75 p-4;
   }
 
   /* Centered completion deletion confirmation dialog. */
   .admin-confirmation-dialog {
-    @apply w-full max-w-xl border border-white/15 bg-[#111725] p-6 text-center shadow-2xl sm:p-8;
+    @apply w-full max-w-xl rounded-surface border border-line-strong bg-surface p-6 text-center shadow-floating sm:p-8;
   }
 
   .admin-date-confirmation,
   .admin-rank-confirmation {
-    @apply fixed m-auto w-[calc(100%-2rem)] text-white;
+    @apply fixed m-auto w-[calc(100%-2rem)] text-ink-strong;
   }
 
   .admin-date-confirmation::backdrop,
   .admin-rank-confirmation::backdrop {
-    @apply bg-[#050711]/75;
+    @apply bg-scrim/75;
   }
 
   .admin-confirmation-title {
-    @apply m-0 text-xl font-bold leading-7;
+    @apply m-0 text-section font-bold leading-7;
   }
 
   .admin-confirmation-detail {
-    @apply mt-5 text-base leading-7 text-[#b9c2d8];
+    @apply mt-5 text-body leading-7 text-ink-secondary;
   }
 
   /* Equal-width cancel/delete actions in the confirmation dialog. */
   .admin-confirmation-actions {
     @apply mt-7 grid grid-cols-2 gap-4;
-  }
-
-  .admin-confirmation-cancel,
-  .admin-confirmation-delete {
-    @apply min-h-12 w-full cursor-pointer px-4 py-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-4;
-  }
-
-  .admin-confirmation-cancel {
-    @apply bg-[#111725] text-white hover:bg-[#171e35] focus-visible:ring-[#9c8cff]/25;
-  }
-
-  .admin-confirmation-delete {
-    @apply bg-[#c63f52] text-white hover:bg-[#df5264] focus-visible:ring-[#ef7070]/35;
-  }
-
-  /* Green confirmation action for saving a level after copying its changelog. */
-  .admin-confirmation-save {
-    @apply min-h-12 w-full cursor-pointer bg-[#4f8f68] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#5da378] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#75c493]/35 disabled:cursor-wait disabled:opacity-60;
   }
 
   .admin-confirmation-delete-form {
@@ -314,11 +276,11 @@
   }
 
   .admin-rank-row[data-dragging] .level-card {
-    @apply border-[#ae9dff]/50 shadow-xl;
+    @apply border-accent-line shadow-surface;
   }
 
   .admin-rank-handle {
-    @apply grid h-11 w-11 touch-none cursor-grab select-none place-items-center text-[#b9c2d8] transition hover:bg-[#9c8cff]/10 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#9c8cff]/40 active:cursor-grabbing disabled:cursor-default disabled:opacity-45;
+    @apply grid h-11 w-11 touch-none cursor-grab select-none place-items-center text-ink-secondary transition-control hover:bg-accent-hover hover:text-ink-strong active:cursor-grabbing disabled:cursor-default disabled:opacity-45;
   }
 
   .admin-rank-handle-dots {
@@ -326,24 +288,14 @@
   }
 
   .admin-rank-handle-dots span {
-    @apply size-1 rounded-full bg-current;
+    @apply size-1 rounded-pill bg-current;
   }
 
   .admin-rank-changelog {
-    @apply my-4 border border-white/10 bg-[#0c1120] px-4 py-3 text-left text-sm leading-5 break-words text-[#f4f6ff];
-  }
-
-  .admin-rank-confirmation .admin-confirmation-save:disabled {
-    @apply cursor-not-allowed;
+    @apply my-4 border border-line bg-field px-4 py-3 text-left text-label leading-5 break-words text-ink;
   }
 
   .admin-rank-notice {
-    @apply mb-3 text-sm text-[#b9c2d8] empty:sr-only;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .admin-rank-row {
-      transition: none !important;
-    }
+    @apply mb-3 text-label text-ink-secondary empty:sr-only;
   }
 }

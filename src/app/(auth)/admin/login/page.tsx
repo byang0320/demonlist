@@ -24,7 +24,6 @@ export default function AdminLoginPage() {
           type="button"
           onClick={() => signIn('google', { callbackUrl: '/admin' })}
           className="google-button"
-          style={{ fontFamily: 'Roboto, Arial, sans-serif' }}
         >
           <svg aria-hidden="true" className="google-icon" viewBox="0 0 24 24">
             <path

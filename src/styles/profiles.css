@@ -1,7 +1,7 @@
 @layer components {
   /* Shared card shell for player and level profile headers. */
   .profile-header {
-    @apply overflow-hidden border border-white/10 bg-gradient-to-br from-[#171e35]/98 to-[#0f1422]/98 shadow-2xl shadow-black/20;
+    @apply rounded-surface overflow-hidden border border-line bg-panel shadow-surface;
   }
 
   /* Responsive content layout inside a player profile header. */
@@ -37,19 +37,14 @@
     @apply min-w-0;
   }
 
-  /* Accent label such as “Player profile”. */
-  .profile-label {
-    @apply mb-3 text-xs font-bold uppercase tracking-[0.10em] text-[#c6beff];
-  }
-
   /* Main player/level profile title. */
   .profile-title {
-    @apply break-words text-4xl font-bold leading-none sm:text-6xl;
+    @apply wrap-break-word;
   }
 
   /* Biography text on player profiles. */
   .profile-bio {
-    @apply mt-5 max-w-2xl whitespace-pre-wrap text-base leading-7 text-[#b9c2d8];
+    @apply mt-5 max-w-2xl whitespace-pre-wrap text-body leading-7 text-ink-secondary;
   }
 
   /* Row of Discord/social links on player profiles. */
@@ -64,34 +59,29 @@
 
   /* Individual country flag image. */
   .profile-country-flag {
-    @apply block h-7 w-10 shrink-0 border border-white/15 bg-cover bg-center shadow-sm;
+    @apply block h-7 w-10 shrink-0 border border-line-strong bg-cover bg-center shadow-surface;
     background-repeat: no-repeat;
     background-size: 100% 100%;
   }
 
   /* Non-link profile metadata, currently the Discord handle. */
   .profile-link-muted {
-    @apply border border-white/10 px-3 py-2 text-sm font-semibold text-[#b9c2d8];
-  }
-
-  /* Clickable YouTube/Twitch/Twitter links on player profiles. */
-  .profile-link {
-    @apply border border-[#ae9dff]/30 px-3 py-2 text-sm font-semibold text-[#c6beff] no-underline transition hover:bg-[#9c8cff]/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25;
+    @apply border border-line px-3 py-2 text-label font-semibold text-ink-secondary;
   }
 
   /* Large player avatar in a player profile header. */
   .profile-avatar-large {
-    @apply h-28 w-28 text-3xl sm:h-36 sm:w-36;
+    @apply h-28 w-28 text-section sm:h-36 sm:w-36;
   }
 
   /* Small player avatar used in compact profile contexts. */
   .profile-avatar-small {
-    @apply h-10 w-10 text-sm;
+    @apply h-10 w-10 text-label;
   }
 
   /* Shared avatar base styling. */
   .profile-avatar {
-    @apply grid shrink-0 place-items-center overflow-hidden border border-[#ae9dff]/25 bg-[#252d49] bg-cover bg-center font-bold text-[#c6beff];
+    @apply grid shrink-0 place-items-center overflow-hidden border border-accent/25 bg-media bg-cover bg-center font-bold text-accent-bright;
   }
 
   /* Player completion-summary card row beneath a profile header. */
@@ -101,37 +91,37 @@
 
   /* Individual bordered card inside the player completion-summary row. */
   .profile-info-card {
-    @apply border border-white/10 bg-white/[0.03] p-4;
+    @apply rounded-surface border border-line bg-hover/50 p-4;
   }
 
   /* Large completion count inside a profile info card. */
   .profile-info-card-number {
-    @apply mt-2 text-3xl font-bold tracking-[-0.05em] text-white;
+    @apply mt-2 text-title font-bold tabular-nums tracking-display text-ink-strong;
   }
 
   /* Clickable hardest-level card on player profiles. */
   .profile-hardest-link {
-    @apply block border border-white/10 bg-white/[0.03] p-4 text-white no-underline transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25;
+    @apply rounded-surface block border border-line bg-hover/50 p-4 text-ink-strong no-underline transition-control hover:bg-hover;
   }
 
   /* Hardest-level name inside a player profile card. */
   .profile-hardest-title {
-    @apply mt-2 break-words text-3xl font-bold leading-tight;
+    @apply mt-2 break-words text-section font-bold leading-tight;
   }
 
   /* Rank accent inside a hardest-level title. */
   .profile-hardest-rank {
-    @apply font-extrabold tracking-[-0.06em] text-[#c6beff];
+    @apply font-bold tracking-display text-accent-bright;
   }
 
   /* Empty hardest-level message on a player profile. */
   .profile-hardest-empty {
-    @apply mt-2 text-lg font-semibold text-[#59627b];
+    @apply mt-2 text-item font-semibold text-ink-muted;
   }
 
   /* Description card beneath a level profile header. */
   .level-description-card {
-    @apply grid gap-6 border-t border-white/10 p-5 sm:grid-cols-[minmax(0,1fr)_max-content] sm:gap-8 sm:p-8;
+    @apply grid gap-6 border-t border-line p-5 sm:grid-cols-[minmax(0,1fr)_max-content] sm:gap-8 sm:p-8;
   }
 
   /* Flexible description column beside the level ID. */
@@ -146,12 +136,12 @@
 
   /* Level description text on a level profile. */
   .level-description {
-    @apply m-0 w-full whitespace-pre-wrap text-base leading-7 text-[#d7dcf0];
+    @apply m-0 w-full whitespace-pre-wrap text-body leading-7 text-ink;
   }
 
   /* Dedicated level ID panel beside the description. */
   .level-id-card {
-    @apply border-t border-white/10 pt-5 sm:flex sm:min-w-max sm:flex-col sm:justify-center sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0;
+    @apply border-t border-line pt-5 sm:flex sm:min-w-max sm:flex-col sm:justify-center sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0;
   }
 
   /* Label above the level ID. */
@@ -161,7 +151,7 @@
 
   /* Level ID value. */
   .level-id-value {
-    @apply m-0 text-3xl font-bold text-[#c6beff];
+    @apply m-0 text-section font-bold tabular-nums text-accent-bright;
   }
 
   /* Section containing profile completion records. */
@@ -176,32 +166,41 @@
 
   /* “Completed Levels” or “Completion Records” heading. */
   .completion-records-title {
-    @apply m-0 text-2xl font-bold sm:text-3xl;
+    @apply m-0 text-section font-bold;
   }
 
   /* Sort-by control row on player and level profiles. */
   .sort-controls {
-    @apply flex items-center gap-2 text-sm text-[#8c97b2];
+    @apply flex items-center gap-2 text-label text-ink-muted;
   }
 
   /* Shared button styling for profile sort controls. */
   .sort-button {
-    @apply cursor-pointer px-2 py-1 no-underline transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25;
+    @apply inline-flex min-h-action-compact cursor-pointer items-center gap-1 rounded-control px-2 py-1 font-semibold no-underline transition-control;
+  }
+
+  .sort-button > span,
+  .sort-button-inactive::after {
+    @apply w-[1em] shrink-0 text-center;
+  }
+
+  .sort-button-inactive::after {
+    content: "";
   }
 
   /* Selected sort option on a profile. */
   .sort-button-active {
-    @apply bg-[#9c8cff]/15 font-semibold text-[#c6beff];
+    @apply bg-selected text-accent-bright;
   }
 
   /* Unselected sort option on a profile. */
   .sort-button-inactive {
-    @apply hover:text-white;
+    @apply hover:text-ink-strong;
   }
 
   /* Outer shell around profile completion tables. */
   .completion-table-shell {
-    @apply overflow-hidden border border-white/10 bg-[#111725]/80;
+    @apply rounded-surface overflow-hidden border border-line bg-surface/80;
   }
 
   /* Horizontal scrolling wrapper for narrow screens. */
@@ -216,7 +215,7 @@
 
   /* Header styling for completion tables. */
   .completion-table-head {
-    @apply border-b border-white/10 bg-white/[0.03] text-xs uppercase tracking-[0.07em] text-[#8c97b2];
+    @apply border-b border-line bg-hover/50 text-caption uppercase tracking-label text-ink-muted;
   }
 
   /* Standard completion-table heading cell. */
@@ -236,17 +235,17 @@
 
   /* Divider styling for completion-table body rows. */
   .completion-table-body {
-    @apply divide-y divide-white/10;
+    @apply divide-y divide-line;
   }
 
   /* Hoverable completion-table row. */
   .completion-table-row {
-    @apply relative transition-[background-color] hover:bg-white/[0.03];
+    @apply relative transition-[background-color] hover:bg-hover/50;
   }
 
   /* Rank cell in a player completion table. */
   .completion-table-rank {
-    @apply px-5 py-4 text-2xl font-extrabold tracking-[-0.06em] text-[#c6beff];
+    @apply px-5 py-4 text-rank font-bold tabular-nums tracking-display text-accent-bright;
   }
 
   /* Standard data cell in a completion table. */
@@ -256,7 +255,7 @@
 
   /* Right-aligned completion date cell in a player table. */
   .completion-table-date {
-    @apply whitespace-nowrap px-5 py-4 text-right text-sm text-[#b9c2d8];
+    @apply whitespace-nowrap px-5 py-4 text-right text-label text-ink-secondary;
   }
 
   /* Left-aligned completion date cell in a level table. */
@@ -272,22 +271,22 @@
 
   /* Full-row level link inside a player completion table. */
   .completion-table-level-link {
-    @apply text-[#c6beff] no-underline after:absolute after:inset-0 after:z-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25;
+    @apply text-accent-bright no-underline after:absolute after:inset-0 after:z-0;
   }
 
   /* Full-row player link inside a level completion table. */
   .completion-table-player-link {
-    @apply flex items-center gap-3 font-semibold text-white no-underline after:absolute after:inset-0 after:z-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25;
+    @apply flex items-center gap-3 font-semibold text-ink-strong no-underline after:absolute after:inset-0 after:z-0;
   }
 
   /* Thumbnail/name content layered above the full-row link hit area. */
   .completion-table-link-content {
-    @apply relative z-10 flex items-center gap-3 font-semibold text-white;
+    @apply relative z-10 flex items-center gap-3 font-semibold text-ink-strong;
   }
 
   /* Hover color for thumbnail/name content in a completion row. */
   .completion-table-row:hover .completion-table-link-content {
-    @apply text-[#c6beff];
+    @apply text-accent-bright;
   }
 
   /* Truncated level/player name inside a completion row. */
@@ -297,12 +296,12 @@
 
   /* YouTube link in completion tables. */
   .completion-video-link {
-    @apply text-sm font-semibold text-[#c6beff] underline decoration-[#9c8cff]/50 underline-offset-4 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25;
+    @apply text-label font-semibold text-accent-bright underline decoration-accent/50 underline-offset-4 hover:text-ink-strong;
   }
 
   /* Placeholder shown when a completion has no video. */
   .completion-video-empty {
-    @apply text-sm text-[#59627b];
+    @apply text-label text-ink-muted;
   }
 
   /* Fixed column boundaries keep the admin table actions aligned. */
@@ -331,23 +330,23 @@
   }
 
   .completion-table-with-edit .completion-table-heading {
-    @apply max-sm:wrap-anywhere max-sm:text-[10px] max-sm:tracking-normal;
+    @apply max-sm:wrap-anywhere max-sm:text-caption max-sm:tracking-normal;
   }
 
   .completion-table-with-edit .completion-table-rank {
-    @apply wrap-anywhere max-sm:text-base sm:pr-2;
+    @apply wrap-anywhere max-sm:text-body sm:pr-2;
   }
 
   .completion-table-with-edit .completion-table-level-name {
-    @apply whitespace-normal wrap-anywhere max-sm:text-sm;
+    @apply whitespace-normal wrap-anywhere max-sm:text-label;
   }
 
   .completion-table-with-edit .completion-table-date {
-    @apply max-sm:whitespace-normal max-sm:text-xs;
+    @apply max-sm:whitespace-normal max-sm:text-caption;
   }
 
   .completion-table-with-edit .completion-video-link {
-    @apply whitespace-nowrap max-sm:text-[11px];
+    @apply whitespace-nowrap max-sm:text-caption;
   }
 
   .completion-table-with-edit .admin-edit-link {
@@ -356,37 +355,37 @@
 
   /* Large rank column on a level profile header. */
   .level-profile-rank {
-    @apply flex h-full w-max items-center justify-start whitespace-nowrap border-r border-white/10 pr-4 text-left text-7xl font-extrabold leading-none tracking-[-0.08em] text-[#c6beff] sm:pr-8 sm:text-9xl;
+    @apply flex h-full w-max items-center justify-start whitespace-nowrap border-r border-line pr-4 text-left text-rank-feature font-bold tabular-nums tracking-display text-accent-bright sm:pr-8;
   }
 
   /* Type/demotion/unrated metadata row on a level profile. */
   .level-profile-meta {
-    @apply mb-4 flex flex-wrap items-center gap-2 text-xs font-bold tracking-[0.05em] text-[#c6beff];
+    @apply mb-4 flex flex-wrap items-center gap-2 text-caption font-bold tracking-label text-accent-bright;
   }
 
   /* Classic/Platformer badge on a level profile. */
   .level-profile-type {
-    @apply rounded-full bg-[#9c8cff]/15 px-3 py-1;
+    @apply rounded-pill bg-accent/15 px-3 py-1;
   }
 
   /* Demoted or Unrated badge on a level profile. */
   .level-profile-badge {
-    @apply rounded-full bg-red-500/15 px-3 py-1 text-red-300;
+    @apply rounded-pill bg-warning/15 px-3 py-1 text-warning;
   }
 
   /* Publisher line on a level profile. */
   .level-profile-publisher {
-    @apply mt-4 text-base text-[#b9c2d8];
+    @apply mt-4 text-body text-ink-secondary;
   }
 
   /* Creator/verifier line on a level profile. */
   .level-profile-creator {
-    @apply text-base text-[#b9c2d8];
+    @apply text-body text-ink-secondary;
   }
 
   /* Clickable verification-video thumbnail wrapper. */
   .level-profile-video-link {
-    @apply absolute inset-y-0 right-0 z-0 block min-h-0 w-[44%] no-underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25 sm:absolute sm:inset-y-0 sm:right-0 sm:z-0 sm:min-h-0 sm:w-[44%];
+    @apply absolute inset-y-0 right-0 z-0 block min-h-0 w-[44%] no-underline sm:absolute sm:inset-y-0 sm:right-0 sm:z-0 sm:min-h-0 sm:w-[44%];
   }
 
   /* Non-clickable verification-video thumbnail wrapper. */
@@ -401,36 +400,11 @@
 
   /* Section containing the Classic/Platformer completion toggle. */
   .completion-toggle-section {
-    @apply border-t border-white/10 pb-0 pt-4;
-  }
-
-  /* Completion toggle container on player profiles. */
-  .completion-toggle {
-    @apply flex w-full overflow-hidden border border-[#ae9dff]/35 bg-[#111725] text-sm font-semibold text-[#b9c2d8];
-  }
-
-  /* Individual Classic/Platformer completion toggle button. */
-  .completion-toggle-button {
-    @apply min-h-12 flex-1 px-4 py-3 cursor-pointer transition focus-visible:z-10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9c8cff]/25;
-  }
-
-  /* Divider applied to the Platformer completion-toggle button. */
-  .completion-toggle-button-platformer {
-    @apply border-l border-[#ae9dff]/35;
-  }
-
-  /* Selected state for the profile completion toggle. */
-  .completion-toggle-button-active {
-    @apply bg-[#9c8cff]/20 text-white;
-  }
-
-  /* Hover state for an unselected profile completion toggle. */
-  .completion-toggle-button-inactive {
-    @apply hover:bg-white/[0.04] hover:text-white;
+    @apply border-t border-line pb-0 pt-4;
   }
 
   /* Compact avatar used in level completion tables. */
   .profile-table-avatar {
-    @apply grid h-10 w-10 shrink-0 place-items-center overflow-hidden border border-white/10 bg-[#252d49] bg-cover bg-center text-sm font-bold text-[#c6beff];
+    @apply grid h-10 w-10 shrink-0 place-items-center overflow-hidden border border-line bg-media bg-cover bg-center text-label font-bold text-accent-bright;
   }
 }
