@@ -64,4 +64,20 @@
   .empty-state {
     @apply rounded-surface border border-dashed border-line p-8 text-center text-ink-muted;
   }
+
+  .player-avatar {
+    @apply relative grid shrink-0 place-items-center overflow-hidden rounded-control border border-line bg-media font-bold text-accent-bright;
+  }
+
+  .player-avatar-compact {
+    @apply size-10 text-label;
+  }
+
+  .player-avatar-profile {
+    @apply size-28 text-title sm:size-36;
+  }
+
+  .player-avatar img {
+    @apply absolute inset-0 size-full bg-media object-cover;
+  }
 }

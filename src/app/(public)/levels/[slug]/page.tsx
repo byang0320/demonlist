@@ -2,9 +2,11 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { ProfileInfoCards, SortableCompletionRecords } from '@/components/public/profile-components'
+import { CompletionRecords } from '@/components/public/completion-records'
+import { ProfileInfoCards } from '@/components/public/profile-components'
 import { LevelThumbnail } from '@/components/public/level-thumbnail'
-import { getLevelBySlugWithPlayers, type LevelCompletionSort } from '@/features/levels/queries'
+import type { RouteSearchParams } from '@/features/levels/navigation'
+import { getLevelBySlugWithPlayers } from '@/features/levels/queries'
 
 export async function generateMetadata({
   params,
@@ -29,14 +31,10 @@ export default async function LevelProfilePage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>
-  searchParams: Promise<{ sort?: string }>
+  searchParams: Promise<RouteSearchParams>
 }) {
   const { slug } = await params
-  const requestedSort = (await searchParams).sort
-  const sort: LevelCompletionSort | undefined = requestedSort === 'alphabetically' || requestedSort === 'alphabetical'
-    ? 'alphabetical'
-    : requestedSort === 'date' ? 'date' : undefined
-  const level = await getLevelBySlugWithPlayers(slug, sort)
+  const level = await getLevelBySlugWithPlayers(slug)
 
   if (!level) {
     notFound()
@@ -122,10 +120,17 @@ export default async function LevelProfilePage({
           />
         </header>
 
-        <SortableCompletionRecords
-          type="level"
-          completions={level.completions}
-          initialSort={sort}
+        <CompletionRecords
+          view="level"
+          path={`/levels/${encodeURIComponent(slug)}`}
+          searchParams={await searchParams}
+          rows={level.completions.map(({ player, times, completedAt, videoUrl }) => ({
+            key: player.slug,
+            entity: { name: player.name, href: `/players/${encodeURIComponent(player.slug)}`, avatarUrl: player.avatarUrl },
+            times,
+            completedAt,
+            videoUrl,
+          }))}
           emptyMessage="No completion records have been added yet. Check back very soon..."
         />
       </div>

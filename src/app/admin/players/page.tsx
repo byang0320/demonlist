@@ -1,5 +1,7 @@
 import Link from 'next/link'
 
+import { PlayerAvatar } from '@/components/public/player-avatar'
+
 import { listPlayersForAdmin } from '@/features/players/queries'
 
 export const metadata = { title: 'Players' }
@@ -44,15 +46,9 @@ export default async function AdminPlayersPage() {
                   href={`/admin/players/${player.slug}`}
                   className="admin-player-link"
                 >
-                  <span
-                    className="admin-player-avatar"
-                    style={player.avatarUrl ? { backgroundImage: `url(${player.avatarUrl})` } : undefined}
-                    aria-hidden="true"
-                  >
-                    {!player.avatarUrl && player.name.slice(0, 1).toUpperCase()}
-                  </span>
+                  <PlayerAvatar name={player.name} url={player.avatarUrl} />
                   <span className="admin-player-copy">
-                    <span className="admin-player-name">
+                    <span className="admin-player-name entity-link-name">
                       {player.name}
                     </span>
                     <span className="admin-player-count">

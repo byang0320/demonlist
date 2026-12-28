@@ -1,11 +1,12 @@
 'use client'
 
-import { useActionState, useEffect, useRef, useState } from 'react'
+import { useActionState, useRef, useState } from 'react'
 
 import {
   createPlayerAction,
   type PlayerActionState,
 } from '@/app/admin/players/new/actions'
+import { FormErrorSummary, FormField, inputProps } from '@/components/admin/form-fields'
 import { useFormFieldValidation } from '@/components/admin/form-validation'
 import { slugify } from '@/lib/slugs'
 import { countries } from '@/lib/countries'
@@ -30,22 +31,6 @@ type PlayerFormAction = (
 
 type PlayerFieldName = keyof NonNullable<PlayerActionState['fieldErrors']>
 
-const inputClassName = 'form-input'
-
-function getInputClassName(hasError: boolean, additionalClassName = '') {
-  return [inputClassName, additionalClassName, hasError ? 'form-input-error' : '']
-    .filter(Boolean)
-    .join(' ')
-}
-
-function FieldError({ errors }: { errors?: string[] }) {
-  if (!errors?.length) {
-    return null
-  }
-
-  return <p className="form-error" role="alert">{errors[0]}</p>
-}
-
 export default function PlayerForm({
   action = createPlayerAction,
   initialValues,
@@ -60,25 +45,19 @@ export default function PlayerForm({
   const [slugPreview, setSlugPreview] = useState(initialValues?.slug ?? '')
   const [country1, setCountry1] = useState(initialValues?.country1 ?? '')
   const submittedValues = state.values
-  const { getErrors, validateField } = useFormFieldValidation<PlayerFieldName>(state.fieldErrors)
-  const fieldErrors = {
-    name: getErrors('name'),
-    slug: getErrors('slug'),
-    bio: getErrors('bio'),
-    avatarUrl: getErrors('avatarUrl'),
-    discordHandle: getErrors('discordHandle'),
-    youtubeUrl: getErrors('youtubeUrl'),
-    twitchUrl: getErrors('twitchUrl'),
-    twitterUrl: getErrors('twitterUrl'),
-    country1: getErrors('country1'),
-    country2: getErrors('country2'),
+  const { fieldId, getField, validateField } = useFormFieldValidation<PlayerFieldName>(state.fieldErrors)
+  const fields = {
+    name: getField('name'),
+    slug: getField('slug'),
+    bio: getField('bio'),
+    avatarUrl: getField('avatarUrl'),
+    discordHandle: getField('discordHandle'),
+    youtubeUrl: getField('youtubeUrl'),
+    twitchUrl: getField('twitchUrl'),
+    twitterUrl: getField('twitterUrl'),
+    country1: getField('country1'),
+    country2: getField('country2'),
   }
-
-  useEffect(() => {
-    if (state.formError || Object.keys(state.fieldErrors ?? {}).length > 0) {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-  }, [state])
 
   return (
     <form
@@ -88,25 +67,20 @@ export default function PlayerForm({
       className="form-layout"
       noValidate
     >
-      {state.formError && (
-        <p
-          className="form-error-summary"
-          role="alert"
-        >
-          {state.formError}
-        </p>
-      )}
+      <FormErrorSummary
+        result={state}
+        fieldId={(name) => (name === 'country2' && !country1) || !(name in fields) ? undefined : fieldId(name)}
+      />
 
       <section className="form-section form-section-grid">
         <div className="form-section-full">
           <h2 className="form-section-title">Player Information</h2>
         </div>
 
-        <label className="form-label">
-          Name
+        <FormField field={fields.name} label="Name">
           <input
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.name?.length))}
+            {...inputProps(fields.name)}
             name="name"
             onChange={(event) => {
               const nextSlug = slugify(event.target.value)
@@ -121,14 +95,12 @@ export default function PlayerForm({
             maxLength={200}
             defaultValue={submittedValues?.name ?? initialValues?.name ?? ''}
           />
-          <FieldError errors={fieldErrors.name} />
-        </label>
+        </FormField>
 
-        <label className="form-label">
-          Slug
+        <FormField field={fields.slug} label="Slug">
           <input
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.slug?.length))}
+            {...inputProps(fields.slug, undefined, `${fields.slug.id}-hint`)}
             name="slug"
             ref={slugInputRef}
             readOnly
@@ -138,48 +110,42 @@ export default function PlayerForm({
             placeholder="No need to edit this manually!"
             onBlur={(event) => validateField('slug', event.currentTarget, 'Slug')}
           />
-          <p className="form-hint">
+          <p id={`${fields.slug.id}-hint`} className="form-hint">
             This will become your profile URL: /players/{submittedValues?.slug ?? (slugPreview || '[slug]')}
           </p>
-          <FieldError errors={fieldErrors.slug} />
-        </label>
+        </FormField>
 
-        <label className="form-label form-section-full">
-          Bio
+        <FormField field={fields.bio} label="Bio" className="form-section-full">
           <textarea
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.bio?.length), 'form-textarea')}
+            {...inputProps(fields.bio, 'form-textarea')}
             name="bio"
             maxLength={5000}
             defaultValue={submittedValues?.bio ?? initialValues?.bio ?? ''}
             placeholder="Write a short biography for this player (optional)"
             onBlur={(event) => validateField('bio', event.currentTarget, 'Bio')}
           />
-          <FieldError errors={fieldErrors.bio} />
-        </label>
+        </FormField>
 
-        <label className="form-label form-section-full">
-          Avatar URL
+        <FormField field={fields.avatarUrl} label="Avatar URL" className="form-section-full">
           <input
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.avatarUrl?.length))}
+            {...inputProps(fields.avatarUrl, undefined, `${fields.avatarUrl.id}-hint`)}
             name="avatarUrl"
             type="url"
             defaultValue={submittedValues?.avatarUrl ?? initialValues?.avatarUrl ?? ''}
             placeholder="Paste an image link... (to be changed) (optional)"
             onBlur={(event) => validateField('avatarUrl', event.currentTarget, 'Avatar URL')}
           />
-          <p className="form-hint-leading">
+          <p id={`${fields.avatarUrl.id}-hint`} className="form-hint-leading">
             Any image link from the internet will work, but I&apos;ve found that Twitter has the highest quality. To use your Twitter profile picture, navigate to your Twitter profile, right click on the profile picture and click &quot;Copy image address&quot;. In the future, I might add the option to upload your own profile picture here... there just isn&apos;t enough database storage space to currently do that.
           </p>
-          <FieldError errors={fieldErrors.avatarUrl} />
-        </label>
+        </FormField>
 
-        <label className="form-label">
-          Discord username
+        <FormField field={fields.discordHandle} label="Discord username">
           <input
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.discordHandle?.length))}
+            {...inputProps(fields.discordHandle)}
             name="discordHandle"
             type="text"
             maxLength={100}
@@ -187,56 +153,48 @@ export default function PlayerForm({
             placeholder="e.g. player.1234 (optional)"
             onBlur={(event) => validateField('discordHandle', event.currentTarget, 'Discord username')}
           />
-          <FieldError errors={fieldErrors.discordHandle} />
-        </label>
+        </FormField>
 
-        <label className="form-label">
-          YouTube URL
+        <FormField field={fields.youtubeUrl} label="YouTube URL">
           <input
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.youtubeUrl?.length))}
+            {...inputProps(fields.youtubeUrl)}
             name="youtubeUrl"
             type="url"
             defaultValue={submittedValues?.youtubeUrl ?? initialValues?.youtubeUrl ?? ''}
             placeholder="Paste a YouTube channel link... (optional)"
             onBlur={(event) => validateField('youtubeUrl', event.currentTarget, 'YouTube URL')}
           />
-          <FieldError errors={fieldErrors.youtubeUrl} />
-        </label>
+        </FormField>
 
-        <label className="form-label">
-          Twitch URL
+        <FormField field={fields.twitchUrl} label="Twitch URL">
           <input
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.twitchUrl?.length))}
+            {...inputProps(fields.twitchUrl)}
             name="twitchUrl"
             type="url"
             defaultValue={submittedValues?.twitchUrl ?? initialValues?.twitchUrl ?? ''}
             placeholder="Paste a Twitch channel link... (optional)"
             onBlur={(event) => validateField('twitchUrl', event.currentTarget, 'Twitch URL')}
           />
-          <FieldError errors={fieldErrors.twitchUrl} />
-        </label>
+        </FormField>
 
-        <label className="form-label">
-          Twitter URL
+        <FormField field={fields.twitterUrl} label="Twitter URL">
           <input
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.twitterUrl?.length))}
+            {...inputProps(fields.twitterUrl)}
             name="twitterUrl"
             type="url"
             defaultValue={submittedValues?.twitterUrl ?? initialValues?.twitterUrl ?? ''}
             placeholder="Paste a Twitter/X profile link... (optional)"
             onBlur={(event) => validateField('twitterUrl', event.currentTarget, 'Twitter URL')}
           />
-          <FieldError errors={fieldErrors.twitterUrl} />
-        </label>
+        </FormField>
 
-        <label className="form-label">
-          Country
+        <FormField field={fields.country1} label="Country">
           <select
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.country1?.length))}
+            {...inputProps(fields.country1)}
             name="country1"
             onChange={(event) => setCountry1(event.target.value)}
             onBlur={(event) => validateField('country1', event.currentTarget, 'Country')}
@@ -249,15 +207,13 @@ export default function PlayerForm({
               </option>
             ))}
           </select>
-          <FieldError errors={fieldErrors.country1} />
-        </label>
+        </FormField>
 
         {country1 && (
-          <label className="form-label">
-            Country 2
+          <FormField field={fields.country2} label="Country 2">
             <select
               autoComplete="off"
-              className={getInputClassName(Boolean(fieldErrors.country2?.length))}
+              {...inputProps(fields.country2)}
               name="country2"
               onBlur={(event) => validateField('country2', event.currentTarget, 'Country 2')}
               defaultValue={submittedValues?.country2 ?? initialValues?.country2 ?? ''}
@@ -269,8 +225,7 @@ export default function PlayerForm({
                 </option>
               ))}
             </select>
-            <FieldError errors={fieldErrors.country2} />
-          </label>
+          </FormField>
         )}
       </section>
 

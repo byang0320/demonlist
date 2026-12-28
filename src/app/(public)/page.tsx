@@ -1,5 +1,7 @@
 import Link from 'next/link'
 
+import { PlayerAvatar } from '@/components/public/player-avatar'
+
 import { LevelListSummary } from '@/components/public/level-list-summary'
 import { getHomePageData } from '@/features/home/queries'
 
@@ -51,15 +53,9 @@ export default async function HomePage() {
                   href={`/players/${player.slug}`}
                   className="home-player-card"
                 >
-                  <span
-                    className="player-avatar-card"
-                    style={player.avatarUrl ? { backgroundImage: `url(${player.avatarUrl})` } : undefined}
-                    aria-hidden="true"
-                  >
-                    {!player.avatarUrl && player.name.slice(0, 1).toUpperCase()}
-                  </span>
+                  <PlayerAvatar name={player.name} url={player.avatarUrl} />
                   <span className="player-card-copy">
-                    <span className="player-card-name">
+                    <span className="player-card-name entity-link-name">
                       {player.name}
                     </span>
                     <span className="player-card-count">

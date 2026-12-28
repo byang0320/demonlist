@@ -1,20 +1,28 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 
 import { deleteCompletion } from '@/features/completions/actions'
 import { requireAdmin } from '@/lib/auth'
 
-export async function deleteCompletionAction(completionId: string, _formData: FormData) {
-  void _formData
+export async function deleteCompletionAction(completionId: string) {
   await requireAdmin()
-  await deleteCompletion(completionId)
+
+  try {
+    await deleteCompletion(completionId)
+  } catch (error) {
+    if (error instanceof Error && error.message === 'Completion not found.') {
+      return { error: 'This completion has already been removed. Refresh the page to see the current list.' }
+    }
+
+    console.error('Unable to delete completion', error)
+    return { error: 'Unable to delete the completion. Please try again.' }
+  }
 
   revalidatePath('/')
   revalidatePath('/admin')
   revalidatePath('/admin/completions')
   revalidatePath('/demonlist')
 
-  redirect('/admin/completions')
+  return { error: null }
 }

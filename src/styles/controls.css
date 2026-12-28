@@ -14,10 +14,7 @@
   :where(
     .admin-rank-handle,
     .autocomplete-option,
-    .completion-table-level-link,
-    .completion-table-player-link,
-    .completion-toggle-button,
-    .demonlist-toggle-button,
+    .level-mode-link,
     .form-date-picker,
     .form-number-stepper-button,
     .level-card-admin-link,
@@ -25,6 +22,20 @@
     .level-summary-hardest-link
   ):focus-visible {
     outline-offset: calc(-1 * var(--focus-offset));
+  }
+
+  .entity-link-name {
+    @apply text-ink-strong no-underline transition-[color] motion-reduce:transition-none;
+
+    a:focus-visible & {
+      @apply text-accent-bright;
+    }
+
+    @media (hover: hover) {
+      :is(a, .completion-record-row):hover & {
+        @apply text-accent-bright;
+      }
+    }
   }
 
   :is(
@@ -78,10 +89,6 @@
     outline-color: var(--color-danger-text);
   }
 
-  :is(.admin-confirmation-cancel, .admin-confirmation-delete, .admin-confirmation-save) {
-    @apply w-full;
-  }
-
   :is(.form-submit, .preferences-save) {
     @apply min-w-28;
   }
@@ -94,41 +101,88 @@
     @apply min-w-40 shrink-0;
   }
 
-  .admin-rank-confirmation .form-copy-button {
-    min-inline-size: min(100%, 15rem);
-  }
-
   :is(.admin-confirmation-cancel, .admin-confirmation-delete, .admin-confirmation-save, .form-copy-button, .form-secondary-button, .form-submit, .preferences-cancel, .preferences-save):disabled {
     @apply cursor-not-allowed opacity-60;
   }
 
-  .completion-toggle,
-  .demonlist-toggle {
+  .modal-dialog {
+    @apply pointer-events-auto fixed m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-surface border border-line-strong bg-surface p-6 text-ink shadow-floating;
+    --confirmation-action-gap: calc(var(--spacing) * 2);
+  }
+
+  .modal-dialog::backdrop {
+    @apply bg-scrim/75;
+  }
+
+  .modal-actions {
+    @apply mt-5 flex flex-wrap justify-end gap-2;
+  }
+
+  .confirmation-actions {
+    @apply mt-5 grid auto-cols-fr grid-flow-col;
+    gap: var(--confirmation-action-gap);
+  }
+
+  .confirmation-actions > button {
+    @apply min-w-0 wrap-anywhere px-2;
+  }
+
+  .completion-date-dialog .confirmation-actions {
+    @apply grid-flow-row;
+  }
+
+  @media (width >= 40rem) {
+    .completion-date-dialog {
+      max-inline-size: 38rem;
+    }
+
+    .completion-date-dialog .confirmation-actions {
+      grid-template-columns: max-content minmax(0, 1fr) max-content;
+    }
+  }
+
+  .admin-rank-confirmation > .form-copy-button {
+    @apply mx-auto grid w-max min-w-0 max-w-full wrap-anywhere;
+
+    > span {
+      @apply col-start-1 row-start-1;
+    }
+  }
+
+  @media (width < 30rem) {
+    .confirmation-actions:has(> button:nth-child(3)) {
+      @apply grid-flow-row;
+    }
+  }
+
+  @media (width < 18rem) {
+    .confirmation-actions {
+      @apply grid-flow-row;
+    }
+  }
+
+  .level-mode-navigation {
     @apply flex w-full overflow-hidden rounded-control border border-accent-line bg-surface text-label font-semibold text-ink-secondary;
   }
 
-  .completion-toggle-button,
-  .demonlist-toggle-button {
-    @apply min-h-action flex-1 cursor-pointer px-4 py-2 transition-control focus-visible:z-10;
+  .level-mode-link {
+    @apply flex min-h-action min-w-0 flex-1 items-center justify-center px-2 py-2 text-center no-underline transition-control focus-visible:z-10;
   }
 
-  .completion-toggle-button-platformer,
-  .demonlist-toggle-button-platformer {
+  .level-mode-link + .level-mode-link {
     @apply border-l border-accent-line;
   }
 
-  .completion-toggle-button-active,
-  .demonlist-toggle-button-active {
+  .level-mode-link[aria-current] {
     @apply bg-selected text-ink-strong;
   }
 
-  .completion-toggle-button-inactive,
-  .demonlist-toggle-button-inactive {
+  .level-mode-link:not([aria-current]) {
     @apply hover:bg-hover hover:text-ink-strong;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :where(a, button, input, select, textarea, .admin-player-row, .admin-rank-row, .completion-table-row) {
+    :where(a, button, input, select, textarea, .admin-player-row, .admin-rank-row, .completion-record-row) {
       transition-duration: 0s !important;
     }
   }

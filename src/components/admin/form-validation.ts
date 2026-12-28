@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
 export type ClientFieldErrors<FieldName extends string> = Partial<Record<FieldName, string[] | null>>
+
+export type FormFieldState = { id: string; errors?: string[] }
 
 export function getFieldValidationError(
   control: FormControl,
@@ -48,6 +50,7 @@ export function getFieldValidationError(
 export function useFormFieldValidation<FieldName extends string>(
   serverErrors?: Partial<Record<FieldName, string[]>>,
 ) {
+  const formId = useId()
   const [clientErrorState, setClientErrorState] = useState<{
     source: Partial<Record<FieldName, string[]>> | undefined
     errors: ClientFieldErrors<FieldName>
@@ -87,5 +90,13 @@ export function useFormFieldValidation<FieldName extends string>(
     return serverErrors?.[field]
   }
 
-  return { getErrors, setFieldError, validateField }
+  function fieldId(field: string) {
+    return `${formId}-${field}`
+  }
+
+  function getField(field: FieldName, errors = getErrors(field)): FormFieldState {
+    return { id: fieldId(field), errors }
+  }
+
+  return { fieldId, getField, setFieldError, validateField }
 }

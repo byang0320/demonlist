@@ -39,7 +39,7 @@ export function LevelListSummary({ title, href, stats }: LevelListSummaryProps) 
       <p className="summary-kicker">
         Hardest level
       </p>
-      <p className="summary-hardest-name">
+      <p className="summary-hardest-name entity-link-name">
         {stats.hardestLevel.name}
       </p>
       <p className="summary-hardest-description">

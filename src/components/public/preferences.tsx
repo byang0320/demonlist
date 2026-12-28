@@ -1,9 +1,9 @@
 'use client'
 
-import { createContext, useContext, useRef } from 'react'
-import { useFormStatus } from 'react-dom'
+import { createContext, useContext, useId, useRef, useState, useTransition, type FormEvent } from 'react'
 
 import { saveDateFormat } from '@/app/preferences-actions'
+import { Dialog, showDialog } from '@/components/dialog'
 import { dateFormats, defaultDateFormat, type DateFormat } from '@/lib/date-formats'
 
 const DateFormatContext = createContext<DateFormat>(defaultDateFormat)
@@ -13,48 +13,64 @@ export function useDateFormat() {
   return useContext(DateFormatContext)
 }
 
-function PreferencesActions({ close }: { close: () => void }) {
-  const { pending } = useFormStatus()
-
-  return (
-    <div className="preferences-actions">
-      <button type="button" className="preferences-cancel" onClick={close} disabled={pending}>Cancel</button>
-      <button type="submit" className="preferences-save" disabled={pending}>{pending ? 'Saving…' : 'Save'}</button>
-    </div>
-  )
-}
-
 export function PreferencesButton() {
   const dateFormat = useDateFormat()
+  const id = useId()
   const dialog = useRef<HTMLDialogElement>(null)
   const form = useRef<HTMLFormElement>(null)
+  const submitting = useRef(false)
+  const [error, setError] = useState(false)
+  const [pending, startSave] = useTransition()
+
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (submitting.current) return
+
+    submitting.current = true
+    setError(false)
+    const data = new FormData(event.currentTarget)
+
+    startSave(async () => {
+      try {
+        await saveDateFormat(data)
+        dialog.current?.close()
+      } catch {
+        setError(true)
+      } finally {
+        submitting.current = false
+      }
+    })
+  }
 
   return (
     <>
-      <button type="button" className="feedback-faint-link" aria-haspopup="dialog" data-site-preferences onClick={() => {
+      <button type="button" className="feedback-faint-link" aria-haspopup="dialog" data-site-preferences onClick={(event) => {
         form.current?.reset()
-        dialog.current?.showModal()
+        setError(false)
+        event.currentTarget.focus({ preventScroll: true })
+        showDialog(dialog.current)
       }}>
         Preferences
       </button>
-      <dialog className="preferences-dialog" aria-labelledby="preferences-title" data-site-preferences ref={dialog}>
-        <h2 id="preferences-title" className="preferences-title">Preferences</h2>
-        <form ref={form} action={async (formData) => {
-          await saveDateFormat(formData)
-          dialog.current?.close()
-        }}>
-          <fieldset className="preferences-formats" key={dateFormat}>
+      <Dialog dialogRef={dialog} className="preferences-dialog" titleId={id} busy={pending} sitePreferences>
+        <h2 id={id} className="preferences-title">Preferences</h2>
+        <form ref={form} onSubmit={save}>
+          <fieldset className="preferences-formats" key={dateFormat} disabled={pending}>
             <legend>Date format</legend>
             {dateFormats.map((format) => (
               <label key={format}>
-                <input type="radio" name="dateFormat" value={format} defaultChecked={format === dateFormat} />
+                <input type="radio" name="dateFormat" value={format} defaultChecked={format === dateFormat} data-dialog-initial-focus={format === dateFormat || undefined} />
                 {format}
               </label>
             ))}
           </fieldset>
-          <PreferencesActions close={() => dialog.current?.close()} />
+          {error && <p className="form-error" role="alert">Unable to save your preferences. Please try again.</p>}
+          <div className="modal-actions">
+            <button type="button" className="preferences-cancel" onClick={() => dialog.current?.close()} disabled={pending}>Cancel</button>
+            <button type="submit" className="preferences-save" disabled={pending}>{pending ? 'Saving…' : 'Save'}</button>
+          </div>
         </form>
-      </dialog>
+      </Dialog>
     </>
   )
 }

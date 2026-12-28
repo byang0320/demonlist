@@ -34,12 +34,10 @@ export default async function AdminDashboardPage() {
             <div className="admin-stat-group-cell">
               <p className="admin-stat-label">Classic levels</p>
               <p className="admin-stat-number">{counts.activeLevels.classic}</p>
-              <p className="admin-stat-suffix">active</p>
             </div>
             <div className="admin-stat-group-cell">
               <p className="admin-stat-label">Platformer levels</p>
               <p className="admin-stat-number">{counts.activeLevels.platformer}</p>
-              <p className="admin-stat-suffix">active</p>
             </div>
           </div>
           <div className="admin-stat-card">

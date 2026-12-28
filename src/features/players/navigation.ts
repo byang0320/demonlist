@@ -1,17 +1,23 @@
+import { readCompletionSort, readCompletionSortDirection } from '@/features/completions/view'
+import type { RouteSearchParams } from '@/features/levels/navigation'
+
 export const playerProfileSource = 'player-profile'
 
 export function getPlayerProfileViewParams({
   type,
   sort,
-}: Record<string, string | string[] | undefined>) {
+  dir,
+}: RouteSearchParams) {
   const params = new URLSearchParams()
 
   if (type === 'platformer') {
     params.set('type', type)
   }
 
-  if (sort === 'rank' || sort === 'date' || sort === 'alphabetical' || sort === 'alphabetically') {
-    params.set('sort', sort)
+  const validSort = readCompletionSort('player', sort)
+  if (validSort) {
+    params.set('sort', validSort)
+    if (typeof dir === 'string' && readCompletionSortDirection(dir)) params.set('dir', dir)
   }
 
   return params

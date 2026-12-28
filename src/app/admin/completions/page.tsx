@@ -32,7 +32,7 @@ export default async function AdminCompletionsPage({
         </Link>
         <header className="admin-page-header-split">
           <div>
-            <h1 className="admin-page-title">Manage Completions</h1>
+            <h1 id="admin-completions-heading" className="admin-page-title" tabIndex={-1}>Manage Completions</h1>
             <p className="admin-page-description">
               Newest completion records appear at the top. Click on any record to edit it.
             </p>

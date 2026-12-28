@@ -75,7 +75,7 @@
   }
 
   .form-number-input {
-    @apply mt-0 pr-22;
+    @apply mt-0 pr-22 text-left;
     -moz-appearance: textfield;
   }
 
@@ -190,6 +190,18 @@
     @apply rounded-control border border-danger/40 bg-danger/10 px-4 py-3 text-label text-danger-text;
   }
 
+  .form-error-summary h2 {
+    @apply mb-2 font-semibold;
+  }
+
+  .form-error-summary ul {
+    @apply grid gap-1;
+  }
+
+  .form-error-summary a {
+    @apply underline underline-offset-4;
+  }
+
   /* Geometry Dash level-ID row in the level form. */
   .form-row {
     @apply grid gap-4 sm:col-span-2;
@@ -243,6 +255,10 @@
   /* Selectable option button inside an autocomplete menu. */
   .autocomplete-option {
     @apply block min-h-action-compact w-full cursor-pointer rounded-control px-3 py-2 text-left font-body text-label font-semibold text-ink-strong transition-control hover:bg-accent-hover focus:bg-accent-hover;
+  }
+
+  .autocomplete-option[data-active] {
+    @apply bg-selected outline outline-2 -outline-offset-2 outline-focus;
   }
 
   /* Empty-state message inside an autocomplete menu. */

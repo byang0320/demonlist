@@ -1,8 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useId, useRef, useState, useTransition } from 'react'
 
 import { deleteCompletionAction } from '@/app/admin/completions/actions'
+import { Dialog, showDialog } from '@/components/dialog'
 
 export default function DeleteCompletionButton({
   completionId,
@@ -13,56 +15,74 @@ export default function DeleteCompletionButton({
   levelName: string
   playerName: string
 }) {
-  const [isOpen, setIsOpen] = useState(false)
-  const action = deleteCompletionAction.bind(null, completionId)
+  const router = useRouter()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const submitting = useRef(false)
+  const id = useId()
+  const [error, setError] = useState<string | null>(null)
+  const [pending, startDelete] = useTransition()
+
+  function confirmDelete() {
+    if (submitting.current) return
+    submitting.current = true
+    setError(null)
+
+    startDelete(async () => {
+      try {
+        const result = await deleteCompletionAction(completionId)
+        if (result.error) {
+          setError(result.error)
+          return
+        }
+
+        dialog.current?.close()
+        document.getElementById('admin-completions-heading')?.focus()
+        router.replace('/admin/completions', { scroll: false })
+      } catch {
+        setError('Unable to delete the completion. Please try again.')
+      } finally {
+        submitting.current = false
+      }
+    })
+  }
 
   return (
     <>
       <button
         type="button"
         className="admin-delete-button"
-        onClick={() => setIsOpen(true)}
+        aria-label={`Delete ${playerName}'s completion of ${levelName}`}
         aria-haspopup="dialog"
+        onClick={(event) => {
+          setError(null)
+          event.currentTarget.focus({ preventScroll: true })
+          showDialog(dialog.current)
+        }}
       >
         Delete
       </button>
 
-      {isOpen ? (
-        <div
-          className="admin-confirmation-backdrop"
-          role="presentation"
-          onClick={() => setIsOpen(false)}
-        >
-          <div
-            className="admin-confirmation-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`delete-completion-title-${completionId}`}
-            onClick={(event) => event.stopPropagation()}
+      <Dialog dialogRef={dialog} titleId={`${id}-title`} descriptionId={`${id}-detail`} busy={pending}>
+        <h2 id={`${id}-title`} className="admin-confirmation-title">Delete completion?</h2>
+        <p id={`${id}-detail`} className="admin-confirmation-detail">
+          <strong>{levelName}</strong> completed by <strong>{playerName}</strong>
+        </p>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <div className="confirmation-actions">
+          <button
+            type="button"
+            className="admin-confirmation-cancel"
+            data-dialog-initial-focus
+            disabled={pending}
+            onClick={() => dialog.current?.close()}
           >
-            <h2 id={`delete-completion-title-${completionId}`} className="admin-confirmation-title">
-              Are you sure you want to delete the following completion?
-            </h2>
-            <p className="admin-confirmation-detail">
-              <strong>{levelName}</strong> completed by <strong>{playerName}</strong>
-            </p>
-            <div className="admin-confirmation-actions">
-              <button
-                type="button"
-                className="admin-confirmation-cancel"
-                onClick={() => setIsOpen(false)}
-              >
-                No, cancel
-              </button>
-              <form action={action} className="admin-confirmation-delete-form">
-                <button type="submit" className="admin-confirmation-delete">
-                  Yes, delete
-                </button>
-              </form>
-            </div>
-          </div>
+            Cancel
+          </button>
+          <button type="button" className="admin-confirmation-delete" disabled={pending} onClick={confirmDelete}>
+            {pending ? 'Deleting…' : 'Delete completion'}
+          </button>
         </div>
-      ) : null}
+      </Dialog>
     </>
   )
 }

@@ -104,11 +104,6 @@
     @apply mt-3 text-title font-bold tabular-nums tracking-display text-ink-strong;
   }
 
-  /* Small suffix such as “active” beneath a statistic. */
-  .admin-stat-suffix {
-    @apply mt-1 text-caption text-ink-muted;
-  }
-
   /* Management section spacing on the admin dashboard. */
   .admin-management-section {
     @apply mt-8;
@@ -204,19 +199,9 @@
     @apply min-w-0 flex-1;
   }
 
-  /* Avatar shown beside each player in the admin player list. */
-  .admin-player-avatar {
-    @apply grid h-12 w-12 shrink-0 place-items-center overflow-hidden border border-accent/25 bg-media bg-cover bg-center text-item font-bold text-accent-bright;
-  }
-
   /* Player name in an admin player row. */
   .admin-player-name {
     @apply block truncate font-bold;
-  }
-
-  /* Hover color for the player name in an admin player row. */
-  .admin-player-link:hover .admin-player-name {
-    @apply text-accent-bright;
   }
 
   /* Completion-count caption beneath an admin player name. */
@@ -234,41 +219,12 @@
     @apply absolute right-3 top-1/2 z-10 -translate-y-1/2 sm:right-4;
   }
 
-  /* Full-screen backdrop for the completion deletion confirmation. */
-  .admin-confirmation-backdrop {
-    @apply fixed inset-0 z-40 grid place-items-center bg-scrim/75 p-4;
-  }
-
-  /* Centered completion deletion confirmation dialog. */
-  .admin-confirmation-dialog {
-    @apply w-full max-w-xl rounded-surface border border-line-strong bg-surface p-6 text-center shadow-floating sm:p-8;
-  }
-
-  .admin-date-confirmation,
-  .admin-rank-confirmation {
-    @apply fixed m-auto w-[calc(100%-2rem)] text-ink-strong;
-  }
-
-  .admin-date-confirmation::backdrop,
-  .admin-rank-confirmation::backdrop {
-    @apply bg-scrim/75;
-  }
-
   .admin-confirmation-title {
     @apply m-0 text-section font-bold leading-7;
   }
 
   .admin-confirmation-detail {
     @apply mt-5 text-body leading-7 text-ink-secondary;
-  }
-
-  /* Equal-width cancel/delete actions in the confirmation dialog. */
-  .admin-confirmation-actions {
-    @apply mt-7 grid grid-cols-2 gap-4;
-  }
-
-  .admin-confirmation-delete-form {
-    @apply m-0;
   }
 
   .admin-rank-row[data-dragging] {

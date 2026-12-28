@@ -1,36 +1,13 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-import {
-  getPlayerBySlugWithLevels,
-  type PlayerCompletionSort,
-} from '@/features/players/queries'
-import { PlayerCompletionToggle } from '@/components/public/player-completion-toggle'
-import { ProfileInfoCards, SortableCompletionRecords } from '@/components/public/profile-components'
-import type { LevelType } from '@/features/levels/queries'
-import { getPlayerProfileViewParams, playerProfileSource } from '@/features/players/navigation'
+import { getPlayerBySlugWithLevels } from '@/features/players/queries'
+import { CompletionRecords } from '@/components/public/completion-records'
+import { PlayerAvatar } from '@/components/public/player-avatar'
+import { LevelModeNavigation } from '@/components/public/level-mode-navigation'
+import { ProfileInfoCards } from '@/components/public/profile-components'
+import { getLevelMode, type RouteSearchParams } from '@/features/levels/navigation'
 import { countries } from '@/lib/countries'
-
-function PlayerAvatar({
-  name,
-  avatarUrl,
-  size = 'large',
-}: {
-  name: string
-  avatarUrl: string | null
-  size?: 'large' | 'small'
-}) {
-  return (
-    <span
-      className={`profile-avatar ${size === 'large' ? 'profile-avatar-large' : 'profile-avatar-small'}`}
-      style={avatarUrl ? { backgroundImage: `url(${avatarUrl})` } : undefined}
-      role="img"
-      aria-label={`${name}'s avatar`}
-    >
-      {!avatarUrl && name.slice(0, 1).toUpperCase()}
-    </span>
-  )
-}
 
 function PlayerFlags({ countryCodes }: { countryCodes: string[] }) {
   return (
@@ -64,17 +41,12 @@ export async function PlayerProfile({
   isAdmin = false,
 }: {
   slug: string
-  searchParams: Record<string, string | string[] | undefined>
+  searchParams: RouteSearchParams
   isAdmin?: boolean
 }) {
-  const requestedSort = searchParams.sort
-  const sort: PlayerCompletionSort | undefined = requestedSort === 'date' || requestedSort === 'rank'
-    ? requestedSort
-    : requestedSort === 'alphabetically' || requestedSort === 'alphabetical'
-      ? 'alphabetical'
-      : undefined
-  const levelType: LevelType = searchParams.type === 'platformer' ? 'Platformer' : 'Classic'
-  const player = await getPlayerBySlugWithLevels(slug, sort ?? 'rank')
+  const levelType = getLevelMode(searchParams.type)
+  const profilePath = `/${isAdmin ? 'admin/' : ''}players/${encodeURIComponent(slug)}`
+  const player = await getPlayerBySlugWithLevels(slug, 'rank')
 
   if (!player) {
     notFound()
@@ -94,9 +66,6 @@ export async function PlayerProfile({
   const countryCodes = [player.country1, player.country2].filter(
     (country): country is string => Boolean(country),
   )
-  const editParams = getPlayerProfileViewParams(searchParams)
-  editParams.set('from', playerProfileSource)
-  const editQuery = editParams.toString()
 
   return (
     <main className="public-page">
@@ -110,7 +79,7 @@ export async function PlayerProfile({
 
         <header className="profile-header">
           <div className={isAdmin ? 'player-profile-header-content player-profile-header-admin' : 'player-profile-header-content'}>
-            <PlayerAvatar name={player.name} avatarUrl={player.avatarUrl} />
+            <PlayerAvatar name={player.name} url={player.avatarUrl} size="profile" />
             <div className="profile-copy">
               <h1 className="profile-title">
                 {player.name}
@@ -157,12 +126,17 @@ export async function PlayerProfile({
         </header>
 
         <div className="player-completion-summary">
-          <PlayerCompletionToggle
-            initialType={levelType}
-            classicCount={player.completions.filter((completion) => completion.level.type === 'Classic').length}
-            platformerCount={player.completions.filter((completion) => completion.level.type === 'Platformer').length}
-            sort={sort}
-          />
+          <div className="completion-toggle-section">
+            <LevelModeNavigation
+              path={profilePath}
+              searchParams={searchParams}
+              mode={levelType}
+              counts={{
+                Classic: player.completions.filter((completion) => completion.level.type === 'Classic').length,
+                Platformer: player.completions.filter((completion) => completion.level.type === 'Platformer').length,
+              }}
+            />
+          </div>
 
           <ProfileInfoCards
             type="player"
@@ -176,14 +150,20 @@ export async function PlayerProfile({
           />
         </div>
 
-        <SortableCompletionRecords
-          type="player"
-          completions={completions.map(({ id, ...completion }) => ({
-            ...completion,
-            editHref: isAdmin ? `/admin/completions/${id}/edit?${editQuery}` : undefined,
+        <CompletionRecords
+          view="player"
+          path={profilePath}
+          searchParams={searchParams}
+          rows={completions.map(({ id, level, times, completedAt, videoUrl }) => ({
+            key: level.id,
+            entity: { name: level.name, href: `/levels/${encodeURIComponent(level.slug)}` },
+            rank: level.rank,
+            times,
+            completedAt,
+            videoUrl,
+            editId: isAdmin ? id : undefined,
           }))}
           showEdit={isAdmin}
-          initialSort={sort}
           emptyMessage={`${player.name} has no ${levelType} completion records yet.`}
         />
       </div>

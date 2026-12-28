@@ -20,11 +20,7 @@
   }
 
   .preferences-dialog {
-    @apply rounded-surface pointer-events-auto fixed m-auto w-[calc(100%-2rem)] max-w-sm border border-line-strong bg-surface p-6 text-ink shadow-floating;
-  }
-
-  .preferences-dialog::backdrop {
-    @apply bg-scrim/75;
+    @apply max-w-sm;
   }
 
   .preferences-title {
@@ -45,10 +41,6 @@
 
   .preferences-formats input {
     @apply accent-accent;
-  }
-
-  .preferences-actions {
-    @apply mt-5 flex justify-end gap-2;
   }
 
   /* Hero card on the root homepage. */
@@ -111,11 +103,6 @@
     @apply rounded-surface flex items-center gap-4 border border-line bg-field/70 p-4 text-ink-strong no-underline transition-control hover:bg-raised;
   }
 
-  /* Player avatar displayed in a homepage profile card. */
-  .player-avatar-card {
-    @apply grid h-12 w-12 shrink-0 place-items-center overflow-hidden border border-accent/25 bg-media bg-cover bg-center text-item font-bold text-accent-bright;
-  }
-
   /* Flexible text column in a homepage player card. */
   .player-card-copy {
     @apply min-w-0 flex-1;
@@ -124,11 +111,6 @@
   /* Player name in a homepage player card. */
   .player-card-name {
     @apply block truncate font-bold;
-  }
-
-  /* Hover color for the homepage player name. */
-  .home-player-card:hover .player-card-name {
-    @apply text-accent-bright;
   }
 
   /* Completion-count caption in a homepage player card. */
@@ -203,7 +185,7 @@
 
   /* Rank column in a level card. */
   .level-card-rank {
-    @apply relative z-10 self-center pl-4 text-rank font-bold tabular-nums tracking-display text-accent-bright sm:pl-6;
+    @apply relative z-10 self-center pl-4 text-left text-rank font-bold tabular-nums tracking-display text-accent-bright sm:pl-6;
   }
 
   .level-card-admin-link .level-card-rank {

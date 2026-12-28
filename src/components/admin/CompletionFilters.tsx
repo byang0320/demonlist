@@ -1,9 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 
-import { SearchDropdown } from '@/components/admin/CompletionForm'
+import { SearchDropdown } from '@/components/admin/SearchDropdown'
 import { useDateFormat } from '@/components/public/preferences'
 
 type LevelOption = {
@@ -36,10 +36,8 @@ export default function CompletionFilters({
   const [levelId, setLevelId] = useState(selectedLevelId)
   const [playerId, setPlayerId] = useState(selectedPlayerId)
   const [search, setSearch] = useState(selectedSearch)
-  const [levelSearch, setLevelSearch] = useState('')
-  const [playerSearch, setPlayerSearch] = useState('')
-  const [levelOpen, setLevelOpen] = useState(false)
-  const [playerOpen, setPlayerOpen] = useState(false)
+  const [pickerReset, setPickerReset] = useState(0)
+  const id = useId()
 
   const levelById = useMemo(() => new Map(levels.map((level) => [level.id, level])), [levels])
   const playerById = useMemo(() => new Map(players.map((player) => [player.id, player])), [players])
@@ -62,8 +60,7 @@ export default function CompletionFilters({
     setSearch(nextSearch)
     setLevelId('')
     setPlayerId('')
-    setLevelSearch('')
-    setPlayerSearch('')
+    setPickerReset((current) => current + 1)
 
     const params = new URLSearchParams()
     if (nextSearch.trim()) params.set('search', nextSearch)
@@ -75,10 +72,7 @@ export default function CompletionFilters({
     setLevelId('')
     setPlayerId('')
     setSearch('')
-    setLevelSearch('')
-    setPlayerSearch('')
-    setLevelOpen(false)
-    setPlayerOpen(false)
+    setPickerReset((current) => current + 1)
     router.replace(pathname, { scroll: false })
   }
 
@@ -110,55 +104,34 @@ export default function CompletionFilters({
       <div className="admin-filter-or" aria-hidden="true">- or -</div>
       <div className="form-grid">
         <SearchDropdown
+          key={`level-${pickerReset}`}
+          field={{ id: `${id}-level` }}
           label="Level"
           name="levelId"
           options={levels}
           value={levelId}
-          search={levelSearch || (levelId ? levelLabel(levelId) : '')}
-          onSearchChange={(value) => {
-            setLevelSearch(value)
-            setLevelId('')
-            setLevelOpen(true)
-          }}
           onSelect={(id) => {
             setLevelId(id)
             setSearch('')
-            setLevelSearch(levelLabel(id))
-            setLevelOpen(false)
             updateFilters(id, playerId)
           }}
-          onFocus={() => setLevelOpen(true)}
-          onClose={() => setLevelOpen(false)}
-          open={levelOpen}
-          renderOption={(option) => {
-            const level = levelById.get(option.id)
-            return level ? <><span className="form-option-name">{level.name}</span><span className="form-option-detail">by {level.publishedBy}</span></> : null
-          }}
-          renderSelected={levelLabel}
+          renderOption={(level) => <><span className="form-option-name">{level.name}</span><span className="form-option-detail">by {level.publishedBy}</span></>}
+          getLabel={levelLabel}
         />
         <SearchDropdown
+          key={`player-${pickerReset}`}
+          field={{ id: `${id}-player` }}
           label="Player"
           name="playerId"
           options={players}
           value={playerId}
-          search={playerSearch || (playerId ? playerLabel(playerId) : '')}
-          onSearchChange={(value) => {
-            setPlayerSearch(value)
-            setPlayerId('')
-            setPlayerOpen(true)
-          }}
           onSelect={(id) => {
             setPlayerId(id)
             setSearch('')
-            setPlayerSearch(playerLabel(id))
-            setPlayerOpen(false)
             updateFilters(levelId, id)
           }}
-          onFocus={() => setPlayerOpen(true)}
-          onClose={() => setPlayerOpen(false)}
-          open={playerOpen}
-          renderOption={(option) => <span>{playerById.get(option.id)?.name}</span>}
-          renderSelected={playerLabel}
+          renderOption={(player) => player.name}
+          getLabel={playerLabel}
         />
       </div>
     </section>

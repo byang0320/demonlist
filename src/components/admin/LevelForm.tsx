@@ -6,7 +6,9 @@ import {
   createLevelAction,
   type LevelActionState,
 } from '@/app/admin/levels/new/actions'
+import { FormErrorSummary, FormField, inputProps } from '@/components/admin/form-fields'
 import { useFormFieldValidation } from '@/components/admin/form-validation'
+import { Dialog, showDialog } from '@/components/dialog'
 import { buildChangelogMessage } from '@/features/levels/changelog'
 import type { LevelRankName, LevelType } from '@/features/levels/queries'
 import { slugify } from '@/lib/slugs'
@@ -36,22 +38,6 @@ type LevelFormAction = (
 
 type LevelFieldName = keyof NonNullable<LevelActionState['fieldErrors']>
 
-const inputClassName = 'form-input'
-
-function getInputClassName(hasError: boolean, additionalClassName = '') {
-  return [inputClassName, additionalClassName, hasError ? 'form-input-error' : '']
-    .filter(Boolean)
-    .join(' ')
-}
-
-function FieldError({ errors, id }: { errors?: string[]; id?: string }) {
-  if (!errors?.length) {
-    return null
-  }
-
-  return <p id={id} className="form-error" role="alert">{errors[0]}</p>
-}
-
 export default function LevelForm({
   maxRanks,
   rankedLevels,
@@ -76,6 +62,9 @@ export default function LevelForm({
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle')
   const [isCopyConfirmationOpen, setIsCopyConfirmationOpen] = useState(false)
   const [isCopying, setIsCopying] = useState(false)
+  const copying = useRef(false)
+  const copyDialog = useRef<HTMLDialogElement>(null)
+  const copyDialogId = useId()
   const [slugPreview, setSlugPreview] = useState(initialValues?.slug ?? '')
   const maxRank = maxRanks[type]
   const submittedValues = state.values
@@ -88,8 +77,6 @@ export default function LevelForm({
   const [autofilled, setAutofilled] = useState(false)
   const [autofillStatus, setAutofillStatus] = useState<'success' | 'invalid-id' | null>(null)
   const [autofillError, setAutofillError] = useState<{ id: string; message: string } | null>(null)
-  const levelIdInputId = useId()
-  const levelIdErrorId = `${levelIdInputId}-error`
   const changelogMessage = buildChangelogMessage({
     name: levelName,
     rankValue,
@@ -97,26 +84,19 @@ export default function LevelForm({
     originalRank: initialValues?.rank,
     levelType: type,
   })
-  const { getErrors, validateField } = useFormFieldValidation<LevelFieldName>(state.fieldErrors)
-  const fieldErrors = {
-    ingameId: autofillError?.id === gdLevelId ? [autofillError.message] : getErrors('ingameId'),
-    name: getErrors('name'),
-    slug: getErrors('slug'),
-    rank: getErrors('rank'),
-    type: getErrors('type'),
-    publishedBy: getErrors('publishedBy'),
-    createdBy: getErrors('createdBy'),
-    verifiedBy: getErrors('verifiedBy'),
-    description: getErrors('description'),
-    videoUrl: getErrors('videoUrl'),
+  const { fieldId, getField, validateField } = useFormFieldValidation<LevelFieldName>(state.fieldErrors)
+  const fields = {
+    ingameId: getField('ingameId', autofillError?.id === gdLevelId ? [autofillError.message] : undefined),
+    name: getField('name'),
+    slug: getField('slug'),
+    rank: getField('rank'),
+    type: getField('type'),
+    publishedBy: getField('publishedBy'),
+    createdBy: getField('createdBy'),
+    verifiedBy: getField('verifiedBy'),
+    description: getField('description'),
+    videoUrl: getField('videoUrl'),
   }
-  const hasLevelIdError = Boolean(fieldErrors.ingameId?.length)
-
-  useEffect(() => {
-    if (state.formError || Object.keys(state.fieldErrors ?? {}).length > 0) {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-  }, [state])
 
   useEffect(() => {
     const textarea = changelogTextareaRef.current
@@ -128,6 +108,10 @@ export default function LevelForm({
     textarea.style.height = 'auto'
     textarea.style.height = `${textarea.scrollHeight}px`
   }, [changelogMessage])
+
+  useEffect(() => {
+    if (isCopyConfirmationOpen) showDialog(copyDialog.current)
+  }, [isCopyConfirmationOpen])
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     if (bypassCopyConfirmationRef.current) {
@@ -146,10 +130,11 @@ export default function LevelForm({
   }
 
   async function copyChangelogMessage() {
-    if (!changelogMessage || isCopying) {
+    if (!changelogMessage || copying.current) {
       return false
     }
 
+    copying.current = true
     setIsCopying(true)
 
     try {
@@ -160,6 +145,7 @@ export default function LevelForm({
       setCopyStatus('error')
       return false
     } finally {
+      copying.current = false
       setIsCopying(false)
     }
   }
@@ -172,6 +158,7 @@ export default function LevelForm({
     }
 
     bypassCopyConfirmationRef.current = true
+    copyDialog.current?.close()
     setIsCopyConfirmationOpen(false)
     form.requestSubmit()
   }
@@ -286,14 +273,10 @@ export default function LevelForm({
       noValidate
       onSubmit={handleSubmit}
     >
-      {state.formError && (
-        <p
-          className="form-error-summary"
-          role="alert"
-        >
-          {state.formError}
-        </p>
-      )}
+      <FormErrorSummary
+        result={state}
+        fieldId={(name) => (name === 'type' && typeLocked) || !(name in fields) ? undefined : fieldId(name)}
+      />
 
       <section className="form-section form-section-grid">
         <div className="form-section-full">
@@ -301,14 +284,10 @@ export default function LevelForm({
         </div>
 
         <div className={`form-row ${allowAutofill ? 'form-row-autofill' : ''}`}>
-          <div>
-            <label className="form-label block" htmlFor={levelIdInputId}>Level ID</label>
+          <FormField field={fields.ingameId} label="Level ID">
             <input
-              id={levelIdInputId}
+              {...inputProps(fields.ingameId, undefined, allowAutofill ? `${fields.ingameId.id}-hint` : undefined)}
               autoComplete="off"
-              aria-describedby={hasLevelIdError ? levelIdErrorId : undefined}
-              aria-invalid={hasLevelIdError || undefined}
-              className={getInputClassName(hasLevelIdError)}
               inputMode="numeric"
               name="ingameId"
               required
@@ -328,7 +307,6 @@ export default function LevelForm({
                   : undefined,
               )}
             />
-            <FieldError errors={fieldErrors.ingameId} id={levelIdErrorId} />
             {allowAutofill && (
               <div role="status">
                 {autofillStatus === 'success' && (
@@ -336,7 +314,7 @@ export default function LevelForm({
                 )}
               </div>
             )}
-          </div>
+          </FormField>
           {allowAutofill && (
             <button
               type="button"
@@ -349,7 +327,7 @@ export default function LevelForm({
           )}
           {allowAutofill && (
             <div className="form-section-full">
-              <p className="form-hint-no-margin">
+              <p id={`${fields.ingameId.id}-hint`} className="form-hint-no-margin">
                 Enter a Geometry Dash level ID to pull its name, description, publisher, and type from the Geometry Dash servers. You can review and edit the details before saving.
               </p>
               {autofillStatus === 'invalid-id' && (
@@ -361,11 +339,10 @@ export default function LevelForm({
           )}
         </div>
 
-        <label className="form-label">
-          Name
+        <FormField field={fields.name} label="Name">
           <input
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.name?.length))}
+            {...inputProps(fields.name)}
             name="name"
             onChange={(event) => {
               setLevelName(event.target.value)
@@ -382,14 +359,12 @@ export default function LevelForm({
             value={levelName}
             onBlur={(event) => validateField('name', event.currentTarget, 'Name')}
           />
-          <FieldError errors={fieldErrors.name} />
-        </label>
+        </FormField>
 
-        <label className="form-label">
-          Slug
+        <FormField field={fields.slug} label="Slug">
           <input
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.slug?.length))}
+            {...inputProps(fields.slug, undefined, `${fields.slug.id}-hint`)}
             name="slug"
             ref={slugInputRef}
             readOnly
@@ -399,17 +374,15 @@ export default function LevelForm({
             placeholder="No need to edit this manually!"
             onBlur={(event) => validateField('slug', event.currentTarget, 'Slug')}
           />
-          <p className="form-hint">
+          <p id={`${fields.slug.id}-hint`} className="form-hint">
             This will become the URL: /levels/{submittedValues?.slug ?? (slugPreview || '[slug]')}. If it is already taken, the publisher name will be appended automatically.
           </p>
-          <FieldError errors={fieldErrors.slug} />
-        </label>
+        </FormField>
 
-        <label className="form-label">
-          Level Type
+        <FormField field={fields.type} label="Level Type">
           <select
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.type?.length))}
+            {...inputProps(fields.type, undefined, `${fields.type.id}-hint`)}
             disabled={typeLocked}
             name="type"
             onChange={(event) => {
@@ -423,13 +396,12 @@ export default function LevelForm({
             <option value="Platformer">Platformer</option>
           </select>
           {typeLocked && <input autoComplete="off" name="type" type="hidden" value={type} />}
-          <p className="form-hint">
+          <p id={`${fields.type.id}-hint`} className="form-hint">
             {typeLocked
               ? 'You cannot change the level type retroactively. Delete this and create a new level if you need to change the type.'
               : 'Make sure the correct level type is chosen; it cannot be changed later.'}
           </p>
-          <FieldError errors={fieldErrors.type} />
-        </label>
+        </FormField>
 
         <div className="form-toggle-stack form-toggle-pair">
           <label className="form-toggle-row form-toggle-copy">
@@ -450,35 +422,25 @@ export default function LevelForm({
           <h2 className="form-section-title">Metadata</h2>
         </div>
 
-        <label className="form-label form-section-full">
-          Published by
-          <input autoComplete="off" className={getInputClassName(Boolean(fieldErrors.publishedBy?.length))} name="publishedBy" required maxLength={200} defaultValue={submittedValues?.publishedBy ?? initialValues?.publishedBy ?? ''} placeholder="e.g. APTeamOfficial" onBlur={(event) => validateField('publishedBy', event.currentTarget, 'Published by')} />
-          <FieldError errors={fieldErrors.publishedBy} />
-        </label>
+        <FormField field={fields.publishedBy} label="Published by" className="form-section-full">
+          <input autoComplete="off" {...inputProps(fields.publishedBy)} name="publishedBy" required maxLength={200} defaultValue={submittedValues?.publishedBy ?? initialValues?.publishedBy ?? ''} placeholder="e.g. APTeamOfficial" onBlur={(event) => validateField('publishedBy', event.currentTarget, 'Published by')} />
+        </FormField>
 
-        <label className="form-label">
-          Created by
-          <input autoComplete="off" className={getInputClassName(Boolean(fieldErrors.createdBy?.length))} name="createdBy" maxLength={200} defaultValue={submittedValues?.createdBy ?? initialValues?.createdBy ?? ''} placeholder="e.g. Riot and more (optional)" onBlur={(event) => validateField('createdBy', event.currentTarget, 'Created by')}/>
-          <FieldError errors={fieldErrors.createdBy} />
-        </label>
+        <FormField field={fields.createdBy} label="Created by">
+          <input autoComplete="off" {...inputProps(fields.createdBy)} name="createdBy" maxLength={200} defaultValue={submittedValues?.createdBy ?? initialValues?.createdBy ?? ''} placeholder="e.g. Riot and more (optional)" onBlur={(event) => validateField('createdBy', event.currentTarget, 'Created by')}/>
+        </FormField>
 
-        <label className="form-label">
-          Verified by
-          <input autoComplete="off" className={getInputClassName(Boolean(fieldErrors.verifiedBy?.length))} name="verifiedBy" maxLength={200} defaultValue={submittedValues?.verifiedBy ?? initialValues?.verifiedBy ?? ''} placeholder="e.g. DoSh7t (optional)" onBlur={(event) => validateField('verifiedBy', event.currentTarget, 'Verified by')} />
-          <FieldError errors={fieldErrors.verifiedBy} />
-        </label>
+        <FormField field={fields.verifiedBy} label="Verified by">
+          <input autoComplete="off" {...inputProps(fields.verifiedBy)} name="verifiedBy" maxLength={200} defaultValue={submittedValues?.verifiedBy ?? initialValues?.verifiedBy ?? ''} placeholder="e.g. DoSh7t (optional)" onBlur={(event) => validateField('verifiedBy', event.currentTarget, 'Verified by')} />
+        </FormField>
 
-        <label className="form-label form-section-full">
-          Level Description (copied from in-game)
-          <textarea autoComplete="off" className={getInputClassName(Boolean(fieldErrors.description?.length), 'form-textarea-small')} name="description" maxLength={5000} defaultValue={submittedValues?.description ?? initialValues?.description ?? ''} placeholder="e.g. Sequel to the legendary Sonic Wave by Cyclic. Verified by DoSh7t. Made by APTeam. (v1.3) (optional)" onBlur={(event) => validateField('description', event.currentTarget, 'Description')} />
-          <FieldError errors={fieldErrors.description} />
-        </label>
+        <FormField field={fields.description} label="Level Description (copied from in-game)" className="form-section-full">
+          <textarea autoComplete="off" {...inputProps(fields.description, 'form-textarea-small')} name="description" maxLength={5000} defaultValue={submittedValues?.description ?? initialValues?.description ?? ''} placeholder="e.g. Sequel to the legendary Sonic Wave by Cyclic. Verified by DoSh7t. Made by APTeam. (v1.3) (optional)" onBlur={(event) => validateField('description', event.currentTarget, 'Description')} />
+        </FormField>
 
-        <label className="form-label form-section-full">
-          Level Verification Video (YouTube link)
-          <input autoComplete="off" className={getInputClassName(Boolean(fieldErrors.videoUrl?.length))} name="videoUrl" type="url" defaultValue={submittedValues?.videoUrl ?? initialValues?.videoUrl ?? ''} placeholder="Paste the official verification video link from YouTube. (optional)" onBlur={(event) => validateField('videoUrl', event.currentTarget, 'Video URL')} />
-          <FieldError errors={fieldErrors.videoUrl} />
-        </label>
+        <FormField field={fields.videoUrl} label="Level Verification Video (YouTube link)" className="form-section-full">
+          <input autoComplete="off" {...inputProps(fields.videoUrl)} name="videoUrl" type="url" defaultValue={submittedValues?.videoUrl ?? initialValues?.videoUrl ?? ''} placeholder="Paste the official verification video link from YouTube. (optional)" onBlur={(event) => validateField('videoUrl', event.currentTarget, 'Video URL')} />
+        </FormField>
       </section>
 
       <section className="form-section form-section-grid">
@@ -486,12 +448,11 @@ export default function LevelForm({
           <h2 className="form-section-title">Proposed Rank</h2>
         </div>
 
-          <label className="form-label form-section-full">
-            Proposed Rank
+        <FormField field={fields.rank} label="Proposed Rank" className="form-section-full">
           <div className="form-number-control">
             <input
               autoComplete="off"
-              className={getInputClassName(Boolean(fieldErrors.rank?.length), 'form-number-input')}
+              {...inputProps(fields.rank, 'form-number-input', `${fields.rank.id}-hint`)}
               name="rank"
               type="number"
               min="1"
@@ -534,13 +495,12 @@ export default function LevelForm({
               </button>
             </div>
           </div>
-          <p className="form-rank-hint">
+          <p id={`${fields.rank.id}-hint`} className="form-rank-hint">
             {typeLocked
               ? 'If changed, the ranks of other levels will be adjusted automatically!'
               : 'Levels currently placed at this rank and below will move down by one.'} This number should be between 1 and {maxRank}
           </p>
-          <FieldError errors={fieldErrors.rank} />
-        </label>
+        </FormField>
 
         <div className="form-copyable-field form-section-full">
           <span className="form-copyable-label">Copyable Changelog Message</span>
@@ -581,50 +541,48 @@ export default function LevelForm({
         </button>
       </div>
 
-      {isCopyConfirmationOpen ? (
-        <div
-          className="admin-confirmation-backdrop"
-          role="presentation"
-          onClick={() => setIsCopyConfirmationOpen(false)}
-        >
-          <div
-            className="admin-confirmation-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="level-copy-confirmation-title"
-            aria-describedby="level-copy-confirmation-detail"
-            onClick={(event) => event.stopPropagation()}
+      <Dialog
+        dialogRef={copyDialog}
+        titleId={`${copyDialogId}-title`}
+        descriptionId={`${copyDialogId}-detail`}
+        busy={isCopying || pending}
+        onClose={() => setIsCopyConfirmationOpen(false)}
+      >
+        <h2 id={`${copyDialogId}-title`} className="admin-confirmation-title">Copy the changelog before saving?</h2>
+        <p id={`${copyDialogId}-detail`} className="admin-confirmation-detail">
+          Copy the placement change to share it in Discord.
+        </p>
+        {copyStatus === 'error' && <p className="form-error" role="alert">Unable to copy the message. Try again or save without copying.</p>}
+        <div className="confirmation-actions">
+          <button
+            type="button"
+            className="admin-confirmation-cancel"
+            data-dialog-initial-focus
+            disabled={isCopying || pending}
+            onClick={() => copyDialog.current?.close()}
           >
-            <h2 id="level-copy-confirmation-title" className="admin-confirmation-title">
-              Hold Up!
-            </h2>
-            <p id="level-copy-confirmation-detail" className="admin-confirmation-detail">
-              It looks like you changed the placement of this level and didn&apos;t copy the changelog message. Do you want to copy the changelog message to send it in the Discord?
-            </p>
-            <div className="admin-confirmation-actions">
-              <button
-                type="button"
-                className="admin-confirmation-cancel"
-                onClick={submitAfterCopyConfirmation}
-              >
-                No, just save
-              </button>
-              <button
-                type="button"
-                className="admin-confirmation-save"
-                disabled={isCopying}
-                onClick={async () => {
-                  if (await copyChangelogMessage()) {
-                    submitAfterCopyConfirmation()
-                  }
-                }}
-              >
-                Yes, copy and save
-              </button>
-            </div>
-          </div>
+            Keep editing
+          </button>
+          <button
+            type="button"
+            className="admin-confirmation-cancel"
+            disabled={isCopying || pending}
+            onClick={submitAfterCopyConfirmation}
+          >
+            Save without copying
+          </button>
+          <button
+            type="button"
+            className="admin-confirmation-save"
+            disabled={isCopying || pending}
+            onClick={async () => {
+              if (await copyChangelogMessage()) submitAfterCopyConfirmation()
+            }}
+          >
+            {isCopying ? 'Copying…' : 'Copy and save'}
+          </button>
         </div>
-      ) : null}
+      </Dialog>
     </form>
   )
 }

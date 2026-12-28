@@ -4,7 +4,10 @@ import Link from 'next/link'
 import { startTransition, useActionState, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 
 import type { CompletionActionState } from '@/app/admin/completions/new/actions'
-import { useFormFieldValidation } from '@/components/admin/form-validation'
+import { FormErrorSummary, FormField, inputProps } from '@/components/admin/form-fields'
+import { SearchDropdown } from '@/components/admin/SearchDropdown'
+import { useFormFieldValidation, type FormFieldState } from '@/components/admin/form-validation'
+import { Dialog, showDialog } from '@/components/dialog'
 import { addDateInputSeparators, formatDate, getAmbiguousDate, invalidDateMessage, parseDate, type DateFormat } from '@/lib/date-formats'
 
 type LevelOption = {
@@ -39,7 +42,6 @@ export type CompletionFormValues = {
   notes: string
 }
 
-const inputClassName = 'form-input'
 const longDate = new Intl.DateTimeFormat('en-US', {
   month: 'long',
   day: 'numeric',
@@ -47,27 +49,13 @@ const longDate = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 
-function getInputClassName(hasError: boolean, additionalClassName = '') {
-  return [inputClassName, additionalClassName, hasError ? 'form-input-error' : '']
-    .filter(Boolean)
-    .join(' ')
-}
-
-function FieldError({ errors }: { errors?: string[] }) {
-  if (!errors?.length) {
-    return null
-  }
-
-  return <p className="form-error" role="alert">{errors[0]}</p>
-}
-
 function CompletionDateField({
   dateFormat,
   draft,
   initialDate,
   submittedDate,
   submittedFormat,
-  errors,
+  field,
   onDateChange,
   setError,
 }: {
@@ -76,11 +64,11 @@ function CompletionDateField({
   initialDate?: Date | null
   submittedDate?: string
   submittedFormat?: DateFormat
-  errors?: string[]
+  field: FormFieldState
   onDateChange: (value: string, confirmed?: boolean) => void
   setError: (error?: string) => void
 }) {
-  const id = useId()
+  const hintId = `${field.id}-hint`
   const dateInput = useRef<HTMLInputElement>(null)
   const nextCaret = useRef<number | null>(null)
   const calendar = useRef<HTMLInputElement>(null)
@@ -92,7 +80,7 @@ function CompletionDateField({
     ? original.value
     : originalDate ? formatDate(originalDate, dateFormat) : ''
   const date = parseDate(value, dateFormat)
-  const hasError = Boolean(errors?.length) && date === undefined
+  const dateField = date === undefined ? field : { id: field.id }
 
   useLayoutEffect(() => {
     if (nextCaret.current !== null) {
@@ -133,20 +121,16 @@ function CompletionDateField({
   }
 
   return (
-    <div className="form-label">
-      <label htmlFor={id}>Original completion date</label>
+    <FormField field={dateField} label="Original completion date">
       <div className="form-date-control">
         <input
-          id={id}
+          {...inputProps(dateField, 'form-date-input', hintId)}
           ref={dateInput}
           autoComplete="off"
-          className={getInputClassName(hasError, 'form-date-input')}
           name="completedAt"
           type="text"
           inputMode="numeric"
           placeholder={dateFormat}
-          aria-describedby={`${id}-hint`}
-          aria-invalid={hasError}
           value={value}
           onChange={handleDateChange}
           onBlur={() => setError(date === undefined ? invalidDateMessage(dateFormat) : undefined)}
@@ -173,123 +157,8 @@ function CompletionDateField({
           }}
         />
       </div>
-      <p id={`${id}-hint`} className="form-hint">{dateFormat} (optional)</p>
-      <FieldError errors={hasError ? [invalidDateMessage(dateFormat)] : undefined} />
-    </div>
-  )
-}
-
-export function SearchDropdown({
-  label,
-  name,
-  options,
-  value,
-  search,
-  onSearchChange,
-  onSelect,
-  onFocus,
-  onClose,
-  onFieldBlur,
-  open,
-  renderOption,
-  renderSelected,
-  error,
-  readOnly = false,
-}: {
-  label: string
-  name: 'levelId' | 'playerId'
-  options: Array<{ id: string }>
-  value: string
-  search: string
-  onSearchChange: (value: string) => void
-  onSelect: (id: string) => void
-  onFocus: () => void
-  onClose: () => void
-  onFieldBlur?: () => void
-  open: boolean
-  renderOption: (option: { id: string }) => React.ReactNode
-  renderSelected: (id: string) => string
-  error?: string[]
-  readOnly?: boolean
-}) {
-  const containerRef = useRef<HTMLLabelElement>(null)
-
-  useEffect(() => {
-    if (!open) {
-      return
-    }
-
-    function handlePointerDown(event: PointerEvent) {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        onClose()
-      }
-    }
-
-    document.addEventListener('pointerdown', handlePointerDown)
-    return () => document.removeEventListener('pointerdown', handlePointerDown)
-  }, [onClose, open])
-
-  const filteredOptions = useMemo(() => {
-    const query = search.trim().toLowerCase()
-    if (!query) {
-      return options
-    }
-
-    return options
-      .filter((option) => renderSelected(option.id).toLowerCase().includes(query))
-  }, [options, renderSelected, search])
-
-  const hasError = Boolean(error?.length)
-
-  return (
-    <label ref={containerRef} className="form-label form-autocomplete-label">
-      {label}
-      <input
-        autoComplete="off"
-        className={getInputClassName(hasError, readOnly ? 'form-input-readonly' : '')}
-        name={`${name}Search`}
-        value={search}
-        onChange={readOnly ? undefined : (event) => onSearchChange(event.target.value)}
-        onFocus={readOnly ? undefined : onFocus}
-        onBlur={onFieldBlur}
-        placeholder={`Search ${label.toLowerCase()}...`}
-        readOnly={readOnly}
-        role="combobox"
-        aria-expanded={readOnly ? undefined : open}
-        aria-controls={`${name}-options`}
-        aria-invalid={hasError}
-      />
-      <input type="hidden" name={name} value={value} />
-      {value && (
-        <p className="form-hint">
-          Selected: {renderSelected(value)}
-        </p>
-      )}
-      {!readOnly && open && (
-        <div
-          id={`${name}-options`}
-          className="autocomplete-menu"
-          role="listbox"
-        >
-          {filteredOptions.length > 0 ? filteredOptions.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              role="option"
-              aria-selected={option.id === value}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => onSelect(option.id)}
-              className="autocomplete-option"
-            >
-              {renderOption(option)}
-            </button>
-          )) : (
-            <p className="autocomplete-empty">No matches found.</p>
-          )}
-        </div>
-      )}
-      <FieldError errors={error} />
-    </label>
+      <p id={hintId} className="form-hint">{dateFormat} (optional)</p>
+    </FormField>
   )
 }
 
@@ -314,23 +183,20 @@ export default function CompletionForm({
   const submittedValues = state.values
   const formRef = useRef<HTMLFormElement>(null)
   const dateDialog = useRef<HTMLDialogElement>(null)
+  const dateSubmitting = useRef(false)
   const dateDialogId = useId()
   const [dateDraft, setDateDraft] = useState<DateDraft | null>(null)
   const [dateConfirmation, setDateConfirmation] = useState<DateConfirmation | null>(null)
   const [levelId, setLevelId] = useState(initialValues?.levelId ?? '')
   const [playerId, setPlayerId] = useState(initialValues?.playerId ?? '')
-  const [levelSearch, setLevelSearch] = useState(initialValues?.levelLabel ?? '')
-  const [playerSearch, setPlayerSearch] = useState(initialValues?.playerLabel ?? '')
-  const [levelOpen, setLevelOpen] = useState(false)
-  const [playerOpen, setPlayerOpen] = useState(false)
-  const { getErrors, setFieldError, validateField } = useFormFieldValidation<CompletionFieldName>(state.fieldErrors)
-  const fieldErrors = {
-    levelId: getErrors('levelId'),
-    playerId: getErrors('playerId'),
-    completedAt: getErrors('completedAt'),
-    times: getErrors('times'),
-    videoUrl: getErrors('videoUrl'),
-    notes: getErrors('notes'),
+  const { fieldId, getField, setFieldError, validateField } = useFormFieldValidation<CompletionFieldName>(state.fieldErrors)
+  const fields = {
+    levelId: getField('levelId'),
+    playerId: getField('playerId'),
+    completedAt: getField('completedAt'),
+    times: getField('times'),
+    videoUrl: getField('videoUrl'),
+    notes: getField('notes'),
   }
 
   const levelById = useMemo(() => new Map(levels.map((level) => [level.id, level])), [levels])
@@ -338,19 +204,17 @@ export default function CompletionForm({
 
   const levelLabel = (id: string) => {
     const level = levelById.get(id)
-    return level ? `${level.name} by ${level.publishedBy}` : ''
+    return level ? `${level.name} by ${level.publishedBy}` : id === initialValues?.levelId ? initialValues.levelLabel : ''
   }
-  const playerLabel = (id: string) => playerById.get(id)?.name ?? ''
+  const playerLabel = (id: string) => playerById.get(id)?.name ?? (id === initialValues?.playerId ? initialValues.playerLabel : '')
 
   useEffect(() => {
-    if (state.formError || Object.keys(state.fieldErrors ?? {}).length > 0) {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-  }, [state])
-
-  useEffect(() => {
-    if (dateConfirmation) dateDialog.current?.showModal()
+    if (dateConfirmation) showDialog(dateDialog.current)
   }, [dateConfirmation])
+
+  useEffect(() => {
+    if (!pending) dateSubmitting.current = false
+  }, [pending, state])
 
   function updateDate(value: string, confirmed = false) {
     setDateDraft({ value, format: dateFormat, confirmed })
@@ -358,6 +222,11 @@ export default function CompletionForm({
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    if (pending || dateSubmitting.current) {
+      event.preventDefault()
+      return
+    }
+
     if (dateDraft?.confirmed) return
 
     const value = new FormData(event.currentTarget).get('completedAt')
@@ -374,8 +243,9 @@ export default function CompletionForm({
   }
 
   function submitConfirmedDate(date: Date) {
-    if (!formRef.current || pending) return
+    if (!formRef.current || pending || dateSubmitting.current) return
 
+    dateSubmitting.current = true
     const value = formatDate(date, dateFormat)
     const formData = new FormData(formRef.current)
     formData.set('completedAt', value)
@@ -386,7 +256,6 @@ export default function CompletionForm({
 
   return (
     <form
-      key={submittedValues ? JSON.stringify(submittedValues) : 'initial'}
       ref={formRef}
       action={formAction}
       onSubmit={handleSubmit}
@@ -394,11 +263,7 @@ export default function CompletionForm({
       className="form-layout"
       noValidate
     >
-      {state.formError && (
-        <p className="form-error-summary" role="alert">
-          {state.formError}
-        </p>
-      )}
+      <FormErrorSummary result={state} fieldId={(name) => name in fields ? fieldId(name) : undefined} />
 
       <section className="form-section">
         <div>
@@ -418,56 +283,29 @@ export default function CompletionForm({
         <div className="form-grid">
           <SearchDropdown
             label="Level"
+            field={fields.levelId}
             name="levelId"
             options={levels}
             value={levelId}
-            search={levelSearch}
-            onSearchChange={(value) => {
-              setLevelSearch(value)
-              setLevelId('')
-              setLevelOpen(true)
-            }}
-            onSelect={(id) => {
-              setLevelId(id)
-              setLevelSearch(levelLabel(id))
-              setLevelOpen(false)
-            }}
-            onFocus={() => setLevelOpen(true)}
-            onClose={() => setLevelOpen(false)}
-            onFieldBlur={() => setFieldError('levelId', levelId ? undefined : 'Level is required')}
-            open={levelOpen}
+            onSelect={setLevelId}
+            onValidate={(id) => setFieldError('levelId', id ? undefined : 'Level is required')}
             readOnly={readOnlySelections}
-            renderOption={(option) => {
-              const level = levelById.get(option.id)
-              return level ? <><span className="form-option-name">{level.name}</span><span className="form-option-detail">by {level.publishedBy}</span></> : null
-            }}
-            renderSelected={levelLabel}
-            error={fieldErrors.levelId}
+            renderOption={(level) => (
+              <><span className="form-option-name">{level.name}</span><span className="form-option-detail">by {level.publishedBy}</span></>
+            )}
+            getLabel={levelLabel}
           />
           <SearchDropdown
             label="Player"
+            field={fields.playerId}
             name="playerId"
             options={players}
             value={playerId}
-            search={playerSearch}
-            onSearchChange={(value) => {
-              setPlayerSearch(value)
-              setPlayerId('')
-              setPlayerOpen(true)
-            }}
-            onSelect={(id) => {
-              setPlayerId(id)
-              setPlayerSearch(playerLabel(id))
-              setPlayerOpen(false)
-            }}
-            onFocus={() => setPlayerOpen(true)}
-            onClose={() => setPlayerOpen(false)}
-            onFieldBlur={() => setFieldError('playerId', playerId ? undefined : 'Player is required')}
-            open={playerOpen}
+            onSelect={setPlayerId}
+            onValidate={(id) => setFieldError('playerId', id ? undefined : 'Player is required')}
             readOnly={readOnlySelections}
-            renderOption={(option) => <span>{playerById.get(option.id)?.name}</span>}
-            renderSelected={playerLabel}
-            error={fieldErrors.playerId}
+            renderOption={(player) => player.name}
+            getLabel={playerLabel}
           />
         </div>
 
@@ -478,15 +316,14 @@ export default function CompletionForm({
             initialDate={initialValues?.completedAt}
             submittedDate={submittedValues?.completedAt}
             submittedFormat={state.dateFormat}
-            errors={fieldErrors.completedAt}
+            field={fields.completedAt}
             onDateChange={updateDate}
             setError={(error) => setFieldError('completedAt', error)}
           />
-          <label className="form-label">
-            How many times did you beat this?
+          <FormField key={submittedValues?.times} field={fields.times} label="How many times did you beat this?">
             <input
               autoComplete="off"
-              className={getInputClassName(Boolean(fieldErrors.times?.length))}
+              {...inputProps(fields.times, undefined, `${fields.times.id}-hint`)}
               name="times"
               type="number"
               min="1"
@@ -495,38 +332,33 @@ export default function CompletionForm({
               defaultValue={submittedValues?.times ?? initialValues?.times ?? '1'}
               onBlur={(event) => validateField('times', event.currentTarget, 'Times')}
             />
-            <p className="form-hint">Enter 1 for a single completion. This box is for people such as Star who have completed Reverie upwards of 100 times.</p>
-            <FieldError errors={fieldErrors.times} />
-          </label>
+            <p id={`${fields.times.id}-hint`} className="form-hint">Enter 1 for a single completion. This box is for people such as Star who have completed Reverie upwards of 100 times.</p>
+          </FormField>
         </div>
 
-        <label className="form-label">
-          Video URL
+        <FormField key={`video-${submittedValues?.videoUrl}`} field={fields.videoUrl} label="Video URL">
           <input
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.videoUrl?.length))}
+            {...inputProps(fields.videoUrl)}
             name="videoUrl"
             type="url"
             defaultValue={submittedValues?.videoUrl ?? initialValues?.videoUrl ?? ''}
             placeholder="Paste a video link... (optional)"
             onBlur={(event) => validateField('videoUrl', event.currentTarget, 'Video URL')}
           />
-          <FieldError errors={fieldErrors.videoUrl} />
-        </label>
+        </FormField>
 
-        <label className="form-label">
-          Other notes
+        <FormField key={`notes-${submittedValues?.notes}`} field={fields.notes} label="Other notes">
           <textarea
             autoComplete="off"
-            className={getInputClassName(Boolean(fieldErrors.notes?.length), 'form-textarea-small')}
+            {...inputProps(fields.notes, 'form-textarea-small')}
             name="notes"
             maxLength={2000}
             defaultValue={submittedValues?.notes ?? initialValues?.notes ?? ''}
             placeholder="Leave some notes about this completion that will be only visible to other admins (optional)"
             onBlur={(event) => validateField('notes', event.currentTarget, 'Notes')}
           />
-          <FieldError errors={fieldErrors.notes} />
-        </label>
+        </FormField>
       </section>
 
       <div className="form-actions">
@@ -539,31 +371,25 @@ export default function CompletionForm({
         </button>
       </div>
 
-      <dialog
-        ref={dateDialog}
-        className="admin-confirmation-dialog admin-date-confirmation"
-        aria-labelledby={`${dateDialogId}-title`}
-        aria-describedby={`${dateDialogId}-description`}
-        onClick={(event) => {
-          const dialog = event.currentTarget
-          if (event.target !== dialog) return
-
-          const { left, right, top, bottom } = dialog.getBoundingClientRect()
-          const { clientX, clientY } = event
-          if (clientX < left || clientX > right || clientY < top || clientY > bottom) {
-            dialog.close()
-          }
-        }}
+      <Dialog
+        dialogRef={dateDialog}
+        titleId={`${dateDialogId}-title`}
+        descriptionId={`${dateDialogId}-description`}
+        className="completion-date-dialog"
+        busy={pending}
         onClose={() => setDateConfirmation(null)}
       >
         {dateConfirmation && (
           <>
-            <h2 id={`${dateDialogId}-title`} className="admin-confirmation-title">Hold Up!</h2>
+            <h2 id={`${dateDialogId}-title`} className="admin-confirmation-title">Confirm completion date</h2>
             <p id={`${dateDialogId}-description`} className="admin-confirmation-detail">
               The original completion date you entered, <strong className="whitespace-pre-wrap">{dateConfirmation.input}</strong>, is ambiguous. Did you mean:{' '}
               <strong>{longDate.format(dateConfirmation.date)}</strong>?
             </p>
-            <div className="admin-confirmation-actions">
+            <div className="confirmation-actions">
+              <button type="button" className="admin-confirmation-cancel" data-dialog-initial-focus onClick={() => dateDialog.current?.close()}>
+                Edit date
+              </button>
               <button type="button" className="admin-confirmation-cancel" onClick={() => submitConfirmedDate(dateConfirmation.alternative)}>
                 No, I meant {longDate.format(dateConfirmation.alternative)}
               </button>
@@ -573,7 +399,7 @@ export default function CompletionForm({
             </div>
           </>
         )}
-      </dialog>
+      </Dialog>
     </form>
   )
 }

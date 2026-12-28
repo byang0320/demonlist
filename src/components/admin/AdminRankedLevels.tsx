@@ -21,6 +21,7 @@ import Link from 'next/link'
 import { useEffect, useId, useRef, useState, useTransition } from 'react'
 
 import { moveLevelAction } from '@/app/admin/demonlist/actions'
+import { Dialog, showDialog } from '@/components/dialog'
 import { buildChangelogMessage } from '@/features/levels/changelog'
 import type { LevelType, RankedLevel } from '@/features/levels/queries'
 import type { MoveLevelInput } from '@/features/levels/schemas'
@@ -67,7 +68,7 @@ function SortableLevel({ level, disabled }: { level: AdminRankedLevel; disabled:
         >
           <span className="level-card-rank">{level.rank}</span>
           <span className="level-card-admin-details">
-            <span className="level-card-name" title={level.name}>{level.name}</span>
+            <span className="level-card-name entity-link-name" title={level.name}>{level.name}</span>
             <span className="level-card-publisher mt-0" title={level.publishedBy}>by {level.publishedBy}</span>
           </span>
         </Link>
@@ -87,18 +88,21 @@ function RankChangeDialog({
   onClose: (result?: 'saved' | 'stale') => void
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const closeResult = useRef<'saved' | 'stale'>(undefined)
+  const saving = useRef(false)
   const dialogId = useId()
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copying' | 'copied' | 'error'>('idle')
   const [saveError, setSaveError] = useState(false)
   const [isSaving, startSaving] = useTransition()
+  const copyLabel = 'Copy Changelog Message'
 
   useEffect(() => {
-    dialogRef.current?.showModal()
+    showDialog(dialogRef.current)
   }, [])
 
   function close(result?: 'saved' | 'stale') {
+    closeResult.current = result
     dialogRef.current?.close()
-    onClose(result)
   }
 
   async function copyChangelogMessage() {
@@ -113,8 +117,9 @@ function RankChangeDialog({
   }
 
   function confirmMove() {
-    if (copyStatus !== 'copied' || isSaving) return
+    if (copyStatus !== 'copied' || saving.current) return
 
+    saving.current = true
     setSaveError(false)
     startSaving(async () => {
       try {
@@ -127,6 +132,8 @@ function RankChangeDialog({
         }
       } catch {
         // A failed request can be retried from the dialog.
+      } finally {
+        saving.current = false
       }
 
       setSaveError(true)
@@ -134,30 +141,18 @@ function RankChangeDialog({
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="admin-confirmation-dialog admin-date-confirmation admin-rank-confirmation"
-      aria-labelledby={`${dialogId}-title`}
-      aria-describedby={`${dialogId}-detail`}
-      onClick={(event) => {
-        const dialog = event.currentTarget
-        if (isSaving || event.target !== dialog) return
-
-        const { left, right, top, bottom } = dialog.getBoundingClientRect()
-        const { clientX, clientY } = event
-        if (clientX < left || clientX > right || clientY < top || clientY > bottom) {
-          close()
-        }
-      }}
-      onCancel={(event) => {
-        event.preventDefault()
-        if (!isSaving) close()
-      }}
+    <Dialog
+      dialogRef={dialogRef}
+      className="admin-rank-confirmation"
+      titleId={`${dialogId}-title`}
+      descriptionId={`${dialogId}-detail`}
+      busy={isSaving || copyStatus === 'copying'}
+      onClose={() => onClose(closeResult.current)}
     >
       <h2 id={`${dialogId}-title`} className="admin-confirmation-title">Hold Up!</h2>
       <p id={`${dialogId}-detail`} className="admin-confirmation-detail">
-        You changed the placement of <strong>{move.name}</strong> from <strong>#{move.originalRank}</strong> to{' '}
-        <strong>#{move.targetRank}</strong>. Does this look correct? If so, copy the changelog message below and then click &quot;Yes&quot;.
+        You changed the placement of <strong>{move.name}</strong> from rank <strong>{move.originalRank}</strong> to rank{' '}
+        <strong>{move.targetRank}</strong>. Does this look correct? If so, copy the changelog message below and then click &quot;Yes&quot;.
       </p>
       <p className="admin-rank-changelog">{move.changelogMessage}</p>
       <button
@@ -166,7 +161,8 @@ function RankChangeDialog({
         onClick={copyChangelogMessage}
         disabled={copyStatus === 'copying' || isSaving}
       >
-        {copyStatus === 'copying' ? 'Copying…' : copyStatus === 'copied' ? 'Copied!' : 'Copy Changelog Message'}
+        <span className="invisible" aria-hidden="true">{copyLabel}</span>
+        <span>{copyStatus === 'copying' ? 'Copying…' : copyStatus === 'copied' ? 'Copied!' : copyLabel}</span>
       </button>
       <span className="sr-only" role="status">{copyStatus === 'copied' ? 'Changelog message copied.' : ''}</span>
       {copyStatus === 'error' && (
@@ -175,11 +171,12 @@ function RankChangeDialog({
       {saveError && (
         <p className="form-error" role="alert">Unable to save the placement. Please try again.</p>
       )}
-      <div className="admin-confirmation-actions">
+      <div className="confirmation-actions">
         <button
           type="button"
           className="admin-confirmation-cancel"
-          disabled={isSaving}
+          data-dialog-initial-focus
+          disabled={isSaving || copyStatus === 'copying'}
           onClick={() => close()}
         >
           No, cancel change
@@ -193,7 +190,7 @@ function RankChangeDialog({
           {isSaving ? 'Saving…' : 'Yes, confirm'}
         </button>
       </div>
-    </dialog>
+    </Dialog>
   )
 }
 

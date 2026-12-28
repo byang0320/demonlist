@@ -39,7 +39,7 @@
 
   /* Main player/level profile title. */
   .profile-title {
-    @apply wrap-break-word;
+    @apply wrap-break-word text-ink-strong;
   }
 
   /* Biography text on player profiles. */
@@ -69,21 +69,6 @@
     @apply border border-line px-3 py-2 text-label font-semibold text-ink-secondary;
   }
 
-  /* Large player avatar in a player profile header. */
-  .profile-avatar-large {
-    @apply h-28 w-28 text-section sm:h-36 sm:w-36;
-  }
-
-  /* Small player avatar used in compact profile contexts. */
-  .profile-avatar-small {
-    @apply h-10 w-10 text-label;
-  }
-
-  /* Shared avatar base styling. */
-  .profile-avatar {
-    @apply grid shrink-0 place-items-center overflow-hidden border border-accent/25 bg-media bg-cover bg-center font-bold text-accent-bright;
-  }
-
   /* Player completion-summary card row beneath a profile header. */
   .profile-info-cards {
     @apply grid gap-3 pb-5 pt-4 sm:grid-cols-2 sm:pb-8 sm:pt-4;
@@ -94,8 +79,8 @@
     @apply rounded-surface border border-line bg-hover/50 p-4;
   }
 
-  /* Large completion count inside a profile info card. */
-  .profile-info-card-number {
+  /* Shared value style for the count and hardest completion. */
+  .profile-info-value {
     @apply mt-2 text-title font-bold tabular-nums tracking-display text-ink-strong;
   }
 
@@ -106,12 +91,12 @@
 
   /* Hardest-level name inside a player profile card. */
   .profile-hardest-title {
-    @apply mt-2 break-words text-section font-bold leading-tight;
+    @apply flex items-baseline gap-2;
   }
 
   /* Rank accent inside a hardest-level title. */
   .profile-hardest-rank {
-    @apply font-bold tracking-display text-accent-bright;
+    @apply shrink-0 whitespace-nowrap text-left text-accent-bright;
   }
 
   /* Empty hardest-level message on a player profile. */
@@ -198,159 +183,104 @@
     @apply hover:text-ink-strong;
   }
 
-  /* Outer shell around profile completion tables. */
   .completion-table-shell {
-    @apply rounded-surface overflow-hidden border border-line bg-surface/80;
+    @apply hidden overflow-hidden rounded-surface border border-line bg-surface/80 sm:block;
   }
 
-  /* Horizontal scrolling wrapper for narrow screens. */
-  .completion-table-scroll {
-    @apply overflow-x-auto;
-  }
-
-  /* Shared table sizing and alignment for player/level completion tables. */
   .completion-table {
-    @apply w-full min-w-145 border-collapse text-left;
+    @apply w-full border-collapse text-left;
   }
 
-  /* Header styling for completion tables. */
-  .completion-table-head {
-    @apply border-b border-line bg-hover/50 text-caption uppercase tracking-label text-ink-muted;
+  .completion-table thead {
+    @apply border-b border-line bg-hover/50 text-caption font-semibold text-ink-muted;
   }
 
-  /* Standard completion-table heading cell. */
-  .completion-table-heading {
-    @apply px-5 py-4 font-semibold;
-  }
-
-  /* Fixed width for the player-table rank heading. */
-  .completion-table-heading-rank {
-    @apply w-20;
-  }
-
-  /* Right alignment for Completed and Video headings. */
-  .completion-table-heading-right {
-    @apply text-right;
-  }
-
-  /* Divider styling for completion-table body rows. */
-  .completion-table-body {
+  .completion-table tbody,
+  .completion-mobile-list {
     @apply divide-y divide-line;
   }
 
-  /* Hoverable completion-table row. */
-  .completion-table-row {
-    @apply relative transition-[background-color] hover:bg-hover/50;
+  .completion-table :is(th, td) {
+    @apply px-3 py-3 lg:px-5;
   }
 
-  /* Rank cell in a player completion table. */
-  .completion-table-rank {
-    @apply px-5 py-4 text-rank font-bold tabular-nums tracking-display text-accent-bright;
+  .completion-table-number,
+  .completion-table-action {
+    @apply w-px whitespace-nowrap text-right;
   }
 
-  /* Standard data cell in a completion table. */
-  .completion-table-cell {
-    @apply px-5 py-4;
+  .completion-table .completion-table-rank {
+    @apply pe-2 text-left;
   }
 
-  /* Right-aligned completion date cell in a player table. */
-  .completion-table-date {
-    @apply whitespace-nowrap px-5 py-4 text-right text-label text-ink-secondary;
+  .completion-table .completion-table-rank + :is(th, td) {
+    @apply ps-3;
   }
 
-  /* Left-aligned completion date cell in a level table. */
-  .completion-table-date-left {
-    @apply text-left;
+  .completion-table-number,
+  .completion-mobile-details {
+    @apply tabular-nums;
   }
 
-  /* Right-aligned actions layered above the full-row link. */
-  .completion-table-video,
-  .completion-table-edit {
-    @apply relative z-10 px-5 py-4 text-right;
+  .completion-record-row {
+    @apply cursor-pointer transition-[background-color] hover:bg-hover/50 focus-within:bg-hover/50;
   }
 
-  /* Full-row level link inside a player completion table. */
-  .completion-table-level-link {
-    @apply text-accent-bright no-underline after:absolute after:inset-0 after:z-0;
+  .completion-entity-link {
+    @apply inline-flex min-h-action-compact min-w-0 items-center gap-3 font-semibold;
   }
 
-  /* Full-row player link inside a level completion table. */
-  .completion-table-player-link {
-    @apply flex items-center gap-3 font-semibold text-ink-strong no-underline after:absolute after:inset-0 after:z-0;
+  .completion-repeat,
+  .completion-date {
+    @apply text-label text-ink-secondary;
   }
 
-  /* Thumbnail/name content layered above the full-row link hit area. */
-  .completion-table-link-content {
-    @apply relative z-10 flex items-center gap-3 font-semibold text-ink-strong;
+  .completion-rank {
+    @apply shrink-0 whitespace-nowrap text-left text-rank font-bold tabular-nums tracking-display text-accent-bright;
   }
 
-  /* Hover color for thumbnail/name content in a completion row. */
-  .completion-table-row:hover .completion-table-link-content {
-    @apply text-accent-bright;
-  }
-
-  /* Truncated level/player name inside a completion row. */
-  .completion-table-level-name {
-    @apply truncate;
-  }
-
-  /* YouTube link in completion tables. */
   .completion-video-link {
-    @apply text-label font-semibold text-accent-bright underline decoration-accent/50 underline-offset-4 hover:text-ink-strong;
+    @apply inline-flex min-h-action-compact items-center gap-1 whitespace-nowrap text-label font-semibold text-accent-bright underline decoration-accent-line underline-offset-4 hover:decoration-current;
   }
 
-  /* Placeholder shown when a completion has no video. */
-  .completion-video-empty {
-    @apply text-label text-ink-muted;
+  .completion-missing {
+    @apply text-ink-muted;
   }
 
-  /* Fixed column boundaries keep the admin table actions aligned. */
-  .completion-table-with-edit {
-    @apply min-w-0 table-fixed;
+  .completion-record-row [data-completion-missing] {
+    @apply cursor-default;
   }
 
-  .completion-table-rank-column {
-    @apply w-11 sm:w-20;
+  .completion-mobile-list {
+    @apply rounded-surface border border-line bg-surface/80 sm:hidden;
   }
 
-  .completion-table-date-column {
-    @apply w-19 sm:w-38;
+  .completion-mobile-row {
+    @apply grid gap-1 px-3 py-2;
   }
 
-  .completion-table-video-column {
-    @apply w-19 sm:w-32;
+  .completion-mobile-meta {
+    @apply flex flex-wrap items-baseline gap-x-3 gap-y-1;
+    container-type: inline-size;
   }
 
-  .completion-table-edit-column {
-    @apply w-13 sm:w-24;
+  .completion-mobile-details,
+  .completion-mobile-actions {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-1;
   }
 
-  .completion-table-with-edit :is(th, td) {
-    @apply max-sm:px-1;
+  .completion-mobile-details > div {
+    @apply flex flex-wrap items-baseline gap-x-2;
   }
 
-  .completion-table-with-edit .completion-table-heading {
-    @apply max-sm:wrap-anywhere max-sm:text-caption max-sm:tracking-normal;
+  .completion-mobile-details dt {
+    @apply text-caption text-ink-muted;
   }
 
-  .completion-table-with-edit .completion-table-rank {
-    @apply wrap-anywhere max-sm:text-body sm:pr-2;
-  }
-
-  .completion-table-with-edit .completion-table-level-name {
-    @apply whitespace-normal wrap-anywhere max-sm:text-label;
-  }
-
-  .completion-table-with-edit .completion-table-date {
-    @apply max-sm:whitespace-normal max-sm:text-caption;
-  }
-
-  .completion-table-with-edit .completion-video-link {
-    @apply whitespace-nowrap max-sm:text-caption;
-  }
-
-  .completion-table-with-edit .admin-edit-link {
-    @apply max-sm:px-1.5;
+  @container (width < 17rem) {
+    .completion-mobile-meta:has(.completion-video-link) dt {
+      @apply sr-only;
+    }
   }
 
   /* Large rank column on a level profile header. */
@@ -401,10 +331,5 @@
   /* Section containing the Classic/Platformer completion toggle. */
   .completion-toggle-section {
     @apply border-t border-line pb-0 pt-4;
-  }
-
-  /* Compact avatar used in level completion tables. */
-  .profile-table-avatar {
-    @apply grid h-10 w-10 shrink-0 place-items-center overflow-hidden border border-line bg-media bg-cover bg-center text-label font-bold text-accent-bright;
   }
 }

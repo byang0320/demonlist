@@ -2,8 +2,9 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { AdminRankedLevels } from '@/components/admin/AdminRankedLevels'
-import { DemonListToggle } from '@/components/public/demon-list-toggle'
+import { LevelModeNavigation } from '@/components/public/level-mode-navigation'
 import { LevelPlaceholder, LevelThumbnail } from '@/components/public/level-thumbnail'
+import { getLevelMode, type RouteSearchParams } from '@/features/levels/navigation'
 import { listRankedLevels, type LevelType, type RankedLevel } from '@/features/levels/queries'
 import { getLevelThumbnailUrl } from '@/lib/level-thumbnails'
 
@@ -28,7 +29,7 @@ function LevelCardDetails({ level }: { level: RankedLevel }) {
             )}
           </span>
         )}
-        <span className="level-card-name">
+        <span className="level-card-name entity-link-name">
           {level.name}
         </span>
         <span className="level-card-publisher">
@@ -82,12 +83,13 @@ function LevelCard({ level }: { level: RankedLevel }) {
 }
 
 export async function DemonList({
-  initialType = 'Classic',
+  searchParams,
   admin = false,
 }: {
-  initialType?: LevelType
+  searchParams: RouteSearchParams
   admin?: boolean
 }) {
+  const mode = getLevelMode(searchParams.type)
   const [classicLevels, platformerLevels] = await Promise.all([
     listRankedLevels('Classic'),
     listRankedLevels('Platformer'),
@@ -144,14 +146,21 @@ export async function DemonList({
             </Link>
           )}
         </header>
-        <DemonListToggle
-          initialType={initialType}
-          classicCount={classicLevels.length}
-          platformerCount={platformerLevels.length}
-        >
-          {listPanel('Classic', classicLevels)}
-          {listPanel('Platformer', platformerLevels)}
-        </DemonListToggle>
+        <div className="demonlist-toggle-wrapper">
+          <LevelModeNavigation
+            path={admin ? '/admin/demonlist' : '/demonlist'}
+            searchParams={searchParams}
+            mode={mode}
+            counts={{ Classic: classicLevels.length, Platformer: platformerLevels.length }}
+          />
+          <p className="demonlist-description" aria-live="polite">
+            {mode === 'Platformer'
+              ? 'All levels on the Platformer Demonlist were rated either Extreme Demon or Insane Demon at the time they were placed.'
+              : 'All levels on the Classic Demonlist were rated Extreme Demon at the time they were placed.'}
+          </p>
+        </div>
+        <div hidden={mode !== 'Classic'}>{listPanel('Classic', classicLevels)}</div>
+        <div hidden={mode !== 'Platformer'}>{listPanel('Platformer', platformerLevels)}</div>
       </div>
     </main>
   )
