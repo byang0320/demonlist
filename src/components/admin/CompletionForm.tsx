@@ -121,7 +121,7 @@ function CompletionDateField({
   }
 
   return (
-    <FormField field={dateField} label="Original completion date">
+    <FormField field={dateField} label="Original Completion Date">
       <div className="form-date-control">
         <input
           {...inputProps(dateField, 'form-date-input', hintId)}
@@ -168,7 +168,7 @@ export default function CompletionForm({
   action,
   dateFormat,
   initialValues,
-  submitLabel = 'Add completion',
+  submitLabel = 'Add Completion',
   readOnlySelections = false,
 }: {
   levels: LevelOption[]
@@ -304,7 +304,7 @@ export default function CompletionForm({
               <><span className="form-option-name">{level.name}</span><span className="form-option-detail">by {level.publishedBy}</span></>
             )}
             getLabel={levelLabel}
-            emptyAction={<Link className="form-hint-link" href="/admin/levels/new" prefetch={false}>Add level</Link>}
+            emptyAction={<Link className="form-hint-link" href="/admin/levels/new" prefetch={false}>Add Level</Link>}
           />
           <SearchDropdown
             label="Player"
@@ -317,7 +317,7 @@ export default function CompletionForm({
             readOnly={readOnlySelections}
             renderOption={(player) => player.name}
             getLabel={playerLabel}
-            emptyAction={<Link className="form-hint-link" href="/admin/players/new" prefetch={false}>Add player</Link>}
+            emptyAction={<Link className="form-hint-link" href="/admin/players/new" prefetch={false}>Add Player</Link>}
           />
         </div>
 
@@ -360,7 +360,7 @@ export default function CompletionForm({
           />
         </FormField>
 
-        <FormField key={`notes-${submittedValues?.notes}`} field={fields.notes} label="Private notes">
+        <FormField key={`notes-${submittedValues?.notes}`} field={fields.notes} label="Private Notes">
           <textarea
             autoComplete="off"
             {...inputProps(fields.notes, 'form-textarea-small')}
@@ -393,14 +393,14 @@ export default function CompletionForm({
       >
         {dateConfirmation && (
           <>
-            <h2 id={`${dateDialogId}-title`} className="admin-confirmation-title">Confirm completion date</h2>
+            <h2 id={`${dateDialogId}-title`} className="admin-confirmation-title">Confirm Completion Date</h2>
             <p id={`${dateDialogId}-description`} className="admin-confirmation-detail">
               The original completion date you entered, <strong className="whitespace-pre-wrap">{dateConfirmation.input}</strong>, is ambiguous. Did you mean:{' '}
               <strong>{longDate.format(dateConfirmation.date)}</strong>?
             </p>
             <div className="confirmation-actions">
               <button type="button" className="admin-confirmation-cancel" data-dialog-initial-focus onClick={editCompletionDate}>
-                Edit date
+                Edit Date
               </button>
               <button type="button" className="admin-confirmation-cancel" onClick={() => submitConfirmedDate(dateConfirmation.alternative)}>
                 No, I meant {longDate.format(dateConfirmation.alternative)}

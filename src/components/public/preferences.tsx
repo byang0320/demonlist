@@ -57,7 +57,7 @@ export function PreferencesButton() {
         <h2 id={id} className="preferences-title">Preferences</h2>
         <form ref={form} onSubmit={save}>
           <fieldset className="preferences-formats" key={dateFormat} disabled={pending}>
-            <legend>Date format</legend>
+            <legend>Date Format</legend>
             {dateFormats.map((format) => (
               <label key={format}>
                 <input type="radio" name="dateFormat" value={format} defaultChecked={format === dateFormat} data-dialog-initial-focus={format === dateFormat || undefined} />

@@ -37,7 +37,7 @@ export function LevelListSummary({ title, href, stats }: LevelListSummaryProps) 
   const hardestLevelContent = stats.hardestLevel ? (
     <>
       <p className="summary-kicker">
-        Hardest level
+        Hardest Level
       </p>
       <p className="summary-hardest-name entity-link-name">
         {stats.hardestLevel.name}
@@ -49,9 +49,9 @@ export function LevelListSummary({ title, href, stats }: LevelListSummaryProps) 
   ) : (
     <>
       <p className="summary-kicker">
-        Hardest level
+        Hardest Level
       </p>
-      <p className="summary-no-levels">No levels yet</p>
+      <p className="summary-no-levels">No Levels Yet</p>
     </>
   )
 

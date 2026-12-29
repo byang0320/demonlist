@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import PlayerForm from '@/components/admin/PlayerForm'
 
-export const metadata = { title: 'Add player' }
+export const metadata = { title: 'Add Player' }
 
 export default function NewPlayerPage() {
   return (
@@ -12,7 +12,7 @@ export default function NewPlayerPage() {
           <span aria-hidden="true">←</span> Back to Player Management
         </Link>
         <header>
-          <h1 className="admin-page-title">Add player</h1>
+          <h1 className="admin-page-title">Add Player</h1>
         </header>
         <PlayerForm />
       </div>

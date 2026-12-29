@@ -84,18 +84,18 @@ function EntityLink({ row, showRank = false }: { row: CompletionRow; showRank?: 
 }
 
 function CompletionDate({ date, format }: { date: Date | null; format: DateFormat }) {
-  return date === null ? <span className="completion-missing"><span aria-hidden="true">—</span><span className="sr-only">Date unknown</span></span> : (
+  return date === null ? <span className="completion-missing"><span aria-hidden="true">—</span><span className="sr-only">Date Unknown</span></span> : (
     <time dateTime={date.toISOString().slice(0, 10)}>{formatDateWithShortMonth(date, format)}</time>
   )
 }
 
 function VideoLink({ row }: { row: CompletionRow }) {
   return row.videoUrl ? (
-    <a href={row.videoUrl} target="_blank" rel="noreferrer" className="completion-video-link" aria-label={`Watch YouTube video for ${row.entity.name}`}>
+    <a href={row.videoUrl} target="_blank" rel="noreferrer" className="completion-video-link" aria-label={`Watch YouTube Video for ${row.entity.name}`}>
       YouTube <span aria-hidden="true">↗︎</span>
     </a>
   ) : (
-    <span className="completion-missing"><span aria-hidden="true">—</span><span className="sr-only">No video</span></span>
+    <span className="completion-missing"><span aria-hidden="true">—</span><span className="sr-only">No Video</span></span>
   )
 }
 
@@ -104,10 +104,10 @@ function EditLink({ row, query }: { row: CompletionRow; query: string }) {
     <Link
       href={`/admin/completions/${encodeURIComponent(row.editId)}/edit?${query}`}
       className="admin-edit-link"
-      aria-label={`Edit completion for ${row.entity.name}`}
+      aria-label={`Edit Completion for ${row.entity.name}`}
       prefetch={false}
     >
-      Edit completion
+      Edit Completion
     </Link>
   )
 }
@@ -184,13 +184,14 @@ export function CompletionRecords({
       <div className="completion-records-heading">
         <h2 className="completion-records-title">{showRank ? 'Completed Levels' : 'Completion Records'}</h2>
         {rows.length > 1 && (
-          <nav className="sort-controls" aria-label="Sort completions">
+          <nav className="sort-controls" aria-label="Sort Completions">
             <span>Sort by</span>
             {sortOptions.filter((option) => showRank || option.sort !== 'rank').map((option) => {
               const active = option.sort === sort
               const nextDirection = active
                 ? direction === 'ascending' ? 'descending' : 'ascending'
                 : defaultDirection(view, option.sort)
+              const sortAction = nextDirection === 'ascending' ? 'Sort Ascending' : 'Sort Descending'
               const params = toURLSearchParams(searchParams)
               writeCompletionSort(params, option.sort, nextDirection)
 
@@ -202,7 +203,7 @@ export function CompletionRecords({
                   scroll={false}
                   prefetch={false}
                   aria-current={active ? 'true' : undefined}
-                  aria-label={active ? `${option.label}, ${direction}. Sort ${nextDirection}` : `Sort by ${option.label.toLowerCase()}`}
+                  aria-label={active ? `${option.label}, ${direction}. ${sortAction}` : `Sort by ${option.label}`}
                   onNavigate={() => {
                     try {
                       window.localStorage.setItem(storageKey, `${option.sort}:${nextDirection}`)

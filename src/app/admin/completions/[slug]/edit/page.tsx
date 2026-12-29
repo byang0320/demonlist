@@ -73,7 +73,7 @@ export default async function EditCompletionPage({
             videoUrl: completion.videoUrl ?? '',
             notes: completion.notes ?? '',
           }}
-          submitLabel="Save completion"
+          submitLabel="Save Completion"
           readOnlySelections
         />
       </div>

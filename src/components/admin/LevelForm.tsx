@@ -74,7 +74,7 @@ export default function LevelForm({
   nameCounts,
   action = createLevelAction,
   initialValues,
-  submitLabel = 'Add level',
+  submitLabel = 'Add Level',
   typeLocked = false,
   allowAutofill = false,
 }: {
@@ -339,7 +339,7 @@ export default function LevelForm({
                 disabled={autofilling || pending || isCopying}
                 className="form-secondary-button"
               >
-                {autofilling ? 'Autofilling…' : latestAutofillSucceeded ? 'Autofilled' : autofilled ? 'Autofill again' : 'Autofill'}
+                {autofilling ? 'Autofilling…' : latestAutofillSucceeded ? 'Autofilled' : autofilled ? 'Autofill Again' : 'Autofill'}
               </button>
               <span role="status" className="sr-only">
                 {autofillError || (latestAutofillSucceeded ? 'Level details autofilled.' : '')}
@@ -361,11 +361,11 @@ export default function LevelForm({
             onBlur={(event) => validateField('name', event.currentTarget, 'Name')}
           />
           <p id={levelLinkId} className="form-hint wrap-anywhere">
-            <span className="sr-only">Level link </span>/levels/{levelSlug || '[level-name-here]'}
+            <span className="sr-only">Level Link </span>/levels/{levelSlug || '[level-name-here]'}
           </p>
         </FormField>
 
-        <FormField field={fields.type} label="Level type">
+        <FormField field={fields.type} label="Level Type">
           <select
             {...inputProps(fields.type, typeLocked ? 'form-input-readonly' : undefined, `${fields.type.id}-hint`)}
             name="type"
@@ -460,7 +460,7 @@ export default function LevelForm({
           />
         </FormField>
 
-        <FormField field={fields.description} label="In-game description" className="form-section-full">
+        <FormField field={fields.description} label="In-Game Description" className="form-section-full">
           <textarea
             autoComplete="off"
             {...inputProps(fields.description, 'form-textarea-small')}
@@ -473,7 +473,7 @@ export default function LevelForm({
           />
         </FormField>
 
-        <FormField field={fields.videoUrl} label="Verification video URL" className="form-section-full">
+        <FormField field={fields.videoUrl} label="Verification Video URL" className="form-section-full">
           <input
             autoComplete="off"
             {...inputProps(fields.videoUrl)}
@@ -489,19 +489,19 @@ export default function LevelForm({
 
       <section className="form-section form-section-grid">
         <div className="form-section-full">
-          <h2 className="form-section-title">List placement</h2>
+          <h2 className="form-section-title">List Placement</h2>
         </div>
 
         {initialValues && (
           <dl>
-            <dt className="form-label">Current rank</dt>
+            <dt className="form-label">Current Rank</dt>
             <dd className="mt-2 flex min-h-action items-center text-item font-bold tabular-nums text-accent-bright">
               {initialValues.rank}
             </dd>
           </dl>
         )}
 
-        <FormField field={fields.rank} label="Proposed rank" className={initialValues ? undefined : 'form-section-full'}>
+        <FormField field={fields.rank} label="Proposed Rank" className={initialValues ? undefined : 'form-section-full'}>
           <div className="form-number-control">
             <input
               autoComplete="off"
@@ -519,7 +519,7 @@ export default function LevelForm({
               <button
                 type="button"
                 className="form-number-stepper-button"
-                aria-label="Decrease proposed rank"
+                aria-label="Decrease Proposed Rank"
                 disabled={draft.rank === '1'}
                 onClick={() => stepRank(-1)}
               >
@@ -528,7 +528,7 @@ export default function LevelForm({
               <button
                 type="button"
                 className="form-number-stepper-button"
-                aria-label="Increase proposed rank"
+                aria-label="Increase Proposed Rank"
                 disabled={draft.rank === String(maxRank)}
                 onClick={() => stepRank(1)}
               >
@@ -589,7 +589,7 @@ export default function LevelForm({
         busy={isCopying || pending}
         onClose={() => setIsCopyConfirmationOpen(false)}
       >
-        <h2 id={`${copyDialogId}-title`} className="admin-confirmation-title">Copy the changelog before saving?</h2>
+        <h2 id={`${copyDialogId}-title`} className="admin-confirmation-title">Copy the Changelog Before Saving?</h2>
         <p id={`${copyDialogId}-detail`} className="admin-confirmation-detail">
           Copy the placement change to share it in Discord.
         </p>
@@ -602,7 +602,7 @@ export default function LevelForm({
             disabled={isCopying || pending}
             onClick={() => copyDialog.current?.close()}
           >
-            Keep editing
+            Keep Editing
           </button>
           <button
             type="button"
@@ -610,7 +610,7 @@ export default function LevelForm({
             disabled={isCopying || pending}
             onClick={submitAfterCopyConfirmation}
           >
-            Save without copying
+            Save Without Copying
           </button>
           <button
             type="button"
@@ -620,7 +620,7 @@ export default function LevelForm({
               if (await copyChangelogMessage()) submitAfterCopyConfirmation()
             }}
           >
-            {isCopying ? 'Copying…' : 'Copy and save'}
+            {isCopying ? 'Copying…' : 'Copy and Save'}
           </button>
         </div>
       </Dialog>

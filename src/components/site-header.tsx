@@ -37,7 +37,7 @@ export function SiteHeader({ admin, actions }: { admin: boolean; actions?: React
           <PreferencesButton />
           {actions}
         </div>
-        <nav className="site-navigation" aria-label={admin ? 'Admin navigation' : 'Main navigation'}>
+        <nav className="site-navigation" aria-label={admin ? 'Admin Navigation' : 'Main Navigation'}>
           <ul>
             {(admin ? adminLinks : publicLinks).map(({ label, href, section }) => {
               const inSection = section && (pathname === section || pathname.startsWith(`${section}/`))

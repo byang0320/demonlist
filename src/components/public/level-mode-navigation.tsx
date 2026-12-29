@@ -17,7 +17,7 @@ export function LevelModeNavigation({
   counts: Record<LevelType, number>
 }) {
   return (
-    <nav className="level-mode-navigation" aria-label="Level mode">
+    <nav className="level-mode-navigation" aria-label="Level Mode">
       {modes.map((option) => {
         const params = toURLSearchParams(searchParams)
         if (option === 'Platformer') params.set('type', 'platformer')

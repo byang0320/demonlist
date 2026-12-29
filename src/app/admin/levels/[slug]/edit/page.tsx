@@ -84,7 +84,7 @@ export default async function EditLevelPage({
             Classic: levelType === 'Classic' ? nearbyLevels : [],
             Platformer: levelType === 'Platformer' ? nearbyLevels : [],
           }}
-          submitLabel="Save level"
+          submitLabel="Save Level"
           typeLocked
         />
       </div>

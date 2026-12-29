@@ -64,13 +64,13 @@ export async function AdminDemonList({ searchParams }: { searchParams: RouteSear
   ])
 
   const listPanel = (type: LevelType, levels: RankedLevel[]) => (
-    <section aria-label={`${type} demonlist`}>
+    <section aria-label={`${type} Demonlist`}>
       {levels.length === 0 ? (
         <div className="level-list-empty">
           <div className="level-list-empty-icon">
             <LevelPlaceholder className="level-placeholder-small" />
           </div>
-          <h2 className="level-list-empty-title">No ranked levels yet</h2>
+          <h2 className="level-list-empty-title">No Ranked Levels Yet</h2>
           <p className="level-list-empty-description">The list will appear here once levels have been added.</p>
         </div>
       ) : (
@@ -88,7 +88,7 @@ export async function AdminDemonList({ searchParams }: { searchParams: RouteSear
       <div className="admin-page-content">
         <header className="admin-page-header-split">
           <h1 className="admin-page-title">Manage Levels</h1>
-          <Link href="/admin/levels/new" className="admin-create-link">Add level</Link>
+          <Link href="/admin/levels/new" className="admin-create-link">Add Level</Link>
         </header>
         <div className="demonlist-toggle-wrapper">
           <LevelModeNavigation

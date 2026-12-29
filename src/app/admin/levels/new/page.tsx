@@ -3,7 +3,7 @@ import Link from 'next/link'
 import LevelForm from '@/components/admin/LevelForm'
 import { getLevelFormCatalog, getNextAvailableRank, listLevelRankNames } from '@/features/levels/queries'
 
-export const metadata = { title: 'Add level' }
+export const metadata = { title: 'Add Level' }
 
 export default async function NewLevelPage() {
   const [classicMaxRank, platformerMaxRank, classicLevels, platformerLevels, catalog] = await Promise.all([
@@ -21,7 +21,7 @@ export default async function NewLevelPage() {
           <span aria-hidden="true">←</span> Back to Admin Demonlist
         </Link>
         <header>
-          <h1 className="admin-page-title">Add level</h1>
+          <h1 className="admin-page-title">Add Level</h1>
         </header>
         <LevelForm
           maxRanks={{ Classic: classicMaxRank, Platformer: platformerMaxRank }}

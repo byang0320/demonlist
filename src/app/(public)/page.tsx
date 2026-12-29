@@ -20,7 +20,7 @@ export default async function HomePage() {
       <div className="content-width">
         <h1 className="home-title">Stream VC Demonlist</h1>
 
-        <section className="home-stats" aria-label="Demonlist statistics">
+        <section className="home-stats" aria-label="Demonlist Statistics">
           <LevelListSummary title="Classic Demonlist" href="/demonlist" stats={stats.classic} />
           <LevelListSummary title="Platformer Demonlist" href="/demonlist?type=platformer" stats={stats.platformer} />
         </section>

@@ -43,9 +43,9 @@ export default function CompletionFilters({
 
   const levelLabel = (id: string) => {
     const level = levelById.get(id)
-    return level ? `${level.name} by ${level.publishedBy}` : id ? 'Unavailable level' : ''
+    return level ? `${level.name} by ${level.publishedBy}` : id ? 'Unavailable Level' : ''
   }
-  const playerLabel = (id: string) => playerById.get(id)?.name ?? (id ? 'Unavailable player' : '')
+  const playerLabel = (id: string) => playerById.get(id)?.name ?? (id ? 'Unavailable Player' : '')
 
   useEffect(() => {
     function restoreFilters() {
@@ -87,7 +87,7 @@ export default function CompletionFilters({
   }
 
   return (
-    <section className="admin-completion-filters" aria-label="Completion filters" aria-busy={isPending || undefined}>
+    <section className="admin-completion-filters" aria-label="Completion Filters" aria-busy={isPending || undefined}>
       <label className="admin-completion-search form-label">
         Search
         <input
@@ -136,7 +136,7 @@ export default function CompletionFilters({
         disabled={!search && !current.search && !current.levelId && !current.playerId}
         className="admin-action-link admin-clear-filters"
       >
-        Clear filters
+        Clear Filters
       </button>
     </section>
   )

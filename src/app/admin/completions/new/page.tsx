@@ -5,7 +5,7 @@ import CompletionForm from '@/components/admin/CompletionForm'
 import { getCompletionFormOptions } from '@/features/completions/queries'
 import { getDateFormat } from '@/lib/date-preference'
 
-export const metadata = { title: 'Add completion' }
+export const metadata = { title: 'Add Completion' }
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +19,7 @@ export default async function NewCompletionPage() {
           <span aria-hidden="true">←</span> Back to Completion Management
         </Link>
         <header>
-          <h1 className="admin-page-title">Add completion</h1>
+          <h1 className="admin-page-title">Add Completion</h1>
         </header>
         <CompletionForm
           action={createCompletionAction.bind(null, dateFormat)}

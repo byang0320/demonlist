@@ -69,7 +69,7 @@ export async function PlayerProfile({
               {(playerCountries.length > 0 || discordHandle || socialLinks.length > 0) && (
                 <div className="profile-links">
                   {playerCountries.length > 0 && (
-                    <div className="profile-country-flags" role="group" aria-label="Selected countries">
+                    <div className="profile-country-flags" role="group" aria-label="Selected Countries">
                       {playerCountries.map((country) => (
                         <span
                           key={country.code}
@@ -95,9 +95,9 @@ export async function PlayerProfile({
               <Link
                 href={getAdminPlayerEditPath(player.slug, searchParams)}
                 className="admin-edit-link player-profile-edit-link"
-                aria-label={`Edit profile for ${player.name}`}
+                aria-label={`Edit Profile for ${player.name}`}
               >
-                Edit profile
+                Edit Profile
               </Link>
             )}
           </div>

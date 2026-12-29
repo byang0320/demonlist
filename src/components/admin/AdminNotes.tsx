@@ -115,7 +115,7 @@ export default function AdminNotes({ initialNotes }: { initialNotes: string }) {
 
   const statusMessage = pending
     ? 'Saving…'
-    : saveError ?? (dirty ? 'Unsaved changes' : 'Saved.')
+    : saveError ?? (dirty ? 'Unsaved Changes' : 'Saved.')
   const statusClassName = pending
     ? 'admin-notes-status-saving'
     : saveError ? 'admin-notes-status-unsaved'
@@ -140,7 +140,7 @@ export default function AdminNotes({ initialNotes }: { initialNotes: string }) {
         className="form-input form-textarea mt-0"
         value={notes}
         onChange={(event) => setNotes(event.target.value)}
-        aria-label="Team notes"
+        aria-label="Team Notes"
       />
       <div className="admin-notes-actions">
         <p

@@ -98,7 +98,7 @@ export default async function LevelProfilePage({
                       href={level.videoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      aria-label={`${level.name} verification video`}
+                      aria-label={`${level.name} Verification Video`}
                       className="text-inherit no-underline"
                     >
                       {level.name}
@@ -118,7 +118,7 @@ export default async function LevelProfilePage({
                 target="_blank"
                 rel="noreferrer"
                 className="level-profile-video-link"
-                aria-label={`Watch the verification video for ${level.name}`}
+                aria-label={`Watch the Verification Video for ${level.name}`}
               >
                 {thumbnail}
               </a>

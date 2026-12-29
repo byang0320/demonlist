@@ -63,7 +63,7 @@ export default function DeleteCompletionButton({
       </button>
 
       <Dialog dialogRef={dialog} titleId={`${id}-title`} descriptionId={`${id}-detail`} busy={pending}>
-        <h2 id={`${id}-title`} className="admin-confirmation-title">Delete completion?</h2>
+        <h2 id={`${id}-title`} className="admin-confirmation-title">Delete Completion?</h2>
         <p id={`${id}-detail`} className="admin-confirmation-detail">
           <strong>{levelName}</strong> completed by <strong>{playerName}</strong>
         </p>
@@ -79,7 +79,7 @@ export default function DeleteCompletionButton({
             Cancel
           </button>
           <button type="button" className="admin-confirmation-delete" disabled={pending} onClick={confirmDelete}>
-            {pending ? 'Deleting…' : 'Delete completion'}
+            {pending ? 'Deleting…' : 'Delete Completion'}
           </button>
         </div>
       </Dialog>

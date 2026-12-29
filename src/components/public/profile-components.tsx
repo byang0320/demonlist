@@ -23,7 +23,7 @@ export function ProfileInfoCards(props: PlayerInfoCardsProps | LevelInfoCardsPro
   if (props.type === 'player') {
     return (
       <div className="profile-info-cards">
-        <InfoCard label={`Total ${props.levelType} completions`}>
+        <InfoCard label={`Total ${props.levelType} Completions`}>
           <p className="profile-info-value">
             {props.completionCount}
           </p>

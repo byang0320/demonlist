@@ -60,7 +60,7 @@ export function FormErrorSummary({ result, fieldId, inlineErrorForm }: {
 
   return (
     <div className="form-error-summary" ref={summary} tabIndex={-1} aria-labelledby={titleId} role="region">
-      <h2 id={titleId}>Check the form</h2>
+      <h2 id={titleId}>Check the Form</h2>
       {result.formError && <p>{result.formError}</p>}
       {issues.length > 0 && (
         <ul>

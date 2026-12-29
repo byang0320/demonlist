@@ -31,7 +31,7 @@ export default async function AdminCompletionsPage({
             href="/admin/completions/new"
             className="admin-create-link"
           >
-            Add completion
+            Add Completion
           </Link>
         </header>
 
@@ -46,7 +46,7 @@ export default async function AdminCompletionsPage({
                 <span>Completed</span>
               </div>
             </div>
-            <ul className="admin-record-list" role="list" aria-label="Completion records">
+            <ul className="admin-record-list" role="list" aria-label="Completion Records">
               {completions.map(({ id, player, level, completedAt }) => {
                 const date = completedAt ? formatDate(completedAt, dateFormat) : null
 
@@ -55,7 +55,7 @@ export default async function AdminCompletionsPage({
                     <Link
                       href={getAdminCompletionEditPath(id, filters)}
                       className="admin-record-columns admin-record-link"
-                      aria-label={`Edit ${player.name}'s completion of ${level.name} by ${level.publishedBy}${date ? ` on ${date}` : ''}`}
+                      aria-label={`Edit ${player.name}'s Completion of ${level.name} by ${level.publishedBy}${date ? ` on ${date}` : ''}`}
                       draggable={false}
                       prefetch={false}
                     >

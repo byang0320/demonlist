@@ -108,7 +108,7 @@ export function SearchDropdown<Option extends { id: string }>({
         autoComplete="off"
         name={`${name}Search`}
         value={inputValue}
-        placeholder={`Search ${label.toLowerCase()}…`}
+        placeholder={`Search ${label}…`}
         role="combobox"
         aria-expanded={open}
         aria-autocomplete="list"
@@ -136,7 +136,7 @@ export function SearchDropdown<Option extends { id: string }>({
         <div className="autocomplete-menu">
           {selectionHintId && (
             <p id={selectionHintId} className="autocomplete-empty">
-              Current filter <span className="block">{selectedLabel}</span>
+              Current Filter <span className="block">{selectedLabel}</span>
             </p>
           )}
           <ul id={listId} role="listbox" aria-label={label}>

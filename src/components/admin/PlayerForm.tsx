@@ -34,7 +34,7 @@ type PlayerFieldName = keyof NonNullable<PlayerActionState['fieldErrors']>
 export default function PlayerForm({
   action = createPlayerAction,
   initialValues,
-  submitLabel = 'Add player',
+  submitLabel = 'Add Player',
 }: {
   action?: PlayerFormAction
   initialValues?: PlayerFormValues
@@ -93,7 +93,7 @@ export default function PlayerForm({
             value={name}
           />
           <p id={profileLinkId} className="form-hint wrap-anywhere">
-            <span className="sr-only">Profile link </span>/players/{profileSlug || '[your-name-here]'}
+            <span className="sr-only">Profile Link </span>/players/{profileSlug || '[your-name-here]'}
           </p>
         </FormField>
 
@@ -133,7 +133,7 @@ export default function PlayerForm({
             onBlur={(event) => validateField('country1', event.currentTarget, 'Country')}
             defaultValue={submittedValues?.country1 ?? initialValues?.country1 ?? ''}
           >
-            <option value="">Select a country (optional)</option>
+            <option value="">Select a Country (Optional)</option>
             {countries.map((country) => (
               <option key={country.code} value={country.code}>
                 {country.name} ({country.code})
@@ -151,7 +151,7 @@ export default function PlayerForm({
               onBlur={(event) => validateField('country2', event.currentTarget, 'Country 2')}
               defaultValue={submittedValues?.country2 ?? initialValues?.country2 ?? ''}
             >
-              <option value="">Select a second country (optional)</option>
+              <option value="">Select a Second Country (Optional)</option>
               {countries.filter((country) => country.code !== country1).map((country) => (
                 <option key={country.code} value={country.code}>
                   {country.name} ({country.code})
@@ -163,9 +163,9 @@ export default function PlayerForm({
       </section>
 
       <section className="form-section form-section-grid" aria-labelledby={fieldId('socials')}>
-        <h2 id={fieldId('socials')} className="form-section-title form-section-full">Socials (optional)</h2>
+        <h2 id={fieldId('socials')} className="form-section-title form-section-full">Socials (Optional)</h2>
 
-        <FormField field={fields.discordHandle} label="Discord username">
+        <FormField field={fields.discordHandle} label="Discord Username">
           <input
             autoComplete="off"
             {...inputProps(fields.discordHandle)}

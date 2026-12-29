@@ -8,7 +8,7 @@ export default function GlobalError({ unstable_retry }: { unstable_retry: () => 
   return (
     <html lang="en">
       <body>
-        <title>Page unavailable | Stream VC Demonlist</title>
+        <title>Page Unavailable | Stream VC Demonlist</title>
         <div className="site-content min-h-dvh">
           <PageLoadError unstable_retry={unstable_retry} />
         </div>

@@ -9,7 +9,7 @@ export function SiteShell({ children, admin = false, actions }: {
 }) {
   return (
     <div className="site-shell">
-      <a href="#main-content" className="site-skip-link">Skip to content</a>
+      <a href="#main-content" className="site-skip-link">Skip to Content</a>
       <SiteHeader admin={admin} actions={actions} />
       <div id="main-content" className="site-content" tabIndex={-1}>
         {children}

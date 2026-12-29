@@ -20,7 +20,7 @@ export default async function AdminPlayersPage() {
             href="/admin/players/new"
             className="admin-create-link"
           >
-            Add player
+            Add Player
           </Link>
         </header>
 
