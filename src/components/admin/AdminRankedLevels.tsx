@@ -22,6 +22,7 @@ import { useEffect, useId, useRef, useState, useTransition, type CSSProperties }
 
 import { moveLevelAction } from '@/app/admin/demonlist/actions'
 import { Dialog, showDialog } from '@/components/dialog'
+import { ProcessingLabel } from '@/components/processing-label'
 import { buildChangelogMessage, type LevelNameCounts } from '@/features/levels/changelog'
 import type { LevelType, RankedLevel } from '@/features/levels/queries'
 import type { MoveLevelInput } from '@/features/levels/schemas'
@@ -173,7 +174,7 @@ function RankChangeDialog({
         disabled={copyStatus === 'copying' || isSaving}
       >
         <span className="invisible" aria-hidden="true">{copyLabel}</span>
-        <span>{copyStatus === 'copying' ? 'Copying…' : copyStatus === 'copied' ? 'Copied!' : copyLabel}</span>
+        <span>{copyStatus === 'copying' ? <ProcessingLabel>Copying</ProcessingLabel> : copyStatus === 'copied' ? 'Copied!' : copyLabel}</span>
       </button>
       <span className="sr-only" role="status">{copyStatus === 'copied' ? 'Changelog message copied.' : ''}</span>
       {copyStatus === 'error' && (
@@ -198,7 +199,7 @@ function RankChangeDialog({
           disabled={copyStatus !== 'copied' || isSaving}
           onClick={confirmMove}
         >
-          {isSaving ? 'Saving…' : 'Yes, confirm'}
+          {isSaving ? <ProcessingLabel>Saving</ProcessingLabel> : 'Yes, confirm'}
         </button>
       </div>
     </Dialog>

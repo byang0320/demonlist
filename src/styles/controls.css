@@ -11,6 +11,34 @@
 }
 
 @layer components {
+  .processing-dots {
+    display: inline-flex;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .processing-dots > span {
+      animation: processing-dot-bounce 1.2s ease-in-out infinite;
+    }
+
+    .processing-dots > span:nth-child(2) {
+      animation-delay: 240ms;
+    }
+
+    .processing-dots > span:nth-child(3) {
+      animation-delay: 480ms;
+    }
+  }
+
+  @keyframes processing-dot-bounce {
+    0%, 20%, 100% {
+      transform: translateY(0);
+    }
+
+    10% {
+      transform: translateY(-0.26em);
+    }
+  }
+
   /* Keep focus visible on both native controls and existing link-based actions. */
   :where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: var(--focus-width) solid var(--color-focus);

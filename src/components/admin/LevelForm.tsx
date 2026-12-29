@@ -9,6 +9,7 @@ import {
 import { FormErrorSummary, FormField, inputProps } from '@/components/admin/form-fields'
 import { useFormFieldValidation } from '@/components/admin/form-validation'
 import { Dialog, showDialog } from '@/components/dialog'
+import { ProcessingLabel } from '@/components/processing-label'
 import { buildChangelogMessage, type LevelNameCounts } from '@/features/levels/changelog'
 import { getLevelSlugPreview } from '@/features/levels/navigation'
 import type { LevelRankName, LevelType } from '@/features/levels/queries'
@@ -75,6 +76,7 @@ export default function LevelForm({
   action = createLevelAction,
   initialValues,
   submitLabel = 'Add Level',
+  pendingLabel = 'Adding Level',
   typeLocked = false,
   allowAutofill = false,
 }: {
@@ -85,6 +87,7 @@ export default function LevelForm({
   action?: LevelFormAction
   initialValues?: LevelFormValues
   submitLabel?: string
+  pendingLabel?: string
   typeLocked?: boolean
   allowAutofill?: boolean
 }) {
@@ -339,7 +342,7 @@ export default function LevelForm({
                 disabled={autofilling || pending || isCopying}
                 className="form-secondary-button"
               >
-                {autofilling ? 'Autofilling…' : latestAutofillSucceeded ? 'Autofilled' : autofilled ? 'Autofill Again' : 'Autofill'}
+                {autofilling ? <ProcessingLabel>Autofilling</ProcessingLabel> : latestAutofillSucceeded ? 'Autofilled' : autofilled ? 'Autofill Again' : 'Autofill'}
               </button>
               <span role="status" className="sr-only">
                 {autofillError || (latestAutofillSucceeded ? 'Level details autofilled.' : '')}
@@ -560,7 +563,7 @@ export default function LevelForm({
               disabled={!changelogMessage || isCopying}
               onClick={copyChangelogMessage}
             >
-              {isCopying ? 'Copying…' : copyStatus === 'copied' ? 'Copied!' : 'Copy to Clipboard'}
+              {isCopying ? <ProcessingLabel>Copying</ProcessingLabel> : copyStatus === 'copied' ? 'Copied!' : 'Copy to Clipboard'}
             </button>
           </div>
           {copyStatus === 'error' && (
@@ -578,7 +581,7 @@ export default function LevelForm({
           type="submit"
           disabled={pending || autofilling || isCopying}
         >
-          {pending ? `${submitLabel}…` : submitLabel}
+          {pending ? <ProcessingLabel>{pendingLabel}</ProcessingLabel> : submitLabel}
         </button>
       </div>
 
@@ -620,7 +623,7 @@ export default function LevelForm({
               if (await copyChangelogMessage()) submitAfterCopyConfirmation()
             }}
           >
-            {isCopying ? 'Copying…' : 'Copy and Save'}
+            {isCopying ? <ProcessingLabel>Copying</ProcessingLabel> : 'Copy and Save'}
           </button>
         </div>
       </Dialog>

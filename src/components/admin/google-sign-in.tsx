@@ -3,6 +3,8 @@
 import { signIn } from 'next-auth/react'
 import { useEffect, useRef, useState } from 'react'
 
+import { ProcessingLabel } from '@/components/processing-label'
+
 export function GoogleSignIn({ message }: { message: string | null }) {
   const inProgress = useRef(false)
   const [pending, setPending] = useState(false)
@@ -59,7 +61,7 @@ export function GoogleSignIn({ message }: { message: string | null }) {
             d="M12 6.29c1.43 0 2.72.49 3.73 1.46l2.8-2.8C16.84 3.38 14.63 2.4 12 2.4a9.74 9.74 0 0 0-8.72 5.39l3.25 2.53C7.3 8.01 9.46 6.29 12 6.29Z"
           />
         </svg>
-        {pending ? 'Connecting to Google…' : 'Continue with Google'}
+        {pending ? <ProcessingLabel>Connecting to Google</ProcessingLabel> : 'Continue with Google'}
       </button>
       {error && <p className="form-error-summary" role="alert">{error}</p>}
       <span className="sr-only" role="status">{pending ? 'Connecting to Google' : ''}</span>

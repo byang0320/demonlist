@@ -63,6 +63,7 @@ export default async function EditPlayerPage({
           action={updateAction}
           initialValues={initialValues}
           submitLabel="Save Player"
+          pendingLabel="Saving Player"
         />
       </div>
     </main>

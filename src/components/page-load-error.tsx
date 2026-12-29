@@ -3,6 +3,7 @@
 import { useTransition } from 'react'
 
 import { RecoveryView } from '@/components/page-recovery'
+import { ProcessingLabel } from '@/components/processing-label'
 
 export function PageLoadError({ unstable_retry }: { unstable_retry: () => void }) {
   const [pending, startTransition] = useTransition()
@@ -15,7 +16,7 @@ export function PageLoadError({ unstable_retry }: { unstable_retry: () => void }
         disabled={pending}
         onClick={() => startTransition(unstable_retry)}
       >
-        {pending ? 'Trying Again…' : 'Try Again'}
+        {pending ? <ProcessingLabel>Trying Again</ProcessingLabel> : 'Try Again'}
       </button>
     </RecoveryView>
   )

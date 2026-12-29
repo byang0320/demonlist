@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react'
 
+import { ProcessingLabel } from '@/components/processing-label'
 import { saveAdminNotesAction } from '@/features/admin/actions'
 
 type NotesSaveState = {
@@ -114,8 +115,8 @@ export default function AdminNotes({ initialNotes }: { initialNotes: string }) {
   }, [])
 
   const statusMessage = pending
-    ? 'Saving…'
-    : saveError ?? (dirty ? 'Unsaved Changes' : 'Saved.')
+    ? <ProcessingLabel>Saving</ProcessingLabel>
+    : saveError ?? (dirty ? <ProcessingLabel>Unsaved changes! Please wait</ProcessingLabel> : 'Saved!')
   const statusClassName = pending
     ? 'admin-notes-status-saving'
     : saveError ? 'admin-notes-status-unsaved'
@@ -150,7 +151,11 @@ export default function AdminNotes({ initialNotes }: { initialNotes: string }) {
         >
           {statusMessage}
         </p>
-        {saveError && <button type="submit" className="admin-action-link" disabled={pending}>Retry</button>}
+        {saveError && (
+          <button type="submit" className="admin-action-link disabled:opacity-60" disabled={pending}>
+            {pending ? <ProcessingLabel>Retrying</ProcessingLabel> : 'Retry'}
+          </button>
+        )}
       </div>
     </form>
   )

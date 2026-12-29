@@ -85,6 +85,7 @@ export default async function EditLevelPage({
             Platformer: levelType === 'Platformer' ? nearbyLevels : [],
           }}
           submitLabel="Save Level"
+          pendingLabel="Saving Level"
           typeLocked
         />
       </div>

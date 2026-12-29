@@ -8,6 +8,7 @@ import {
 } from '@/app/admin/players/new/actions'
 import { FormErrorSummary, FormField, inputProps } from '@/components/admin/form-fields'
 import { useFormFieldValidation } from '@/components/admin/form-validation'
+import { ProcessingLabel } from '@/components/processing-label'
 import { getPlayerProfileSlug } from '@/features/players/navigation'
 import { countries } from '@/lib/countries'
 
@@ -35,10 +36,12 @@ export default function PlayerForm({
   action = createPlayerAction,
   initialValues,
   submitLabel = 'Add Player',
+  pendingLabel = 'Adding Player',
 }: {
   action?: PlayerFormAction
   initialValues?: PlayerFormValues
   submitLabel?: string
+  pendingLabel?: string
 }) {
   const [state, formAction, pending] = useActionState(action, {})
   const formRef = useRef<HTMLFormElement>(null)
@@ -221,7 +224,7 @@ export default function PlayerForm({
           type="submit"
           disabled={pending}
         >
-          {pending ? `${submitLabel}…` : submitLabel}
+          {pending ? <ProcessingLabel>{pendingLabel}</ProcessingLabel> : submitLabel}
         </button>
       </div>
     </form>

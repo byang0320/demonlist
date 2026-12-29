@@ -79,11 +79,8 @@
     @apply m-0 text-label;
   }
 
-  .admin-notes-status-dirty {
-    @apply text-ink-muted;
-  }
-
-  /* Failed admin-notes changes. */
+  /* Unsaved drafts and save failures. */
+  .admin-notes-status-dirty,
   .admin-notes-status-unsaved {
     @apply text-danger-text;
   }

@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useOptimistic, useRef, useState, useTransiti
 import { useRouter } from 'next/navigation'
 
 import { SearchDropdown } from '@/components/admin/SearchDropdown'
+import { ProcessingLabel } from '@/components/processing-label'
 import { useDateFormat } from '@/components/public/preferences'
 import { getAdminCompletionsPath, readCompletionListFilters, type CompletionListFilters } from '@/features/completions/navigation'
 
@@ -30,6 +31,7 @@ export default function CompletionFilters({
   const router = useRouter()
   const dateFormat = useDateFormat()
   const [current, setCurrent] = useOptimistic(filters)
+  const [clearing, setClearing] = useOptimistic(false)
   const [isPending, startNavigation] = useTransition()
   const [searchDraft, setSearchDraft] = useState<string | null>(null)
   const [pickerReset, setPickerReset] = useState(0)
@@ -61,7 +63,7 @@ export default function CompletionFilters({
     }
   }, [])
 
-  function commitFilters(next: CompletionListFilters) {
+  function commitFilters(next: CompletionListFilters, clearingFilters = false) {
     clearTimeout(searchTimer.current)
     const normalized = readCompletionListFilters(next)
     const href = getAdminCompletionsPath(normalized)
@@ -69,6 +71,7 @@ export default function CompletionFilters({
 
     startNavigation(() => {
       setCurrent(normalized)
+      if (clearingFilters) setClearing(true)
       router.push(href, { scroll: false })
     })
   }
@@ -82,7 +85,7 @@ export default function CompletionFilters({
   function clearFilters() {
     setSearchDraft(null)
     setPickerReset((previous) => previous + 1)
-    commitFilters({ search: '', levelId: '', playerId: '' })
+    commitFilters({ search: '', levelId: '', playerId: '' }, true)
     searchInput.current?.focus({ preventScroll: true })
   }
 
@@ -133,10 +136,10 @@ export default function CompletionFilters({
       <button
         type="button"
         onClick={clearFilters}
-        disabled={!search && !current.search && !current.levelId && !current.playerId}
+        disabled={clearing || (!search && !current.search && !current.levelId && !current.playerId)}
         className="admin-action-link admin-clear-filters"
       >
-        Clear Filters
+        {clearing ? <ProcessingLabel>Clearing</ProcessingLabel> : 'Clear Filters'}
       </button>
     </section>
   )

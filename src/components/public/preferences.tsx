@@ -4,6 +4,7 @@ import { createContext, useContext, useId, useRef, useState, useTransition, type
 
 import { saveDateFormat } from '@/app/preferences-actions'
 import { Dialog, showDialog } from '@/components/dialog'
+import { ProcessingLabel } from '@/components/processing-label'
 import { dateFormats, defaultDateFormat, formatDate, type DateFormat } from '@/lib/date-formats'
 
 const DateFormatContext = createContext<DateFormat>(defaultDateFormat)
@@ -68,7 +69,9 @@ export function PreferencesButton() {
           {error && <p className="form-error" role="alert">Unable to save your preferences. Please try again.</p>}
           <div className="modal-actions">
             <button type="button" className="preferences-cancel" onClick={() => dialog.current?.close()} disabled={pending}>Cancel</button>
-            <button type="submit" className="preferences-save" disabled={pending}>{pending ? 'Saving…' : 'Save'}</button>
+            <button type="submit" className="preferences-save" disabled={pending}>
+              {pending ? <ProcessingLabel>Saving</ProcessingLabel> : 'Save'}
+            </button>
           </div>
         </form>
       </Dialog>

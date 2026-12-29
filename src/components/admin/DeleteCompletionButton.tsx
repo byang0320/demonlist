@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from 'react'
 
 import { deleteCompletionAction } from '@/app/admin/completions/actions'
 import { Dialog, showDialog } from '@/components/dialog'
+import { ProcessingLabel } from '@/components/processing-label'
 
 export default function DeleteCompletionButton({
   completionId,
@@ -79,7 +80,7 @@ export default function DeleteCompletionButton({
             Cancel
           </button>
           <button type="button" className="admin-confirmation-delete" disabled={pending} onClick={confirmDelete}>
-            {pending ? 'Deleting…' : 'Delete Completion'}
+            {pending ? <ProcessingLabel>Deleting</ProcessingLabel> : 'Delete Completion'}
           </button>
         </div>
       </Dialog>

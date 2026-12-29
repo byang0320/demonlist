@@ -74,6 +74,7 @@ export default async function EditCompletionPage({
             notes: completion.notes ?? '',
           }}
           submitLabel="Save Completion"
+          pendingLabel="Saving Completion"
           readOnlySelections
         />
       </div>

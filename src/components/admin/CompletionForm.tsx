@@ -8,6 +8,7 @@ import { FormErrorSummary, FormField, inputProps } from '@/components/admin/form
 import { SearchDropdown } from '@/components/admin/SearchDropdown'
 import { useFormFieldValidation, type FormFieldState } from '@/components/admin/form-validation'
 import { Dialog, showDialog } from '@/components/dialog'
+import { ProcessingLabel } from '@/components/processing-label'
 import { addDateInputSeparators, formatDate, getAmbiguousDate, invalidDateMessage, parseDate, type DateFormat } from '@/lib/date-formats'
 
 type LevelOption = {
@@ -169,6 +170,7 @@ export default function CompletionForm({
   dateFormat,
   initialValues,
   submitLabel = 'Add Completion',
+  pendingLabel = 'Adding Completion',
   readOnlySelections = false,
 }: {
   levels: LevelOption[]
@@ -177,6 +179,7 @@ export default function CompletionForm({
   dateFormat: DateFormat
   initialValues?: CompletionFormValues
   submitLabel?: string
+  pendingLabel?: string
   readOnlySelections?: boolean
 }) {
   const [state, formAction, pending] = useActionState(action, {})
@@ -379,7 +382,7 @@ export default function CompletionForm({
           type="submit"
           disabled={pending}
         >
-          {pending ? `${submitLabel}…` : submitLabel}
+          {pending ? <ProcessingLabel>{pendingLabel}</ProcessingLabel> : submitLabel}
         </button>
       </div>
 
