@@ -49,54 +49,32 @@
     @apply py-4 text-center text-label font-semibold text-ink-muted;
   }
 
-  .admin-action-link,
-  .admin-action-link-primary {
-    @apply flex min-h-20;
+  .admin-task-list {
+    @apply divide-y divide-line border-y border-line;
   }
 
-  /* Responsive statistics grid on the admin dashboard. */
-  .admin-stat-grid {
-    @apply grid gap-3 md:grid-cols-4;
+  .admin-task-row {
+    @apply grid grid-cols-1 gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6;
   }
 
-  /* Combined Classic/Platformer statistics card. */
-  .admin-stat-group {
-    @apply grid grid-cols-2 divide-x divide-line rounded-surface border border-line bg-surface/80 md:col-span-2;
+  .admin-task-title {
+    @apply text-section font-bold;
   }
 
-  /* Standalone Registered Players or Completions statistic card. */
-  .admin-stat-card {
-    @apply rounded-surface border border-line bg-surface/80 p-5 sm:p-6;
+  .admin-task-description {
+    @apply mt-2 max-w-xl text-label leading-6 text-ink-muted;
   }
 
-  /* Individual Classic or Platformer statistic cell. */
-  .admin-stat-group-cell {
-    @apply p-5 sm:p-6;
+  .admin-task-actions {
+    @apply grid grid-cols-2 gap-2 sm:grid-cols-[repeat(2,12rem)];
+
+    & > a {
+      @apply min-w-0 wrap-anywhere px-2;
+    }
   }
 
-  /* Uppercase label above an admin statistic. */
-  .admin-stat-label {
-    @apply m-0 text-caption font-bold uppercase tracking-label text-ink-muted;
-  }
-
-  /* Large numeric value in an admin statistic card. */
-  .admin-stat-number {
-    @apply mt-3 text-title font-bold tabular-nums tracking-display text-ink-strong;
-  }
-
-  /* Management section spacing on the admin dashboard. */
-  .admin-management-section {
-    @apply mt-8;
-  }
-
-  /* Heading for level, player, or completion management sections. */
-  .admin-management-title {
-    @apply mb-4 text-section font-bold;
-  }
-
-  /* Two-column action-link grid on the admin dashboard. */
-  .admin-management-grid {
-    @apply grid grid-cols-2 gap-3;
+  .admin-notes-section {
+    @apply mt-6 grid gap-3;
   }
 
   /* Shared freeform notes panel on the admin dashboard. */
@@ -104,22 +82,21 @@
     @apply rounded-surface border border-line bg-surface/80 p-5 sm:p-7;
   }
 
-  /* Freeform shared admin-notes editor. */
-  .admin-notes-textarea {
-    @apply min-h-56 resize-y;
-  }
-
   /* Actions and save feedback beneath admin notes. */
   .admin-notes-actions {
-    @apply mt-4 flex flex-wrap items-center justify-center gap-4;
+    @apply mt-3 flex min-h-action flex-wrap items-center gap-x-4 gap-y-2;
   }
 
-  /* Centered autosave feedback beneath admin notes. */
+  /* Autosave feedback beneath admin notes. */
   .admin-notes-status {
-    @apply m-0 text-center text-label;
+    @apply m-0 text-label;
   }
 
-  /* Unsaved or failed admin-notes changes. */
+  .admin-notes-status-dirty {
+    @apply text-ink-muted;
+  }
+
+  /* Failed admin-notes changes. */
   .admin-notes-status-unsaved {
     @apply text-danger-text;
   }
@@ -132,11 +109,6 @@
   /* Successful admin-notes autosave. */
   .admin-notes-status-saved {
     @apply text-success;
-  }
-
-  /* Explanatory text above completion-management actions. */
-  .admin-management-description {
-    @apply -mt-2 mb-4 text-label text-ink-muted;
   }
 
   /* Stacked list wrapper for admin completion records. */

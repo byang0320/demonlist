@@ -2,39 +2,46 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react'
 
-import {
-  saveAdminNotesAction,
-  type AdminNotesActionState,
-} from '@/features/admin/actions'
+import { saveAdminNotesAction } from '@/features/admin/actions'
+
+type NotesSaveState = {
+  savedDraft: string
+  failure?: { draft: string; message: string }
+}
+
+async function saveDraft(previous: NotesSaveState, formData: FormData): Promise<NotesSaveState> {
+  const draft = formData.get('notes')
+  if (typeof draft !== 'string' || draft === previous.savedDraft) return previous
+
+  const result = await saveAdminNotesAction({}, formData).catch(() => null)
+  if (result?.saved) return { savedDraft: draft }
+
+  return {
+    savedDraft: previous.savedDraft,
+    failure: { draft, message: result?.error ?? 'Unable to save the notes. Please try again.' },
+  }
+}
 
 export default function AdminNotes({ initialNotes }: { initialNotes: string }) {
-  const [state, formAction, pending] = useActionState<AdminNotesActionState, FormData>(
-    saveAdminNotesAction,
-    {},
-  )
   const [notes, setNotes] = useState(initialNotes)
-  const [editStatus, setEditStatus] = useState<'saved' | 'unsaved' | 'saving'>('saved')
   const formRef = useRef<HTMLFormElement>(null)
-  const savedNotesRef = useRef(initialNotes)
-  const submittedNotesRef = useRef<string | null>(null)
-  const failedNotesRef = useRef<string | null>(null)
+  const submitting = useRef(false)
   const leaveWarningRef = useRef(false)
+  const [state, formAction, pending] = useActionState<NotesSaveState, FormData>(
+    async (previous, formData) => {
+      try {
+        return await saveDraft(previous, formData)
+      } finally {
+        submitting.current = false
+      }
+    },
+    { savedDraft: initialNotes },
+  )
+  const dirty = notes !== state.savedDraft
+  const saveError = state.failure?.draft === notes ? state.failure.message : undefined
 
   useEffect(() => {
-    if (state.saved && submittedNotesRef.current !== null) {
-      savedNotesRef.current = submittedNotesRef.current
-      submittedNotesRef.current = null
-      failedNotesRef.current = null
-    }
-
-    if (state.error && submittedNotesRef.current !== null) {
-      failedNotesRef.current = submittedNotesRef.current
-      submittedNotesRef.current = null
-    }
-  }, [state.saved, state.error])
-
-  useEffect(() => {
-    if (pending || notes === savedNotesRef.current || notes === failedNotesRef.current) {
+    if (pending || !dirty || saveError) {
       return
     }
 
@@ -43,14 +50,14 @@ export default function AdminNotes({ initialNotes }: { initialNotes: string }) {
     }, 1500)
 
     return () => window.clearTimeout(timeout)
-  }, [notes, pending])
+  }, [notes, pending, dirty, saveError])
 
   useEffect(() => {
-    leaveWarningRef.current = pending || notes !== savedNotesRef.current
-  }, [notes, pending])
+    leaveWarningRef.current = pending || dirty
+  }, [dirty, pending])
 
   useEffect(() => {
-    const warningMessage = 'Your admin notes are still being saved. Leave this page?'
+    const warningMessage = 'Your team notes have unsaved changes. Leave this page?'
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       if (!leaveWarningRef.current) {
@@ -108,49 +115,42 @@ export default function AdminNotes({ initialNotes }: { initialNotes: string }) {
 
   const statusMessage = pending
     ? 'Saving…'
-    : state.error
-      ? state.error
-      : editStatus === 'unsaved'
-        ? 'Unsaved changes'
-        : state.saved
-          ? 'Saved automatically.'
-          : 'Saved.'
+    : saveError ?? (dirty ? 'Unsaved changes' : 'Saved.')
   const statusClassName = pending
     ? 'admin-notes-status-saving'
-    : state.error || editStatus === 'unsaved'
-      ? 'admin-notes-status-unsaved'
-      : 'admin-notes-status-saved'
+    : saveError ? 'admin-notes-status-unsaved'
+    : dirty ? 'admin-notes-status-dirty' : 'admin-notes-status-saved'
 
   return (
     <form
       ref={formRef}
       action={formAction}
       className="admin-notes-panel"
-      onSubmit={() => {
-        submittedNotesRef.current = notes
-        setEditStatus('saving')
+      onSubmit={(event) => {
+        if (submitting.current || pending || !dirty) {
+          event.preventDefault()
+          return
+        }
+
+        submitting.current = true
       }}
     >
       <textarea
         name="notes"
-        className="form-input admin-notes-textarea"
+        className="form-input form-textarea mt-0"
         value={notes}
-        onChange={(event) => {
-          setNotes(event.target.value)
-          setEditStatus('unsaved')
-          failedNotesRef.current = null
-        }}
-        placeholder="Write down notes, issues, or reminders for the admin team..."
-        aria-label="Admin notes"
+        onChange={(event) => setNotes(event.target.value)}
+        aria-label="Team notes"
       />
       <div className="admin-notes-actions">
         <p
           className={`admin-notes-status ${statusClassName}`}
-          role={state.error ? 'alert' : 'status'}
+          role={saveError && !pending ? 'alert' : 'status'}
           aria-live="polite"
         >
           {statusMessage}
         </p>
+        {saveError && <button type="submit" className="admin-action-link" disabled={pending}>Retry</button>}
       </div>
     </form>
   )
