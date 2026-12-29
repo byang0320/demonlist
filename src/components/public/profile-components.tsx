@@ -46,7 +46,8 @@ export function ProfileInfoCards(props: PlayerInfoCardsProps | LevelInfoCardsPro
         ) : (
           <InfoCard label={`Hardest ${props.levelType} Level Completed`}>
             <p className="profile-hardest-empty">
-              No {props.levelType} completions yet
+              <span aria-hidden="true">—</span>
+              <span className="sr-only">Unavailable</span>
             </p>
           </InfoCard>
         )}

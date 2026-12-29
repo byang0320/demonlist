@@ -6,15 +6,19 @@
 
   /* Responsive content layout inside a player profile header. */
   .player-profile-header-content {
-    @apply grid gap-6 p-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8 sm:p-8;
+    @apply grid grid-cols-1 gap-6 p-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8 sm:p-8;
   }
 
   .player-profile-header-admin {
     @apply grid-cols-[minmax(0,1fr)_max-content] sm:grid-cols-[9rem_minmax(0,1fr)_max-content];
+
+    & > .profile-copy {
+      @apply max-sm:col-span-2;
+    }
   }
 
   .player-profile-edit-link {
-    @apply col-start-2 row-span-2 row-start-1 self-center justify-self-end sm:col-start-3 sm:row-span-1;
+    @apply col-start-2 row-start-1 self-center justify-self-end sm:col-start-3;
   }
 
   /* Player completion controls and summary cards below the profile header. */
@@ -44,12 +48,12 @@
 
   /* Biography text on player profiles. */
   .profile-bio {
-    @apply mt-5 max-w-2xl whitespace-pre-wrap text-body leading-7 text-ink-secondary;
+    @apply mt-5 max-w-2xl wrap-anywhere whitespace-pre-wrap text-body leading-7 text-ink-secondary;
   }
 
   /* Row of Discord/social links on player profiles. */
   .profile-links {
-    @apply mt-5 flex flex-wrap items-center gap-2;
+    @apply mt-5 flex min-w-0 flex-wrap items-center gap-2;
   }
 
   /* Selected country flags displayed alongside player profile links. */
@@ -66,12 +70,12 @@
 
   /* Non-link profile metadata, currently the Discord handle. */
   .profile-link-muted {
-    @apply border border-line px-3 py-2 text-label font-semibold text-ink-secondary;
+    @apply max-w-full rounded-control border border-line px-3 py-2 wrap-anywhere text-label font-semibold text-ink-secondary;
   }
 
   /* Player completion-summary card row beneath a profile header. */
   .profile-info-cards {
-    @apply grid gap-3 pb-5 pt-4 sm:grid-cols-2 sm:pb-8 sm:pt-4;
+    @apply mt-4 grid gap-3 sm:grid-cols-2;
   }
 
   /* Individual bordered card inside the player completion-summary row. */
@@ -325,10 +329,5 @@
   /* Large verification thumbnail on a level profile. */
   .profile-thumbnail {
     @apply grid h-full min-h-48 w-full place-items-center;
-  }
-
-  /* Section containing the Classic/Platformer completion toggle. */
-  .completion-toggle-section {
-    @apply border-t border-line pb-0 pt-4;
   }
 }

@@ -9,32 +9,6 @@ import { ProfileInfoCards } from '@/components/public/profile-components'
 import { getLevelMode, type RouteSearchParams } from '@/features/levels/navigation'
 import { countries } from '@/lib/countries'
 
-function PlayerFlags({ countryCodes }: { countryCodes: string[] }) {
-  return (
-    <div className="profile-country-flags" aria-label="Selected countries">
-      {countryCodes.map((code) => {
-        const normalizedCode = code.toUpperCase()
-        const country = countries.find((item) => item.code === normalizedCode)
-
-        if (!country) {
-          return null
-        }
-
-        return (
-          <span
-            key={country.code}
-            className="profile-country-flag"
-            style={{ backgroundImage: `url(https://flagcdn.com/w80/${country.code.toLowerCase()}.png)` }}
-            role="img"
-            aria-label={country.name}
-            title={country.name}
-          />
-        )
-      })}
-    </div>
-  )
-}
-
 export async function PlayerProfile({
   slug,
   searchParams,
@@ -63,9 +37,17 @@ export async function PlayerProfile({
     },
     null,
   )
-  const countryCodes = [player.country1, player.country2].filter(
-    (country): country is string => Boolean(country),
-  )
+  const countryCodes = new Set([player.country1?.toUpperCase(), player.country2?.toUpperCase()])
+  const playerCountries = [...countryCodes].flatMap((code) => {
+    const country = countries.find((item) => item.code === code)
+    return country ? [country] : []
+  })
+  const socialLinks = [
+    { label: 'YouTube', url: player.youtubeUrl?.trim() },
+    { label: 'Twitch', url: player.twitchUrl?.trim() },
+    { label: 'Twitter', url: player.twitterUrl?.trim() },
+  ].filter(({ url }) => Boolean(url))
+  const discordHandle = player.discordHandle?.trim()
 
   return (
     <main className="public-page">
@@ -81,35 +63,30 @@ export async function PlayerProfile({
           <div className={isAdmin ? 'player-profile-header-content player-profile-header-admin' : 'player-profile-header-content'}>
             <PlayerAvatar name={player.name} url={player.avatarUrl} size="profile" />
             <div className="profile-copy">
-              <h1 className="profile-title">
-                {player.name}
-              </h1>
-              <p className="profile-bio">
-                {player.bio || `No biography has been added for ${player.name} yet.`}
-              </p>
-              {(countryCodes.length > 0 || player.youtubeUrl || player.twitchUrl || player.discordHandle || player.twitterUrl) && (
+              <h1 className="profile-title">{player.name}</h1>
+              {player.bio?.trim() && <p className="profile-bio">{player.bio}</p>}
+              {(playerCountries.length > 0 || discordHandle || socialLinks.length > 0) && (
                 <div className="profile-links">
-                  {countryCodes.length > 0 && <PlayerFlags countryCodes={countryCodes} />}
-                  {player.discordHandle && (
-                    <span className="profile-link-muted">
-                      Discord: {player.discordHandle}
-                    </span>
+                  {playerCountries.length > 0 && (
+                    <div className="profile-country-flags" role="group" aria-label="Selected countries">
+                      {playerCountries.map((country) => (
+                        <span
+                          key={country.code}
+                          className="profile-country-flag"
+                          style={{ backgroundImage: `url(https://flagcdn.com/w80/${country.code.toLowerCase()}.png)` }}
+                          role="img"
+                          aria-label={country.name}
+                          title={country.name}
+                        />
+                      ))}
+                    </div>
                   )}
-                  {player.youtubeUrl && (
-                    <a href={player.youtubeUrl} target="_blank" rel="noreferrer" className="profile-link">
-                      YouTube ↗︎
+                  {discordHandle && <span className="profile-link-muted">Discord: {discordHandle}</span>}
+                  {socialLinks.map(({ label, url }) => (
+                    <a key={label} href={url} target="_blank" rel="noreferrer" className="profile-link gap-1">
+                      {label}<span aria-hidden="true">↗︎</span>
                     </a>
-                  )}
-                  {player.twitchUrl && (
-                    <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="profile-link">
-                      Twitch ↗︎
-                    </a>
-                  )}
-                  {player.twitterUrl && (
-                    <a href={player.twitterUrl} target="_blank" rel="noreferrer" className="profile-link">
-                      Twitter ↗︎
-                    </a>
-                  )}
+                  ))}
                 </div>
               )}
             </div>
@@ -119,24 +96,22 @@ export async function PlayerProfile({
                 className="admin-edit-link player-profile-edit-link"
                 aria-label={`Edit profile for ${player.name}`}
               >
-                Edit
+                Edit profile
               </Link>
             )}
           </div>
         </header>
 
         <div className="player-completion-summary">
-          <div className="completion-toggle-section">
-            <LevelModeNavigation
-              path={profilePath}
-              searchParams={searchParams}
-              mode={levelType}
-              counts={{
-                Classic: player.completions.filter((completion) => completion.level.type === 'Classic').length,
-                Platformer: player.completions.filter((completion) => completion.level.type === 'Platformer').length,
-              }}
-            />
-          </div>
+          <LevelModeNavigation
+            path={profilePath}
+            searchParams={searchParams}
+            mode={levelType}
+            counts={{
+              Classic: player.completions.filter((completion) => completion.level.type === 'Classic').length,
+              Platformer: player.completions.filter((completion) => completion.level.type === 'Platformer').length,
+            }}
+          />
 
           <ProfileInfoCards
             type="player"
@@ -164,7 +139,7 @@ export async function PlayerProfile({
             editId: isAdmin ? id : undefined,
           }))}
           showEdit={isAdmin}
-          emptyMessage={`${player.name} has no ${levelType} completion records yet.`}
+          emptyMessage={`No ${levelType} completions yet.`}
         />
       </div>
     </main>

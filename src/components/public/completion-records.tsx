@@ -107,7 +107,7 @@ function EditLink({ row, query }: { row: CompletionRow; query: string }) {
       aria-label={`Edit completion for ${row.entity.name}`}
       prefetch={false}
     >
-      Edit
+      Edit completion
     </Link>
   )
 }
