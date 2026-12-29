@@ -6,7 +6,7 @@ import { DemonListCard } from '@/components/public/demon-list-card'
 import { LevelModeNavigation } from '@/components/public/level-mode-navigation'
 import { LevelPlaceholder } from '@/components/public/level-thumbnail'
 import { getLevelMode, type RouteSearchParams } from '@/features/levels/navigation'
-import { countRankedLevels, listRankedLevels, type LevelType, type RankedLevel } from '@/features/levels/queries'
+import { countRankedLevels, getLevelNameCounts, listRankedLevels, type LevelType, type RankedLevel } from '@/features/levels/queries'
 
 const listRules: Record<LevelType, ReactNode> = {
   Classic: (
@@ -57,9 +57,10 @@ export async function DemonList({ searchParams }: { searchParams: RouteSearchPar
 
 export async function AdminDemonList({ searchParams }: { searchParams: RouteSearchParams }) {
   const mode = getLevelMode(searchParams.type)
-  const [classicLevels, platformerLevels] = await Promise.all([
+  const [classicLevels, platformerLevels, nameCounts] = await Promise.all([
     listRankedLevels('Classic'),
     listRankedLevels('Platformer'),
+    getLevelNameCounts(),
   ])
 
   const listPanel = (type: LevelType, levels: RankedLevel[]) => (
@@ -76,6 +77,7 @@ export async function AdminDemonList({ searchParams }: { searchParams: RouteSear
         <AdminRankedLevels
           type={type}
           levels={levels.map(({ id, name, slug, rank, publishedBy }) => ({ id, name, slug, rank, publishedBy }))}
+          nameCounts={nameCounts}
         />
       )}
     </section>

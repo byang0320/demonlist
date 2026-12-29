@@ -1,3 +1,6 @@
+import type { Prisma } from '@prisma/client'
+
+import { countLevelNames } from '@/features/levels/changelog'
 import { prisma } from '@/lib/db'
 
 export type LevelType = 'Classic' | 'Platformer'
@@ -6,6 +9,7 @@ export type LevelCompletionSort = 'alphabetical' | 'date'
 export type LevelRankName = {
   rank: number
   name: string
+  publishedBy: string
 }
 
 export function countRankedLevels(type: LevelType) {
@@ -14,6 +18,20 @@ export function countRankedLevels(type: LevelType) {
 
 export function getNextAvailableRank(type: LevelType) {
   return countRankedLevels(type).then((count) => count + 1)
+}
+
+export async function getLevelFormCatalog() {
+  const levels = await prisma.level.findMany({
+    select: { name: true, slug: true },
+  })
+  return {
+    takenSlugs: levels.map(({ slug }) => slug),
+    nameCounts: countLevelNames(levels),
+  }
+}
+
+export async function getLevelNameCounts(db: Pick<Prisma.TransactionClient, 'level'> = prisma) {
+  return countLevelNames(await db.level.findMany({ select: { name: true } }))
 }
 
 export function listLevelRankNames(type: LevelType, excludeId?: string) {
@@ -26,6 +44,7 @@ export function listLevelRankNames(type: LevelType, excludeId?: string) {
     select: {
       rank: true,
       name: true,
+      publishedBy: true,
     },
     orderBy: {
       rank: 'asc',

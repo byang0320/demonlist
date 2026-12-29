@@ -22,7 +22,7 @@ import { useEffect, useId, useRef, useState, useTransition, type CSSProperties }
 
 import { moveLevelAction } from '@/app/admin/demonlist/actions'
 import { Dialog, showDialog } from '@/components/dialog'
-import { buildChangelogMessage } from '@/features/levels/changelog'
+import { buildChangelogMessage, type LevelNameCounts } from '@/features/levels/changelog'
 import type { LevelType, RankedLevel } from '@/features/levels/queries'
 import type { MoveLevelInput } from '@/features/levels/schemas'
 
@@ -205,7 +205,11 @@ function RankChangeDialog({
   )
 }
 
-export function AdminRankedLevels({ levels, type }: { levels: AdminRankedLevel[]; type: LevelType }) {
+export function AdminRankedLevels({ levels, type, nameCounts }: {
+  levels: AdminRankedLevel[]
+  type: LevelType
+  nameCounts: LevelNameCounts
+}) {
   const [move, setMove] = useState<ProposedMove | null>(null)
   const [notice, setNotice] = useState('')
   const sensors = useSensors(
@@ -227,8 +231,11 @@ export function AdminRankedLevels({ levels, type }: { levels: AdminRankedLevel[]
 
     const changelogMessage = buildChangelogMessage({
       name: level.name,
+      publishedBy: level.publishedBy,
       rankValue: String(target.rank),
       levels: levels.filter(({ id }) => id !== level.id),
+      nameCounts,
+      originalName: level.name,
       originalRank: level.rank,
       levelType: type,
     })

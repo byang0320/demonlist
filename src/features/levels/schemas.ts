@@ -29,13 +29,6 @@ const optionalUrl = z.preprocess(
   z.url().nullable().optional(),
 )
 
-const slug = z
-  .string()
-  .trim()
-  .min(1, 'Slug is required')
-  .max(100, 'Slug must be 100 characters or fewer')
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must contain lowercase letters, numbers, and hyphens only')
-
 const rank = z.coerce
   .number()
   .int('Rank must be a whole number')
@@ -49,7 +42,6 @@ const ingameId = z.coerce
 export const levelFieldsSchema = z.object({
   ingameId,
   name: z.string().trim().min(1, 'Name is required').max(200),
-  slug,
   rank,
   type: z.enum(['Classic', 'Platformer']),
   demoted: optionalBoolean,
@@ -87,7 +79,6 @@ export type LevelFormSubmittedValues = Partial<Record<keyof CreateLevelInput, st
 const levelFormFields: (keyof CreateLevelInput)[] = [
   'ingameId',
   'name',
-  'slug',
   'rank',
   'type',
   'demoted',

@@ -1,17 +1,19 @@
 import { Prisma } from '@prisma/client'
 
 import { buildChangelogMessage } from '@/features/levels/changelog'
-import type { CreateLevelInput, MoveLevelInput, UpdateLevelInput } from '@/features/levels/schemas'
+import { getLevelProfileSlug, getLevelSlugCandidate } from '@/features/levels/navigation'
+import { getLevelNameCounts } from '@/features/levels/queries'
+import type { CreateLevelInput, LevelFields, MoveLevelInput, UpdateLevelInput } from '@/features/levels/schemas'
 import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/db'
-import { slugify } from '@/lib/slugs'
 
 export const LEVEL_NAME_PUBLISHER_CONFLICT =
   'A level with this name and publisher already exists.'
+const levelProfileNameError = 'Use at least one letter A–Z or a number in the name to create a level link.'
 
 export class StaleLevelMoveError extends Error {}
 
-export function isLevelIngameIdConflict(error: unknown) {
+function isLevelIngameIdConflict(error: unknown) {
   if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') {
     return false
   }
@@ -20,11 +22,25 @@ export function isLevelIngameIdConflict(error: unknown) {
   return target === 'Level_ingameId_key' || (Array.isArray(target) && target.includes('ingameId'))
 }
 
+export function getLevelSaveFieldErrors(error: unknown): Partial<Record<keyof LevelFields, string[]>> | undefined {
+  if (isLevelIngameIdConflict(error)) return { ingameId: ['A level with this in-game ID already exists.'] }
+  if (!(error instanceof Error)) return
+
+  if (error.message.startsWith('Rank must be')) return { rank: [error.message] }
+  if (error.message === LEVEL_NAME_PUBLISHER_CONFLICT || error.message === levelProfileNameError) {
+    return { name: [error.message] }
+  }
+}
+
 async function getUniqueLevelSlug(
   tx: Prisma.TransactionClient,
-  input: { name: string; publishedBy: string; slug: string },
-  excludeId?: string,
+  input: { name: string; publishedBy: string },
+  savedLevel?: { id: string; name: string; slug: string },
 ) {
+  const excludeId = savedLevel?.id
+  const baseSlug = getLevelProfileSlug(input.name, savedLevel)
+  if (!baseSlug) throw new Error(levelProfileNameError)
+
   const duplicate = await tx.level.findFirst({
     where: {
       ...(excludeId ? { id: { not: excludeId } } : {}),
@@ -38,33 +54,10 @@ async function getUniqueLevelSlug(
     throw new Error(LEVEL_NAME_PUBLISHER_CONFLICT)
   }
 
-  if (excludeId) {
-    const submittedSlug = await tx.level.findUnique({
-      where: { slug: input.slug },
-      select: { id: true },
-    })
+  if (baseSlug === savedLevel?.slug) return baseSlug
 
-    if (submittedSlug?.id === excludeId) {
-      return input.slug
-    }
-  }
-
-  const baseSlug = slugify(input.name)
-  const baseOwner = await tx.level.findUnique({
-    where: { slug: baseSlug },
-    select: { id: true },
-  })
-
-  if (!baseOwner || baseOwner.id === excludeId) {
-    return baseSlug
-  }
-
-  const publisherSlug = slugify(input.publishedBy) || 'publisher'
-  const suffixBase = `${baseSlug}-${publisherSlug}`.slice(0, 100)
-  let candidate = suffixBase
-  let suffix = 2
-
-  while (true) {
+  for (let attempt = 0; ; attempt++) {
+    const candidate = getLevelSlugCandidate(baseSlug, input.publishedBy, attempt)
     const owner = await tx.level.findUnique({
       where: { slug: candidate },
       select: { id: true },
@@ -73,10 +66,6 @@ async function getUniqueLevelSlug(
     if (!owner || owner.id === excludeId) {
       return candidate
     }
-
-    const numericSuffix = `-${suffix}`
-    candidate = `${suffixBase.slice(0, 100 - numericSuffix.length)}${numericSuffix}`
-    suffix += 1
   }
 }
 
@@ -153,11 +142,12 @@ export async function createLevel(input: CreateLevelInput) {
  */
 export async function updateLevel(input: UpdateLevelInput) {
   return prisma.$transaction(async (tx) => {
-    const slug = await getUniqueLevelSlug(tx, input, input.id)
     const currentLevel = await tx.level.findUnique({
       where: { id: input.id },
       select: {
         id: true,
+        name: true,
+        slug: true,
         type: true,
         status: true,
       },
@@ -170,6 +160,8 @@ export async function updateLevel(input: UpdateLevelInput) {
     if (input.type !== currentLevel.type) {
       throw new Error('A level type cannot be changed after creation')
     }
+
+    const slug = await getUniqueLevelSlug(tx, input, currentLevel)
 
     const types = [currentLevel.type, input.type].filter(
       (type, index, allTypes) => allTypes.indexOf(type) === index,
@@ -241,7 +233,7 @@ export async function updateLevel(input: UpdateLevelInput) {
       })
     }
 
-    return tx.level.update({
+    const updatedLevel = await tx.level.update({
       where: { id: input.id },
       data: {
         ingameId: input.ingameId,
@@ -265,6 +257,7 @@ export async function updateLevel(input: UpdateLevelInput) {
         rank: true,
       },
     })
+    return { ...updatedLevel, previousSlug: currentLevel.slug }
   })
 }
 
@@ -288,6 +281,7 @@ export async function moveLevel({
         where: { id: levelId },
         select: {
           name: true,
+          publishedBy: true,
           rank: true,
           type: true,
           status: true,
@@ -306,6 +300,7 @@ export async function moveLevel({
         select: {
           id: true,
           name: true,
+          publishedBy: true,
           rank: true,
         },
         orderBy: { rank: 'asc' },
@@ -321,9 +316,12 @@ export async function moveLevel({
 
       const expectedMessage = buildChangelogMessage({
         name: currentLevel.name,
+        publishedBy: currentLevel.publishedBy,
+        originalName: currentLevel.name,
         originalRank,
         rankValue: String(newRank),
         levels: activeLevels.filter((level) => level.id !== levelId),
+        nameCounts: await getLevelNameCounts(tx),
         levelType: type,
       })
 

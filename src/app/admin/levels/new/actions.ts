@@ -3,11 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
-import {
-  createLevel,
-  isLevelIngameIdConflict,
-  LEVEL_NAME_PUBLISHER_CONFLICT,
-} from '@/features/levels/actions'
+import { createLevel, getLevelSaveFieldErrors } from '@/features/levels/actions'
+import { getAdminDemonlistPath } from '@/features/levels/navigation'
 import {
   createLevelSchema,
   getLevelFormSubmittedValues,
@@ -40,22 +37,15 @@ export async function createLevelAction(
     }
   }
 
-  let createdLevel: Awaited<ReturnType<typeof createLevel>>
-
   try {
-    createdLevel = await createLevel(parsed.data)
+    await createLevel(parsed.data)
   } catch (error) {
-    console.error('Unable to create level', error)
+    const fieldErrors = getLevelSaveFieldErrors(error)
+    if (fieldErrors) return { fieldErrors, values }
 
+    console.error('Unable to create level', error)
     return {
-      formError:
-        isLevelIngameIdConflict(error)
-          ? 'A level with this in-game ID already exists.'
-          : error instanceof Error && error.message.startsWith('Rank must be')
-          ? error.message
-          : error instanceof Error && error.message === LEVEL_NAME_PUBLISHER_CONFLICT
-            ? error.message
-          : 'Unable to create the level. Check that the slug and proposed rank are available.',
+      formError: 'Unable to create the level. Please try again.',
       values,
     }
   }
@@ -64,5 +54,5 @@ export async function createLevelAction(
   revalidatePath('/demonlist')
   revalidatePath('/admin/demonlist')
 
-  redirect(createdLevel.type === 'Classic' ? '/admin/demonlist' : '/admin/demonlist?type=platformer')
+  redirect(getAdminDemonlistPath(parsed.data.type))
 }

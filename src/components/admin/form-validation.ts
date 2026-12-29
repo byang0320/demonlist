@@ -78,6 +78,10 @@ export function useFormFieldValidation<FieldName extends string>(
     setFieldError(field, customError ?? getFieldValidationError(control, label))
   }
 
+  function resetFieldErrors() {
+    setClientErrorState({ source: serverErrors, errors: {} })
+  }
+
   function getErrors(field: FieldName) {
     const currentErrors: ClientFieldErrors<FieldName> = clientErrorState.source === serverErrors
       ? clientErrorState.errors
@@ -98,5 +102,5 @@ export function useFormFieldValidation<FieldName extends string>(
     return { id: fieldId(field), errors }
   }
 
-  return { fieldId, getField, setFieldError, validateField }
+  return { fieldId, getField, resetFieldErrors, setFieldError, validateField }
 }

@@ -1,6 +1,6 @@
-'use client' 
+'use client'
 
-import { type FormEvent, useActionState, useEffect, useId, useRef, useState } from 'react'
+import { type FormEvent, useActionState, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import {
   createLevelAction,
@@ -9,9 +9,9 @@ import {
 import { FormErrorSummary, FormField, inputProps } from '@/components/admin/form-fields'
 import { useFormFieldValidation } from '@/components/admin/form-validation'
 import { Dialog, showDialog } from '@/components/dialog'
-import { buildChangelogMessage } from '@/features/levels/changelog'
+import { buildChangelogMessage, type LevelNameCounts } from '@/features/levels/changelog'
+import { getLevelSlugPreview } from '@/features/levels/navigation'
 import type { LevelRankName, LevelType } from '@/features/levels/queries'
-import { slugify } from '@/lib/slugs'
 
 const initialState: LevelActionState = {}
 
@@ -38,17 +38,50 @@ type LevelFormAction = (
 
 type LevelFieldName = keyof NonNullable<LevelActionState['fieldErrors']>
 
+function getLevelDraft(initial?: LevelFormValues, submitted?: LevelActionState['values']) {
+  const submittedType = submitted?.type
+  return {
+    ingameId: submitted?.ingameId ?? initial?.ingameId.toString() ?? '',
+    name: submitted?.name ?? initial?.name ?? '',
+    type: submittedType === 'Platformer' || submittedType === 'Classic' ? submittedType : initial?.type ?? 'Classic',
+    rank: submitted?.rank ?? initial?.rank.toString() ?? '1',
+    demoted: submitted?.demoted === undefined ? initial?.demoted ?? false : submitted.demoted === 'true',
+    unrated: submitted?.unrated === undefined ? initial?.unrated ?? false : submitted.unrated === 'true',
+    publishedBy: submitted?.publishedBy ?? initial?.publishedBy ?? '',
+    createdBy: submitted?.createdBy ?? initial?.createdBy ?? '',
+    verifiedBy: submitted?.verifiedBy ?? initial?.verifiedBy ?? '',
+    description: submitted?.description ?? initial?.description ?? '',
+    videoUrl: submitted?.videoUrl ?? initial?.videoUrl ?? '',
+  }
+}
+
+type LevelDraft = ReturnType<typeof getLevelDraft>
+
+type LevelLookup = {
+  error?: string
+  name?: string
+  description?: string
+  author?: string
+  platformer?: boolean
+  difficulty?: string
+  stars?: number
+}
+
 export default function LevelForm({
   maxRanks,
   rankedLevels,
+  takenSlugs,
+  nameCounts,
   action = createLevelAction,
   initialValues,
-  submitLabel = 'Create',
+  submitLabel = 'Add level',
   typeLocked = false,
   allowAutofill = false,
 }: {
   maxRanks: Record<LevelType, number>
   rankedLevels: Record<LevelType, LevelRankName[]>
+  takenSlugs: readonly string[]
+  nameCounts: LevelNameCounts
   action?: LevelFormAction
   initialValues?: LevelFormValues
   submitLabel?: string
@@ -56,39 +89,39 @@ export default function LevelForm({
   allowAutofill?: boolean
 }) {
   const [state, formAction, pending] = useActionState(action, initialState)
-  const [type, setType] = useState<LevelType>(initialValues?.type ?? 'Classic')
-  const [levelName, setLevelName] = useState(initialValues?.name ?? '')
-  const [rankValue, setRankValue] = useState(initialValues?.rank?.toString() ?? '1')
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle')
+  const [draft, setDraft] = useState(() => getLevelDraft(initialValues, state.values))
+  const [dismissedResult, setDismissedResult] = useState<LevelActionState | null>(null)
+  const result = state === dismissedResult ? initialState : state
+  const [clipboardResult, setClipboardResult] = useState<{ message: string; status: 'copied' | 'error' } | null>(null)
   const [isCopyConfirmationOpen, setIsCopyConfirmationOpen] = useState(false)
   const [isCopying, setIsCopying] = useState(false)
   const copying = useRef(false)
   const copyDialog = useRef<HTMLDialogElement>(null)
   const copyDialogId = useId()
-  const [slugPreview, setSlugPreview] = useState(initialValues?.slug ?? '')
-  const maxRank = maxRanks[type]
-  const submittedValues = state.values
-  const slugInputRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const changelogTextareaRef = useRef<HTMLTextAreaElement>(null)
   const bypassCopyConfirmationRef = useRef(false)
-  const [gdLevelId, setGdLevelId] = useState(initialValues?.ingameId?.toString() ?? '')
+  const lookupRequest = useRef<AbortController | null>(null)
   const [autofilling, setAutofilling] = useState(false)
   const [autofilled, setAutofilled] = useState(false)
-  const [autofillStatus, setAutofillStatus] = useState<'success' | 'invalid-id' | null>(null)
-  const [autofillError, setAutofillError] = useState<{ id: string; message: string } | null>(null)
+  const [latestAutofillSucceeded, setLatestAutofillSucceeded] = useState(false)
+  const [autofillError, setAutofillError] = useState('')
+  const maxRank = maxRanks[draft.type]
   const changelogMessage = buildChangelogMessage({
-    name: levelName,
-    rankValue,
-    levels: rankedLevels[type],
+    name: draft.name,
+    publishedBy: draft.publishedBy,
+    rankValue: draft.rank,
+    levels: rankedLevels[draft.type],
+    nameCounts,
+    originalName: initialValues?.name,
     originalRank: initialValues?.rank,
-    levelType: type,
+    levelType: draft.type,
   })
-  const { fieldId, getField, validateField } = useFormFieldValidation<LevelFieldName>(state.fieldErrors)
+  const copyStatus = clipboardResult?.message === changelogMessage ? clipboardResult.status : 'idle'
+  const { fieldId, getField, resetFieldErrors, validateField } = useFormFieldValidation<LevelFieldName>(result.fieldErrors)
   const fields = {
-    ingameId: getField('ingameId', autofillError?.id === gdLevelId ? [autofillError.message] : undefined),
+    ingameId: getField('ingameId', autofillError ? [autofillError] : undefined),
     name: getField('name'),
-    slug: getField('slug'),
     rank: getField('rank'),
     type: getField('type'),
     publishedBy: getField('publishedBy'),
@@ -97,16 +130,28 @@ export default function LevelForm({
     description: getField('description'),
     videoUrl: getField('videoUrl'),
   }
+  const levelLinkId = `${fields.name.id}-level-link`
+  const takenSlugSet = useMemo(() => new Set(takenSlugs), [takenSlugs])
+  const levelSlug = getLevelSlugPreview(draft.name, draft.publishedBy, takenSlugSet, initialValues)
+
+  function setDraftField<Key extends keyof LevelDraft>(field: Key, value: LevelDraft[Key]) {
+    setDraft((current) => ({ ...current, [field]: value }))
+  }
+
+  useEffect(() => () => { lookupRequest.current?.abort() }, [])
 
   useEffect(() => {
     const textarea = changelogTextareaRef.current
+    if (!textarea) return
 
-    if (!textarea) {
-      return
+    const sizePreview = () => {
+      textarea.style.height = 'auto'
+      textarea.style.height = `${textarea.scrollHeight + textarea.offsetHeight - textarea.clientHeight}px`
     }
 
-    textarea.style.height = 'auto'
-    textarea.style.height = `${textarea.scrollHeight}px`
+    sizePreview()
+    window.addEventListener('resize', sizePreview)
+    return () => window.removeEventListener('resize', sizePreview)
   }, [changelogMessage])
 
   useEffect(() => {
@@ -114,6 +159,11 @@ export default function LevelForm({
   }, [isCopyConfirmationOpen])
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    if (pending || lookupRequest.current || copying.current) {
+      event.preventDefault()
+      return
+    }
+
     if (bypassCopyConfirmationRef.current) {
       bypassCopyConfirmationRef.current = false
       return
@@ -139,10 +189,10 @@ export default function LevelForm({
 
     try {
       await navigator.clipboard.writeText(changelogMessage)
-      setCopyStatus('copied')
+      setClipboardResult({ message: changelogMessage, status: 'copied' })
       return true
     } catch {
-      setCopyStatus('error')
+      setClipboardResult({ message: changelogMessage, status: 'error' })
       return false
     } finally {
       copying.current = false
@@ -163,110 +213,86 @@ export default function LevelForm({
     form.requestSubmit()
   }
 
+  function changeLevelId(value: string) {
+    const digits = value.replace(/\D/g, '')
+    if (digits === draft.ingameId) return
+
+    lookupRequest.current?.abort()
+    lookupRequest.current = null
+    setAutofilling(false)
+    setAutofillError('')
+    setLatestAutofillSucceeded(false)
+    setDraftField('ingameId', digits)
+  }
+
   async function autofillFromGDLevel() {
-    if (!/^\d+$/.test(gdLevelId) || autofilling) {
-      setAutofillStatus('invalid-id')
+    if (pending || copying.current || lookupRequest.current) return
+
+    const id = Number(draft.ingameId)
+    if (!Number.isSafeInteger(id) || id < 1) {
+      setAutofillError('Enter a valid numeric Geometry Dash level ID.')
+      setLatestAutofillSucceeded(false)
       return
     }
 
-    if (autofilled) {
-      const currentLevelId = gdLevelId
-      formRef.current?.reset()
-
-      const levelIdField = formRef.current?.elements.namedItem('ingameId')
-      if (levelIdField instanceof HTMLInputElement) {
-        levelIdField.value = currentLevelId
-      }
-
-      setLevelName('')
-      setRankValue('1')
-      setSlugPreview('')
-      setType('Classic')
-      setCopyStatus('idle')
-      setAutofilled(false)
-    }
-
+    const request = new AbortController()
+    lookupRequest.current = request
     setAutofilling(true)
-    setAutofillStatus(null)
-    setAutofillError(null)
+    setAutofillError('')
+    setLatestAutofillSucceeded(false)
 
     try {
-      const response = await fetch(`/api/gd-level/${gdLevelId}`)
-      const data = await response.json() as {
-        error?: string
-        name?: string
-        description?: string
-        author?: string
-        platformer?: boolean
-        difficulty?: string
-        stars?: number
-      }
-
-      if (!response.ok || !data.name) {
+      const response = await fetch(`/api/gd-level/${draft.ingameId}`, { signal: request.signal })
+      const data = await response.json() as LevelLookup
+      const name = data.name
+      if (lookupRequest.current !== request) return
+      if (!response.ok || !name?.trim()) {
         throw new Error(data.error || 'The level data was not available.')
       }
 
-      const setIfBlank = (name: string, value: string | undefined) => {
-        if (!value) {
-          return
+      const unrated = data.stars === 0
+      const demoted = data.stars !== undefined && data.stars > 0 && data.difficulty !== 'Extreme Demon'
+      setDraft((current) => {
+        const next = autofilled ? getLevelDraft() : current
+        return {
+          ...next,
+          ingameId: current.ingameId,
+          name: next.name.trim() ? next.name : name,
+          publishedBy: next.publishedBy.trim() ? next.publishedBy : data.author ?? '',
+          description: next.description.trim() ? next.description : data.description ?? '',
+          type: data.platformer ? 'Platformer' : 'Classic',
+          demoted,
+          unrated,
         }
-
-        const field = formRef.current?.elements.namedItem(name)
-        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
-          if (!field.value.trim()) {
-            field.value = value
-            if (name === 'name') {
-              setLevelName(value)
-            }
-          }
-        }
-      }
-
-      setIfBlank('name', data.name)
-      setIfBlank('publishedBy', data.author)
-      setIfBlank('description', data.description)
-
-      const demotedField = formRef.current?.querySelector<HTMLInputElement>('input[type="checkbox"][name="demoted"]')
-      const unratedField = formRef.current?.querySelector<HTMLInputElement>('input[type="checkbox"][name="unrated"]')
-      const shouldMarkUnrated = data.stars === 0
-      const shouldMarkDemoted = !shouldMarkUnrated && data.stars !== undefined && data.stars > 0 && data.difficulty !== 'Extreme Demon'
-
-      if (demotedField) {
-        demotedField.checked = shouldMarkDemoted
-      }
-      if (unratedField) {
-        unratedField.checked = shouldMarkUnrated
-      }
-
-      const nextType: LevelType = data.platformer ? 'Platformer' : 'Classic'
-      const typeField = formRef.current?.elements.namedItem('type')
-      if (typeField instanceof HTMLSelectElement) {
-        typeField.value = nextType
-      }
-      setType(nextType)
-
-      const generatedSlug = slugify(data.name)
-      if (slugInputRef.current && !slugInputRef.current.value.trim()) {
-        slugInputRef.current.value = generatedSlug
-        setSlugPreview(generatedSlug)
-      }
-
-      setAutofilled(true)
-      setAutofillStatus('success')
-    } catch (error) {
-      setAutofillError({
-        id: gdLevelId,
-        message: error instanceof Error ? error.message : 'Unable to autofill this level.',
       })
+
+      if (autofilled) {
+        setDismissedResult(state)
+        resetFieldErrors()
+      }
+      setClipboardResult(null)
+      setAutofilled(true)
+      setLatestAutofillSucceeded(true)
+    } catch (error) {
+      if (lookupRequest.current === request) {
+        setAutofillError(error instanceof Error ? error.message : 'Unable to autofill this level.')
+      }
     } finally {
-      setAutofilling(false)
+      if (lookupRequest.current === request) {
+        lookupRequest.current = null
+        setAutofilling(false)
+      }
     }
+  }
+
+  function stepRank(delta: number) {
+    const nextRank = Math.max(1, Math.min(maxRank, (Number(draft.rank) || 1) + delta))
+    setDraftField('rank', String(nextRank))
   }
 
   return (
     <form
       ref={formRef}
-      key={submittedValues ? JSON.stringify(submittedValues) : 'initial'}
       action={formAction}
       autoComplete="off"
       className="form-layout"
@@ -274,7 +300,8 @@ export default function LevelForm({
       onSubmit={handleSubmit}
     >
       <FormErrorSummary
-        result={state}
+        result={result}
+        inlineErrorForm={formRef}
         fieldId={(name) => (name === 'type' && typeLocked) || !(name in fields) ? undefined : fieldId(name)}
       />
 
@@ -286,17 +313,13 @@ export default function LevelForm({
         <div className={`form-row ${allowAutofill ? 'form-row-autofill' : ''}`}>
           <FormField field={fields.ingameId} label="Level ID">
             <input
-              {...inputProps(fields.ingameId, undefined, allowAutofill ? `${fields.ingameId.id}-hint` : undefined)}
+              {...inputProps(fields.ingameId)}
               autoComplete="off"
               inputMode="numeric"
               name="ingameId"
               required
-              value={gdLevelId}
-              onChange={(event) => {
-                setGdLevelId(event.target.value.replace(/\D/g, ''))
-                setAutofillStatus(null)
-                setAutofillError(null)
-              }}
+              value={draft.ingameId}
+              onChange={(event) => changeLevelId(event.target.value)}
               placeholder="e.g. 76159410"
               onBlur={(event) => validateField(
                 'ingameId',
@@ -307,98 +330,57 @@ export default function LevelForm({
                   : undefined,
               )}
             />
-            {allowAutofill && (
-              <div role="status">
-                {autofillStatus === 'success' && (
-                  <p className="form-success">Level information autofilled. You can edit any field before saving.</p>
-                )}
-              </div>
-            )}
           </FormField>
           {allowAutofill && (
-            <button
-              type="button"
-              onClick={autofillFromGDLevel}
-              disabled={autofilling}
-              className="form-secondary-button sm:mt-7 sm:self-start"
-            >
-              {autofilling ? 'Autofilling…' : autofilled ? 'Autofill Again' : 'Autofill'}
-            </button>
-          )}
-          {allowAutofill && (
-            <div className="form-section-full">
-              <p id={`${fields.ingameId.id}-hint`} className="form-hint-no-margin">
-                Enter a Geometry Dash level ID to pull its name, description, publisher, and type from the Geometry Dash servers. You can review and edit the details before saving.
-              </p>
-              {autofillStatus === 'invalid-id' && (
-                <p className="form-hint-leading" aria-live="polite">
-                  Enter a valid numeric Geometry Dash level ID.
-                </p>
-              )}
-            </div>
+            <>
+              <button
+                type="button"
+                onClick={autofillFromGDLevel}
+                disabled={autofilling || pending || isCopying}
+                className="form-secondary-button"
+              >
+                {autofilling ? 'Autofilling…' : latestAutofillSucceeded ? 'Autofilled' : autofilled ? 'Autofill again' : 'Autofill'}
+              </button>
+              <span role="status" className="sr-only">
+                {autofillError || (latestAutofillSucceeded ? 'Level details autofilled.' : '')}
+              </span>
+            </>
           )}
         </div>
 
-        <FormField field={fields.name} label="Name">
+        <FormField field={fields.name} label="Name" className="form-section-full">
           <input
             autoComplete="off"
-            {...inputProps(fields.name)}
+            {...inputProps(fields.name, undefined, levelLinkId)}
             name="name"
-            onChange={(event) => {
-              setLevelName(event.target.value)
-              setCopyStatus('idle')
-              const nextSlug = slugify(event.target.value)
-              setSlugPreview(nextSlug)
-              if (slugInputRef.current) {
-                slugInputRef.current.value = nextSlug
-              }
-            }}
+            onChange={(event) => setDraftField('name', event.target.value)}
             placeholder="e.g. Cosmic Cyclone"
             required
             maxLength={200}
-            value={levelName}
+            value={draft.name}
             onBlur={(event) => validateField('name', event.currentTarget, 'Name')}
           />
-        </FormField>
-
-        <FormField field={fields.slug} label="Slug">
-          <input
-            autoComplete="off"
-            {...inputProps(fields.slug, undefined, `${fields.slug.id}-hint`)}
-            name="slug"
-            ref={slugInputRef}
-            readOnly
-            required
-            maxLength={100}
-            defaultValue={submittedValues?.slug ?? initialValues?.slug ?? ''}
-            placeholder="No need to edit this manually!"
-            onBlur={(event) => validateField('slug', event.currentTarget, 'Slug')}
-          />
-          <p id={`${fields.slug.id}-hint`} className="form-hint">
-            This will become the URL: /levels/{submittedValues?.slug ?? (slugPreview || '[slug]')}. If it is already taken, the publisher name will be appended automatically.
+          <p id={levelLinkId} className="form-hint wrap-anywhere">
+            <span className="sr-only">Level link </span>/levels/{levelSlug || '[level-name-here]'}
           </p>
         </FormField>
 
-        <FormField field={fields.type} label="Level Type">
+        <FormField field={fields.type} label="Level type">
           <select
-            autoComplete="off"
-            {...inputProps(fields.type, undefined, `${fields.type.id}-hint`)}
-            disabled={typeLocked}
+            {...inputProps(fields.type, typeLocked ? 'form-input-readonly' : undefined, `${fields.type.id}-hint`)}
             name="type"
-            onChange={(event) => {
-              setType(event.target.value as LevelType)
-              setCopyStatus('idle')
-            }}
-            defaultValue={submittedValues?.type ?? type}
+            value={draft.type}
+            disabled={typeLocked}
+            onChange={(event) => setDraftField('type', event.target.value as LevelType)}
             onBlur={(event) => validateField('type', event.currentTarget, 'Level type')}
           >
             <option value="Classic">Classic</option>
             <option value="Platformer">Platformer</option>
           </select>
-          {typeLocked && <input autoComplete="off" name="type" type="hidden" value={type} />}
+          {typeLocked && <input name="type" type="hidden" value={draft.type} />}
           <p id={`${fields.type.id}-hint`} className="form-hint">
             {typeLocked
-              ? 'You cannot change the level type retroactively. Delete this and create a new level if you need to change the type.'
+              ? 'You cannot change the level type retroactively. Delete this (by messaging Whisper) and create a new level if you need to change the type.'
               : 'Make sure the correct level type is chosen; it cannot be changed later.'}
           </p>
         </FormField>
@@ -406,12 +388,28 @@ export default function LevelForm({
         <div className="form-toggle-stack form-toggle-pair">
           <label className="form-toggle-row form-toggle-copy">
             <input autoComplete="off" type="hidden" name="demoted" value="false" />
-            <input autoComplete="off" defaultChecked={submittedValues?.demoted === 'true' || (submittedValues?.demoted === undefined && (initialValues?.demoted ?? false))} className="form-checkbox" name="demoted" type="checkbox" value="true" />
+            <input
+              autoComplete="off"
+              className="form-checkbox"
+              name="demoted"
+              type="checkbox"
+              value="true"
+              checked={draft.demoted}
+              onChange={(event) => setDraftField('demoted', event.target.checked)}
+            />
             Demoted
           </label>
           <label className="form-toggle-row form-toggle-copy">
             <input autoComplete="off" type="hidden" name="unrated" value="false" />
-            <input autoComplete="off" defaultChecked={submittedValues?.unrated === 'true' || (submittedValues?.unrated === undefined && (initialValues?.unrated ?? false))} className="form-checkbox" name="unrated" type="checkbox" value="true" />
+            <input
+              autoComplete="off"
+              className="form-checkbox"
+              name="unrated"
+              type="checkbox"
+              value="true"
+              checked={draft.unrated}
+              onChange={(event) => setDraftField('unrated', event.target.checked)}
+            />
             Unrated
           </label>
         </div>
@@ -423,32 +421,87 @@ export default function LevelForm({
         </div>
 
         <FormField field={fields.publishedBy} label="Published by" className="form-section-full">
-          <input autoComplete="off" {...inputProps(fields.publishedBy)} name="publishedBy" required maxLength={200} defaultValue={submittedValues?.publishedBy ?? initialValues?.publishedBy ?? ''} placeholder="e.g. APTeamOfficial" onBlur={(event) => validateField('publishedBy', event.currentTarget, 'Published by')} />
+          <input
+            autoComplete="off"
+            {...inputProps(fields.publishedBy)}
+            name="publishedBy"
+            required
+            maxLength={200}
+            value={draft.publishedBy}
+            onChange={(event) => setDraftField('publishedBy', event.target.value)}
+            placeholder="e.g. APTeamOfficial"
+            onBlur={(event) => validateField('publishedBy', event.currentTarget, 'Published by')}
+          />
         </FormField>
 
         <FormField field={fields.createdBy} label="Created by">
-          <input autoComplete="off" {...inputProps(fields.createdBy)} name="createdBy" maxLength={200} defaultValue={submittedValues?.createdBy ?? initialValues?.createdBy ?? ''} placeholder="e.g. Riot and more (optional)" onBlur={(event) => validateField('createdBy', event.currentTarget, 'Created by')}/>
+          <input
+            autoComplete="off"
+            {...inputProps(fields.createdBy)}
+            name="createdBy"
+            maxLength={200}
+            value={draft.createdBy}
+            onChange={(event) => setDraftField('createdBy', event.target.value)}
+            placeholder="e.g. Riot and more (optional)"
+            onBlur={(event) => validateField('createdBy', event.currentTarget, 'Created by')}
+          />
         </FormField>
 
         <FormField field={fields.verifiedBy} label="Verified by">
-          <input autoComplete="off" {...inputProps(fields.verifiedBy)} name="verifiedBy" maxLength={200} defaultValue={submittedValues?.verifiedBy ?? initialValues?.verifiedBy ?? ''} placeholder="e.g. DoSh7t (optional)" onBlur={(event) => validateField('verifiedBy', event.currentTarget, 'Verified by')} />
+          <input
+            autoComplete="off"
+            {...inputProps(fields.verifiedBy)}
+            name="verifiedBy"
+            maxLength={200}
+            value={draft.verifiedBy}
+            onChange={(event) => setDraftField('verifiedBy', event.target.value)}
+            placeholder="e.g. DoSh7t (optional)"
+            onBlur={(event) => validateField('verifiedBy', event.currentTarget, 'Verified by')}
+          />
         </FormField>
 
-        <FormField field={fields.description} label="Level Description (copied from in-game)" className="form-section-full">
-          <textarea autoComplete="off" {...inputProps(fields.description, 'form-textarea-small')} name="description" maxLength={5000} defaultValue={submittedValues?.description ?? initialValues?.description ?? ''} placeholder="e.g. Sequel to the legendary Sonic Wave by Cyclic. Verified by DoSh7t. Made by APTeam. (v1.3) (optional)" onBlur={(event) => validateField('description', event.currentTarget, 'Description')} />
+        <FormField field={fields.description} label="In-game description" className="form-section-full">
+          <textarea
+            autoComplete="off"
+            {...inputProps(fields.description, 'form-textarea-small')}
+            name="description"
+            maxLength={5000}
+            value={draft.description}
+            onChange={(event) => setDraftField('description', event.target.value)}
+            placeholder="Optional"
+            onBlur={(event) => validateField('description', event.currentTarget, 'Description')}
+          />
         </FormField>
 
-        <FormField field={fields.videoUrl} label="Level Verification Video (YouTube link)" className="form-section-full">
-          <input autoComplete="off" {...inputProps(fields.videoUrl)} name="videoUrl" type="url" defaultValue={submittedValues?.videoUrl ?? initialValues?.videoUrl ?? ''} placeholder="Paste the official verification video link from YouTube. (optional)" onBlur={(event) => validateField('videoUrl', event.currentTarget, 'Video URL')} />
+        <FormField field={fields.videoUrl} label="Verification video URL" className="form-section-full">
+          <input
+            autoComplete="off"
+            {...inputProps(fields.videoUrl)}
+            name="videoUrl"
+            type="url"
+            value={draft.videoUrl}
+            onChange={(event) => setDraftField('videoUrl', event.target.value)}
+            placeholder="Paste a YouTube link (optional)"
+            onBlur={(event) => validateField('videoUrl', event.currentTarget, 'Verification video URL')}
+          />
         </FormField>
       </section>
 
       <section className="form-section form-section-grid">
         <div className="form-section-full">
-          <h2 className="form-section-title">Proposed Rank</h2>
+          <h2 className="form-section-title">List placement</h2>
         </div>
 
-        <FormField field={fields.rank} label="Proposed Rank" className="form-section-full">
+        {initialValues && (
+          <dl>
+            <dt className="form-label">Current rank</dt>
+            <dd className="mt-2 flex min-h-action items-center text-item font-bold tabular-nums text-accent-bright">
+              {initialValues.rank}
+            </dd>
+          </dl>
+        )}
+
+        <FormField field={fields.rank} label="Proposed rank" className={initialValues ? undefined : 'form-section-full'}>
           <div className="form-number-control">
             <input
               autoComplete="off"
@@ -458,12 +511,8 @@ export default function LevelForm({
               min="1"
               max={maxRank}
               required
-              value={rankValue}
-              onChange={(event) => {
-                setRankValue(event.target.value)
-                setCopyStatus('idle')
-              }}
-              placeholder={`Enter a number between 1 and ${maxRank}...`}
+              value={draft.rank}
+              onChange={(event) => setDraftField('rank', event.target.value)}
               onBlur={(event) => validateField('rank', event.currentTarget, 'Rank')}
             />
             <div className="form-number-stepper">
@@ -471,12 +520,8 @@ export default function LevelForm({
                 type="button"
                 className="form-number-stepper-button"
                 aria-label="Decrease proposed rank"
-                disabled={rankValue === '1'}
-                onClick={() => {
-                  const nextRank = Math.max(1, Number(rankValue || 1) - 1)
-                  setRankValue(String(nextRank))
-                  setCopyStatus('idle')
-                }}
+                disabled={draft.rank === '1'}
+                onClick={() => stepRank(-1)}
               >
                 <span className="form-number-stepper-triangle form-number-stepper-triangle-up" aria-hidden="true" />
               </button>
@@ -484,29 +529,25 @@ export default function LevelForm({
                 type="button"
                 className="form-number-stepper-button"
                 aria-label="Increase proposed rank"
-                disabled={rankValue === String(maxRank)}
-                onClick={() => {
-                  const nextRank = Math.min(maxRank, Number(rankValue || 1) + 1)
-                  setRankValue(String(nextRank))
-                  setCopyStatus('idle')
-                }}
+                disabled={draft.rank === String(maxRank)}
+                onClick={() => stepRank(1)}
               >
                 <span className="form-number-stepper-triangle form-number-stepper-triangle-down" aria-hidden="true" />
               </button>
             </div>
           </div>
-          <p id={`${fields.rank.id}-hint`} className="form-rank-hint">
+          <p id={`${fields.rank.id}-hint`} className="form-hint">
             {typeLocked
               ? 'If changed, the ranks of other levels will be adjusted automatically!'
               : 'Levels currently placed at this rank and below will move down by one.'} This number should be between 1 and {maxRank}
           </p>
         </FormField>
 
-        <div className="form-copyable-field form-section-full">
+        <div className="form-section-full">
           <span className="form-copyable-label">Copyable Changelog Message</span>
           <div className="form-copyable-controls">
             <textarea
-              aria-label="Copyable Changelog Message"
+              aria-label="Changelog"
               className="form-copyable-textarea"
               ref={changelogTextareaRef}
               readOnly
@@ -535,7 +576,7 @@ export default function LevelForm({
         <button
           className="form-submit"
           type="submit"
-          disabled={pending}
+          disabled={pending || autofilling || isCopying}
         >
           {pending ? `${submitLabel}…` : submitLabel}
         </button>

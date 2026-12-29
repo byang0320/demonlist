@@ -4,7 +4,8 @@ import type { Metadata } from 'next'
 
 import LevelForm, { type LevelFormValues } from '@/components/admin/LevelForm'
 import { updateLevelAction } from '@/app/admin/levels/[slug]/edit/actions'
-import { getLevelForAdminBySlug, getNextAvailableRank, listLevelRankNames } from '@/features/levels/queries'
+import { getAdminDemonlistPath } from '@/features/levels/navigation'
+import { getLevelForAdminBySlug, getLevelFormCatalog, getNextAvailableRank, listLevelRankNames } from '@/features/levels/queries'
 
 export async function generateMetadata({
   params,
@@ -30,10 +31,11 @@ export default async function EditLevelPage({
   }
 
   const levelType = level.type as LevelFormValues['type']
-  const [classicMaxRank, platformerMaxRank, nearbyLevels] = await Promise.all([
+  const [classicMaxRank, platformerMaxRank, nearbyLevels, catalog] = await Promise.all([
     getNextAvailableRank('Classic'),
     getNextAvailableRank('Platformer'),
     listLevelRankNames(levelType, level.id),
+    getLevelFormCatalog(),
   ])
   const updateAction = updateLevelAction.bind(null, level.id)
   const maxRanks = {
@@ -64,26 +66,25 @@ export default async function EditLevelPage({
   return (
     <main className="admin-page">
       <div className="admin-form-content">
-        <Link href="/admin/demonlist" className="back-link">
+        <Link href={getAdminDemonlistPath(levelType)} className="back-link">
           <span aria-hidden="true">←</span> Back to Admin Demonlist
         </Link>
         <header>
           <h1 className="admin-page-title-wrapped">
             Edit Level: {level.name}
           </h1>
-          <p className="admin-page-description">
-            Update {level.name}&apos;s information, including rank, as well as metadata.
-          </p>
         </header>
         <LevelForm
           action={updateAction}
           initialValues={initialValues}
           maxRanks={maxRanks}
+          takenSlugs={catalog.takenSlugs.filter((takenSlug) => takenSlug !== level.slug)}
+          nameCounts={catalog.nameCounts}
           rankedLevels={{
             Classic: levelType === 'Classic' ? nearbyLevels : [],
             Platformer: levelType === 'Platformer' ? nearbyLevels : [],
           }}
-          submitLabel="Save"
+          submitLabel="Save level"
           typeLocked
         />
       </div>

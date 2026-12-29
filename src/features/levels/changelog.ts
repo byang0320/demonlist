@@ -1,5 +1,18 @@
 import type { LevelRankName, LevelType } from '@/features/levels/queries'
 
+type ChangelogLevel = Pick<LevelRankName, 'name' | 'publishedBy'>
+
+export type LevelNameCounts = Readonly<Record<string, number>>
+
+export function countLevelNames(levels: readonly { name: string }[]): LevelNameCounts {
+  const counts = new Map<string, number>()
+  for (const level of levels) {
+    const name = level.name.trim()
+    counts.set(name, (counts.get(name) ?? 0) + 1)
+  }
+  return Object.fromEntries(counts)
+}
+
 function getCreateChangelogNeighbors(levels: readonly LevelRankName[], rank: number) {
   const lastPossibleRank = levels.length + 1
 
@@ -45,21 +58,38 @@ function getEditChangelogNeighbors(
 
 export function buildChangelogMessage({
   name,
+  publishedBy,
   rankValue,
   levels,
+  nameCounts,
+  originalName,
   originalRank,
   levelType,
 }: {
   name: string
+  publishedBy: string
   rankValue: string
   levels: readonly LevelRankName[]
+  nameCounts: LevelNameCounts
+  originalName?: string
   originalRank?: number
   levelType: LevelType
 }) {
   const rank = Number(rankValue)
+  const level = { name: name.trim(), publishedBy }
+  const savedName = originalName?.trim()
+
+  function formatChangelogName(entry: ChangelogLevel) {
+    const entryName = entry.name.trim()
+    const publisher = entry.publishedBy.trim()
+    const savedCount = Object.hasOwn(nameCounts, entryName) ? nameCounts[entryName] : 0
+    // Count the draft name in place of the saved name when editing.
+    const count = savedCount + Number(entryName === level.name) - Number(entryName === savedName)
+    return count > 1 && publisher ? `${entryName} (${publisher})` : entry.name
+  }
 
   if (
-    !name.trim()
+    !level.name
     || !Number.isInteger(rank)
     || rank < 1
     || rank > levels.length + 1
@@ -92,24 +122,27 @@ export function buildChangelogMessage({
       return ''
     }
 
+    const levelName = formatChangelogName(level)
+    const otherName = formatChangelogName(otherAffectedLevel)
     const higherUpLevel = rank < originalRank
-      ? { name: name.trim(), rank }
-      : { name: otherAffectedLevel.name, rank: originalRank }
+      ? { name: levelName, rank }
+      : { name: otherName, rank: originalRank }
     const platformerSwapText = levelType === 'Platformer' ? ' on the Platformer Demonlist' : ''
 
-    return `${name.trim()} and ${otherAffectedLevel.name} have been swapped${platformerSwapText}, with ${higherUpLevel.name} now sitting above at #${higherUpLevel.rank}.`
+    return `${levelName} and ${otherName} have been swapped${platformerSwapText}, with ${higherUpLevel.name} now sitting above at #${higherUpLevel.rank}.`
   }
 
+  const levelName = formatChangelogName(level)
   const neighboringText = [
-    above ? `above ${above.name}` : '',
-    below ? `below ${below.name}` : '',
+    above ? `above ${formatChangelogName(above)}` : '',
+    below ? `below ${formatChangelogName(below)}` : '',
   ].filter(Boolean).join(' and ')
   const platformerText = levelType === 'Platformer' ? ' on the Platformer Demonlist' : ''
 
   if (originalRank === undefined) {
-    return `${name.trim()} has been placed at #${rank}${platformerText}${neighboringText ? `, ${neighboringText}` : ''}.`
+    return `${levelName} has been placed at #${rank}${platformerText}${neighboringText ? `, ${neighboringText}` : ''}.`
   }
 
   const direction = rank < originalRank ? 'up' : 'down'
-  return `${name.trim()} has been moved ${direction} from #${originalRank} to #${rank}${platformerText}${neighboringText ? `, ${neighboringText}` : ''}.`
+  return `${levelName} has been moved ${direction} from #${originalRank} to #${rank}${platformerText}${neighboringText ? `, ${neighboringText}` : ''}.`
 }

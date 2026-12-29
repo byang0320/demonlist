@@ -3,11 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
-import {
-  LEVEL_NAME_PUBLISHER_CONFLICT,
-  isLevelIngameIdConflict,
-  updateLevel,
-} from '@/features/levels/actions'
+import { getLevelSaveFieldErrors, updateLevel } from '@/features/levels/actions'
+import { getAdminDemonlistPath } from '@/features/levels/navigation'
 import { getLevelFormSubmittedValues, updateLevelSchema } from '@/features/levels/schemas'
 import { requireAdmin } from '@/lib/auth'
 import type { LevelActionState } from '@/app/admin/levels/new/actions'
@@ -37,17 +34,12 @@ export async function updateLevelAction(
   try {
     updatedLevel = await updateLevel(parsed.data)
   } catch (error) {
-    console.error('Unable to update level', error)
+    const fieldErrors = getLevelSaveFieldErrors(error)
+    if (fieldErrors) return { fieldErrors, values }
 
+    console.error('Unable to update level', error)
     return {
-      formError:
-        isLevelIngameIdConflict(error)
-          ? 'A level with this in-game ID already exists.'
-          : error instanceof Error && error.message.startsWith('Rank must be')
-          ? error.message
-          : error instanceof Error && error.message === LEVEL_NAME_PUBLISHER_CONFLICT
-            ? error.message
-          : 'Unable to save the level. Check that the slug and proposed rank are available.',
+      formError: 'Unable to save the level. Please try again.',
       values,
     }
   }
@@ -55,7 +47,10 @@ export async function updateLevelAction(
   revalidatePath('/')
   revalidatePath('/demonlist')
   revalidatePath(`/levels/${updatedLevel.slug}`)
+  if (updatedLevel.previousSlug !== updatedLevel.slug) {
+    revalidatePath(`/levels/${updatedLevel.previousSlug}`)
+  }
   revalidatePath('/admin/demonlist')
 
-  redirect(updatedLevel.type === 'Classic' ? '/admin/demonlist' : '/admin/demonlist?type=platformer')
+  redirect(getAdminDemonlistPath(parsed.data.type))
 }

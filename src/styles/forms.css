@@ -137,26 +137,17 @@
     @apply text-caption leading-5 text-ink-muted;
   }
 
-  /* Larger guidance text used in the dedicated proposed-rank section. */
-  .form-rank-hint {
-    @apply mt-2 text-label font-normal leading-6 text-ink-secondary;
-  }
-
   /* Read-only changelog preview and clipboard action in the rank section. */
-  .form-copyable-field {
-    @apply mt-5;
-  }
-
   .form-copyable-label {
     @apply block text-label font-semibold text-ink;
   }
 
   .form-copyable-controls {
-    @apply mt-2 flex flex-col gap-3 sm:flex-row sm:items-stretch;
+    @apply mt-2 flex flex-col gap-2 sm:flex-row sm:items-start;
   }
 
   .form-copyable-textarea {
-    @apply min-h-action min-w-0 flex-1 resize-none overflow-hidden rounded-control border border-control-line bg-field px-4 py-2.5 text-label text-ink;
+    @apply min-h-action min-w-0 resize-none rounded-control border border-control-line bg-field px-4 py-2.5 text-label text-ink sm:flex-1;
   }
 
   /* Introductory copy at the top of a completion form. */
@@ -209,7 +200,11 @@
 
   /* Adds the autofill button column to the level-ID row. */
   .form-row-autofill {
-    @apply sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end;
+    @apply grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:gap-3;
+
+    & > .form-secondary-button {
+      @apply mt-7 min-w-34 px-3;
+    }
   }
 
   /* Generic two-column field grid used by forms and completion filters. */
