@@ -11,7 +11,7 @@ export default function AdminAuthControls() {
       }}
       className="site-utility-button"
     >
-      Sign out
+      Sign Out
     </button>
   )
 }

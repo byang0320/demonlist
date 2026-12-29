@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { SiteShell } from '@/components/site-shell'
 
 export const metadata: Metadata = {
-  title: '(Admin) Login',
+  title: 'Admin Sign-In',
   description: 'Sign in to manage the Stream VC Geometry Dash demonlist.',
 }
 

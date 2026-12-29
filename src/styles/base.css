@@ -123,6 +123,7 @@
   .profile-title,
   .admin-page-title,
   .admin-page-title-wrapped,
+  .recovery-title,
   .auth-title {
     @apply text-title font-bold tracking-display sm:text-title-wide;
   }

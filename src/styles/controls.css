@@ -44,17 +44,21 @@
     .admin-create-link, .admin-delete-button, .admin-edit-link,
     .create-level-link, .form-copy-button, .form-secondary-button,
     .form-submit, .level-card-edit-link, .level-summary-link, .preferences-cancel,
-    .preferences-save, .profile-link
+    .preferences-save, .profile-link, .recovery-action
   ) {
     @apply inline-flex min-h-action cursor-pointer items-center justify-center rounded-control border border-transparent px-4 py-2 text-center text-label font-semibold no-underline transition-control;
   }
 
-  :is(.admin-action-link-primary, .admin-confirmation-save, .form-submit, .level-summary-link, .preferences-save) {
+  :is(.admin-action-link-primary, .admin-confirmation-save, .form-submit, .level-summary-link, .preferences-save, .recovery-action) {
     @apply bg-accent text-on-accent;
 
     &:not(:disabled):hover {
       @apply bg-accent-bright;
     }
+  }
+
+  .recovery-action:disabled {
+    @apply cursor-wait opacity-70;
   }
 
   :is(
