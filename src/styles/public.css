@@ -63,47 +63,75 @@
     @apply mt-1 block text-caption text-ink-muted;
   }
 
-  /* Spacing around the Classic/Platformer demonlist toggle. */
+  .public-demonlist-title {
+    @apply mb-4;
+  }
+
+  /* Spacing around the Classic/Platformer toggle. */
   .demonlist-toggle-wrapper {
     @apply mb-4;
   }
 
-  /* Rating explanation beneath the public demonlist toggle. */
+  /* Rating requirements beneath the demonlist toggle. */
   .demonlist-description {
     @apply mt-4 text-center text-label leading-6 text-ink-muted;
   }
 
-  /* Header row on public demonlist pages. */
+  /* Header row on admin demonlist pages. */
   .demonlist-header {
     @apply flex flex-col items-start justify-between gap-5 pb-6 sm:flex-row sm:items-end sm:gap-8 sm:pb-9;
   }
 
-  /* Ordered level-card list on public demonlist pages. */
+  /* Ordered level lists used by public rankings and admin management. */
   .level-list {
     @apply m-0 grid list-none gap-3 p-0;
   }
 
-  /* Empty public demonlist placeholder. */
+  .level-card-public {
+    @apply grid min-h-[8.25rem] grid-cols-[5.5rem_minmax(0,1fr)] items-stretch sm:min-h-[9.75rem] sm:grid-cols-[6.5rem_minmax(0,1fr)];
+  }
+
+  .level-card-details {
+    @apply relative z-10 min-w-0 self-center py-4 pr-3;
+  }
+
+  .level-card-badges {
+    @apply mb-1 flex flex-wrap gap-1;
+  }
+
+  .level-card-completions {
+    @apply mt-2 block truncate text-caption uppercase tracking-label text-ink-muted;
+  }
+
+  .level-card-thumbnail.level-thumbnail-frame {
+    @apply pointer-events-none absolute inset-y-0 right-0 z-0 w-[42%];
+  }
+
+  .level-card-thumbnail:empty {
+    @apply hidden;
+  }
+
+  /* Empty admin demonlist placeholder. */
   .level-list-empty {
     @apply rounded-surface grid min-h-64 place-items-center content-center gap-2 border border-dashed border-line text-center text-ink-muted;
   }
 
-  /* Icon color in the empty public demonlist placeholder. */
+  /* Icon color in the empty admin demonlist placeholder. */
   .level-list-empty-icon {
     @apply text-accent-bright;
   }
 
-  /* Small placeholder icon used in public level cards. */
+  /* Placeholder icon for an empty admin list. */
   .level-placeholder-small {
     @apply h-8 w-8;
   }
 
-  /* Heading in the empty public demonlist placeholder. */
+  /* Heading in the empty admin demonlist placeholder. */
   .level-list-empty-title {
     @apply m-0 text-item font-semibold text-ink-strong;
   }
 
-  /* Shared visual shell for public and admin level cards. */
+  /* Visual shell for admin level cards. */
   .level-card {
     @apply rounded-surface relative overflow-hidden border border-line bg-level-card text-inherit transition-control hover:bg-panel;
   }
@@ -111,11 +139,6 @@
   /* Compact level row in admin demonlist management. */
   .level-card-admin {
     @apply grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2 pr-3 sm:pr-4;
-  }
-
-  /* Full-height image treatment for public level cards. */
-  .level-card-public {
-    @apply grid min-h-[8.25rem] grid-cols-[5.5rem_minmax(0,1fr)] items-stretch sm:min-h-[9.75rem] sm:grid-cols-[6.5rem_minmax(0,1fr)];
   }
 
   /* Rank and linked level details in an admin row. */
@@ -137,21 +160,6 @@
     @apply pl-0;
   }
 
-  /* Main text/details column in a level card. */
-  .level-card-details {
-    @apply relative z-10 min-w-0 self-center py-4 pr-3;
-  }
-
-  /* Badge row for Demoted/Unrated level labels. */
-  .level-card-badges {
-    @apply mb-1 flex flex-wrap gap-1 text-caption font-bold uppercase tracking-label;
-  }
-
-  /* Individual Demoted or Unrated badge in a level card. */
-  .level-card-badge {
-    @apply rounded-pill bg-warning/15 px-2 py-0.5 text-warning;
-  }
-
   /* Level name in a level card. */
   .level-card-name {
     @apply block truncate text-item font-bold;
@@ -162,17 +170,7 @@
     @apply mt-1 block truncate text-label text-ink-secondary sm:text-body;
   }
 
-  /* Completion-count caption in a level card. */
-  .level-card-completions {
-    @apply mt-2 block truncate text-caption uppercase tracking-label text-ink-muted;
-  }
-
-  /* Verification-video thumbnail in a level card. */
-  .level-card-thumbnail {
-    @apply pointer-events-none absolute inset-y-0 right-0 z-0 grid h-auto w-[42%] place-items-center;
-  }
-
-  /* Shared slanted image frame used by level cards and level profiles. */
+  /* Shared slanted image frame used by public tiles, summaries, and profiles. */
   .level-thumbnail-frame {
     @apply relative overflow-hidden bg-media text-accent-bright/80 shadow-media;
     clip-path: var(--thumbnail-clip);
@@ -183,11 +181,6 @@
     clip-path: none;
     background-color: transparent;
     box-shadow: none;
-  }
-
-  /* Keep the card thumbnail absolute while allowing the shared frame to position its image. */
-  .level-card-thumbnail.level-thumbnail-frame {
-    @apply absolute inset-y-0 right-0 z-0;
   }
 
   /* Level image loaded from the Geometry Dash level-thumbnail service. */

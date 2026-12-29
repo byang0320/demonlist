@@ -7,3 +7,20 @@
 @import "../styles/admin.css";
 @import "../styles/forms.css";
 @import "../styles/auth.css";
+
+@layer components {
+  /* Status pills shared by the demonlists and individual level pages. */
+  .level-status-badge {
+    @apply rounded-pill px-2 py-0.5 text-caption font-bold normal-case tracking-label;
+    font-kerning: normal;
+    letter-spacing: 0.03em;
+  }
+
+  .level-status-badge-demoted {
+    @apply bg-danger/15 text-danger-text;
+  }
+
+  .level-status-badge-unrated {
+    @apply bg-warning/15 text-warning;
+  }
+}

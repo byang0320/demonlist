@@ -72,12 +72,12 @@ export default async function LevelProfilePage({
                 <div className="level-profile-meta">
                   <span className="level-profile-type">{level.type}</span>
                   {level.demoted && (
-                    <span className="level-profile-badge">
+                    <span className="level-status-badge level-status-badge-demoted">
                       Demoted
                     </span>
                   )}
                   {level.unrated && (
-                    <span className="level-profile-badge">
+                    <span className="level-status-badge level-status-badge-unrated">
                       Unrated
                     </span>
                   )}

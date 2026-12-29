@@ -8,15 +8,12 @@ export type LevelRankName = {
   name: string
 }
 
+export function countRankedLevels(type: LevelType) {
+  return prisma.level.count({ where: { status: 'ACTIVE', type } })
+}
+
 export function getNextAvailableRank(type: LevelType) {
-  return prisma.level
-    .count({
-      where: {
-        status: 'ACTIVE',
-        type,
-      },
-    })
-    .then((count) => count + 1)
+  return countRankedLevels(type).then((count) => count + 1)
 }
 
 export function listLevelRankNames(type: LevelType, excludeId?: string) {

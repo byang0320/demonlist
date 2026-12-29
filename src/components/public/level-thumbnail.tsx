@@ -1,21 +1,29 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { getLevelThumbnailUrl } from '@/lib/level-thumbnails'
 
 export function LevelThumbnail({
   levelId,
+  loading,
 }: {
   levelId: number
+  loading?: 'eager' | 'lazy'
 }) {
-  const [imageFailed, setImageFailed] = useState(false)
+  const [imageStatus, setImageStatus] = useState<'loading' | 'loaded' | 'failed'>('loading')
   const imageRef = useRef<HTMLImageElement>(null)
+  const attachImage = useCallback((image: HTMLImageElement | null) => {
+    imageRef.current = image
+    if (loading && image?.complete) {
+      setImageStatus(image.naturalWidth ? 'loaded' : 'failed')
+    }
+  }, [loading])
 
   useEffect(() => {
     const image = imageRef.current
 
-    if (!image || image.complete || typeof IntersectionObserver === 'undefined') {
+    if (loading || !image || image.complete || typeof IntersectionObserver === 'undefined') {
       return
     }
 
@@ -36,9 +44,9 @@ export function LevelThumbnail({
     observer.observe(image)
 
     return () => observer.disconnect()
-  }, [])
+  }, [loading])
 
-  if (imageFailed) {
+  if (imageStatus === 'failed') {
     return null
   }
 
@@ -46,12 +54,13 @@ export function LevelThumbnail({
     // This external image needs onError so unavailable level thumbnails can disappear cleanly.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      ref={imageRef}
+      ref={attachImage}
       src={getLevelThumbnailUrl(levelId)}
       alt=""
-      className="level-thumbnail-image"
-      loading="lazy"
-      onError={() => setImageFailed(true)}
+      className={loading && imageStatus !== 'loaded' ? 'level-thumbnail-image opacity-0' : 'level-thumbnail-image'}
+      loading={loading ?? 'lazy'}
+      onLoad={loading ? () => setImageStatus('loaded') : undefined}
+      onError={() => setImageStatus('failed')}
     />
   )
 }

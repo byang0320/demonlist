@@ -2,100 +2,67 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { AdminRankedLevels } from '@/components/admin/AdminRankedLevels'
+import { DemonListCard } from '@/components/public/demon-list-card'
 import { LevelModeNavigation } from '@/components/public/level-mode-navigation'
-import { LevelPlaceholder, LevelThumbnail } from '@/components/public/level-thumbnail'
+import { LevelPlaceholder } from '@/components/public/level-thumbnail'
 import { getLevelMode, type RouteSearchParams } from '@/features/levels/navigation'
-import { listRankedLevels, type LevelType, type RankedLevel } from '@/features/levels/queries'
-import { getLevelThumbnailUrl } from '@/lib/level-thumbnails'
+import { countRankedLevels, listRankedLevels, type LevelType, type RankedLevel } from '@/features/levels/queries'
 
-function LevelCardDetails({ level }: { level: RankedLevel }) {
-  return (
+const listRules: Record<LevelType, ReactNode> = {
+  Classic: (
     <>
-      <span className="level-card-rank">
-        {level.rank}
-      </span>
-      <span className="level-card-details">
-        {(level.demoted || level.unrated) && (
-          <span className="level-card-badges">
-            {level.demoted && (
-              <span className="level-card-badge">
-                Demoted
-              </span>
-            )}
-            {level.unrated && (
-              <span className="level-card-badge">
-                Unrated
-              </span>
-            )}
-          </span>
+      All levels on the Classic Demonlist were rated <strong>Extreme Demon</strong> at the time they were placed.
+    </>
+  ),
+  Platformer: (
+    <>
+      All levels on the Platformer Demonlist were rated either <strong>Extreme Demon</strong> or{' '}
+      <strong>Insane Demon</strong> at the time they were placed.
+    </>
+  ),
+}
+
+export async function DemonList({ searchParams }: { searchParams: RouteSearchParams }) {
+  const mode = getLevelMode(searchParams.type)
+  const otherMode = mode === 'Classic' ? 'Platformer' : 'Classic'
+  const [levels, otherCount] = await Promise.all([
+    listRankedLevels(mode),
+    countRankedLevels(otherMode),
+  ])
+  const counts = { Classic: 0, Platformer: 0 }
+  counts[mode] = levels.length
+  counts[otherMode] = otherCount
+
+  return (
+    <main className="public-page">
+      <div className="content-width">
+        <h1 className="demonlist-title public-demonlist-title">Demonlist</h1>
+        <div className="demonlist-toggle-wrapper">
+          <LevelModeNavigation path="/demonlist" searchParams={searchParams} mode={mode} counts={counts} />
+          <p className="demonlist-description" aria-live="polite">{listRules[mode]}</p>
+        </div>
+        {levels.length > 0 ? (
+          <ol className="level-list" aria-label={`${mode} ranked demon levels`} role="list">
+            {levels.map((level, index) => (
+              <DemonListCard key={level.id} level={level} eagerThumbnail={index < 3} />
+            ))}
+          </ol>
+        ) : (
+          <p className="empty-state">No ranked {mode} levels yet.</p>
         )}
-        <span className="level-card-name entity-link-name">
-          {level.name}
-        </span>
-        <span className="level-card-publisher">
-          by {level.publishedBy}
-        </span>
-        <span className="level-card-completions">
-          {level._count.completions}{' '}
-          {level._count.completions === 1 ? 'victor' : 'victors'}
-        </span>
-      </span>
-      <span
-        className="level-card-thumbnail level-thumbnail-frame"
-        aria-hidden="true"
-      >
-        <LevelThumbnail
-          levelId={level.ingameId}
-        />
-      </span>
-    </>
+      </div>
+    </main>
   )
 }
 
-function ThumbnailPreloads({ levels }: { levels: RankedLevel[] }) {
-  return (
-    <>
-      {levels.slice(0, 10).map((level) => (
-        <link
-          key={level.id}
-          rel="preload"
-          as="image"
-          href={getLevelThumbnailUrl(level.ingameId)}
-          fetchPriority="high"
-        />
-      ))}
-    </>
-  )
-}
-
-function LevelCard({ level }: { level: RankedLevel }) {
-  return (
-    <li>
-      <Link
-        className="level-card level-card-public"
-        href={`/levels/${level.slug}`}
-        aria-label={`Rank ${level.rank}: ${level.name}`}
-      >
-        <LevelCardDetails level={level} />
-      </Link>
-    </li>
-  )
-}
-
-export async function DemonList({
-  searchParams,
-  admin = false,
-}: {
-  searchParams: RouteSearchParams
-  admin?: boolean
-}) {
+export async function AdminDemonList({ searchParams }: { searchParams: RouteSearchParams }) {
   const mode = getLevelMode(searchParams.type)
   const [classicLevels, platformerLevels] = await Promise.all([
     listRankedLevels('Classic'),
     listRankedLevels('Platformer'),
   ])
 
-  const listPanel = (type: LevelType, levels: RankedLevel[]): ReactNode => (
+  const listPanel = (type: LevelType, levels: RankedLevel[]) => (
     <section aria-label={`${type} demonlist`}>
       {levels.length === 0 ? (
         <div className="level-list-empty">
@@ -105,53 +72,32 @@ export async function DemonList({
           <h2 className="level-list-empty-title">No ranked levels yet</h2>
           <p className="level-list-empty-description">The list will appear here once levels have been added.</p>
         </div>
-      ) : admin ? (
+      ) : (
         <AdminRankedLevels
           type={type}
           levels={levels.map(({ id, name, slug, rank, publishedBy }) => ({ id, name, slug, rank, publishedBy }))}
         />
-      ) : (
-        <ol className="level-list" aria-label={`${type} ranked demon levels`}>
-          {levels.map((level) => <LevelCard key={level.id} level={level} />)}
-        </ol>
       )}
     </section>
   )
 
   return (
     <main className="public-page">
-      {!admin && (
-        <>
-          <ThumbnailPreloads levels={classicLevels} />
-          <ThumbnailPreloads levels={platformerLevels} />
-        </>
-      )}
       <div className="content-width">
         <header className="demonlist-header">
           <div>
-            <h1 className="demonlist-title">{admin ? "Manage Levels" : "Stream VC Demonlist"}</h1>
+            <h1 className="demonlist-title">Manage Levels</h1>
           </div>
-          {admin && (
-            <Link
-              href="/admin/levels/new"
-              className="create-level-link"
-            >
-              + Create New Level
-            </Link>
-          )}
+          <Link href="/admin/levels/new" className="create-level-link">+ Create New Level</Link>
         </header>
         <div className="demonlist-toggle-wrapper">
           <LevelModeNavigation
-            path={admin ? '/admin/demonlist' : '/demonlist'}
+            path="/admin/demonlist"
             searchParams={searchParams}
             mode={mode}
             counts={{ Classic: classicLevels.length, Platformer: platformerLevels.length }}
           />
-          <p className="demonlist-description" aria-live="polite">
-            {mode === 'Platformer'
-              ? 'All levels on the Platformer Demonlist were rated either Extreme Demon or Insane Demon at the time they were placed.'
-              : 'All levels on the Classic Demonlist were rated Extreme Demon at the time they were placed.'}
-          </p>
+          <p className="demonlist-description" aria-live="polite">{listRules[mode]}</p>
         </div>
         <div hidden={mode !== 'Classic'}>{listPanel('Classic', classicLevels)}</div>
         <div hidden={mode !== 'Platformer'}>{listPanel('Platformer', platformerLevels)}</div>
