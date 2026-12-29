@@ -9,6 +9,7 @@ import {
 import { FormErrorSummary, FormField, inputProps } from '@/components/admin/form-fields'
 import { useFormFieldValidation } from '@/components/admin/form-validation'
 import { ProcessingLabel } from '@/components/processing-label'
+import { RequiredFieldsHint } from '@/components/required-fields'
 import { getPlayerProfileSlug } from '@/features/players/navigation'
 import { countries } from '@/lib/countries'
 
@@ -81,9 +82,10 @@ export default function PlayerForm({
       <section className="form-section form-section-grid">
         <div className="form-section-full">
           <h2 className="form-section-title">Player Information</h2>
+          <RequiredFieldsHint />
         </div>
 
-        <FormField field={fields.name} label="Name" className="form-section-full">
+        <FormField field={fields.name} label="Name" required className="form-section-full">
           <input
             autoComplete="off"
             {...inputProps(fields.name, undefined, profileLinkId)}
@@ -107,7 +109,7 @@ export default function PlayerForm({
             name="bio"
             maxLength={5000}
             defaultValue={submittedValues?.bio ?? initialValues?.bio ?? ''}
-            placeholder="Write a biography... (optional)"
+            placeholder="Write a biography..."
             onBlur={(event) => validateField('bio', event.currentTarget, 'Bio')}
           />
         </FormField>
@@ -119,7 +121,7 @@ export default function PlayerForm({
             name="avatarUrl"
             type="url"
             defaultValue={submittedValues?.avatarUrl ?? initialValues?.avatarUrl ?? ''}
-            placeholder="Paste an image link... (to be changed) (optional)"
+            placeholder="Paste an image link... (to be changed)"
             onBlur={(event) => validateField('avatarUrl', event.currentTarget, 'Avatar URL')}
           />
           <p id={`${fields.avatarUrl.id}-hint`} className="form-hint-leading">
@@ -136,7 +138,7 @@ export default function PlayerForm({
             onBlur={(event) => validateField('country1', event.currentTarget, 'Country')}
             defaultValue={submittedValues?.country1 ?? initialValues?.country1 ?? ''}
           >
-            <option value="">Select a Country (Optional)</option>
+            <option value="">Select a Country</option>
             {countries.map((country) => (
               <option key={country.code} value={country.code}>
                 {country.name} ({country.code})
@@ -154,7 +156,7 @@ export default function PlayerForm({
               onBlur={(event) => validateField('country2', event.currentTarget, 'Country 2')}
               defaultValue={submittedValues?.country2 ?? initialValues?.country2 ?? ''}
             >
-              <option value="">Select a Second Country (Optional)</option>
+              <option value="">Select a Second Country</option>
               {countries.filter((country) => country.code !== country1).map((country) => (
                 <option key={country.code} value={country.code}>
                   {country.name} ({country.code})
@@ -166,7 +168,7 @@ export default function PlayerForm({
       </section>
 
       <section className="form-section form-section-grid" aria-labelledby={fieldId('socials')}>
-        <h2 id={fieldId('socials')} className="form-section-title form-section-full">Socials (Optional)</h2>
+        <h2 id={fieldId('socials')} className="form-section-title form-section-full">Socials</h2>
 
         <FormField field={fields.discordHandle} label="Discord Username">
           <input

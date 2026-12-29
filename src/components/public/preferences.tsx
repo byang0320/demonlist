@@ -5,6 +5,7 @@ import { createContext, useContext, useId, useRef, useState, useTransition, type
 import { saveDateFormat } from '@/app/preferences-actions'
 import { Dialog, showDialog } from '@/components/dialog'
 import { ProcessingLabel } from '@/components/processing-label'
+import { RequiredFieldMark, RequiredFieldsHint } from '@/components/required-fields'
 import { dateFormats, defaultDateFormat, formatDate, type DateFormat } from '@/lib/date-formats'
 
 const DateFormatContext = createContext<DateFormat>(defaultDateFormat)
@@ -58,14 +59,15 @@ export function PreferencesButton() {
         <h2 id={id} className="preferences-title">Preferences</h2>
         <form ref={form} onSubmit={save}>
           <fieldset className="preferences-formats" key={dateFormat} disabled={pending}>
-            <legend>Date Format</legend>
+            <legend>Date Format&nbsp;<RequiredFieldMark /></legend>
             {dateFormats.map((format) => (
               <label key={format}>
-                <input type="radio" name="dateFormat" value={format} defaultChecked={format === dateFormat} data-dialog-initial-focus={format === dateFormat || undefined} />
+                <input type="radio" name="dateFormat" value={format} required defaultChecked={format === dateFormat} data-dialog-initial-focus={format === dateFormat || undefined} />
                 {formatDate(exampleDate, format)}
               </label>
             ))}
           </fieldset>
+          <RequiredFieldsHint />
           {error && <p className="form-error" role="alert">Unable to save your preferences. Please try again.</p>}
           <div className="modal-actions">
             <button type="button" className="preferences-cancel" onClick={() => dialog.current?.close()} disabled={pending}>Cancel</button>

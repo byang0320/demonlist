@@ -10,6 +10,7 @@ import { FormErrorSummary, FormField, inputProps } from '@/components/admin/form
 import { useFormFieldValidation } from '@/components/admin/form-validation'
 import { Dialog, showDialog } from '@/components/dialog'
 import { ProcessingLabel } from '@/components/processing-label'
+import { RequiredFieldsHint } from '@/components/required-fields'
 import { buildChangelogMessage, type LevelNameCounts } from '@/features/levels/changelog'
 import { getLevelSlugPreview } from '@/features/levels/navigation'
 import type { LevelRankName, LevelType } from '@/features/levels/queries'
@@ -311,10 +312,11 @@ export default function LevelForm({
       <section className="form-section form-section-grid">
         <div className="form-section-full">
           <h2 className="form-section-title">Level Information</h2>
+          <RequiredFieldsHint />
         </div>
 
         <div className={`form-row ${allowAutofill ? 'form-row-autofill' : ''}`}>
-          <FormField field={fields.ingameId} label="Level ID">
+          <FormField field={fields.ingameId} label="Level ID" required>
             <input
               {...inputProps(fields.ingameId)}
               autoComplete="off"
@@ -333,25 +335,29 @@ export default function LevelForm({
                   : undefined,
               )}
             />
+            {allowAutofill && (
+              <div role="status">
+                {latestAutofillSucceeded ? (
+                  <p className="form-success">Level information autofilled. You can edit any field before saving.</p>
+                ) : (
+                  <span className="sr-only">{autofillError}</span>
+                )}
+              </div>
+            )}
           </FormField>
           {allowAutofill && (
-            <>
-              <button
-                type="button"
-                onClick={autofillFromGDLevel}
-                disabled={autofilling || pending || isCopying}
-                className="form-secondary-button"
-              >
-                {autofilling ? <ProcessingLabel>Autofilling</ProcessingLabel> : latestAutofillSucceeded ? 'Autofilled' : autofilled ? 'Autofill Again' : 'Autofill'}
-              </button>
-              <span role="status" className="sr-only">
-                {autofillError || (latestAutofillSucceeded ? 'Level details autofilled.' : '')}
-              </span>
-            </>
+            <button
+              type="button"
+              onClick={autofillFromGDLevel}
+              disabled={autofilling || pending || isCopying}
+              className="form-secondary-button"
+            >
+              {autofilling ? <ProcessingLabel>Autofilling</ProcessingLabel> : latestAutofillSucceeded ? 'Autofilled' : autofilled ? 'Autofill Again' : 'Autofill'}
+            </button>
           )}
         </div>
 
-        <FormField field={fields.name} label="Name" className="form-section-full">
+        <FormField field={fields.name} label="Name" required className="form-section-full">
           <input
             autoComplete="off"
             {...inputProps(fields.name, undefined, levelLinkId)}
@@ -368,12 +374,13 @@ export default function LevelForm({
           </p>
         </FormField>
 
-        <FormField field={fields.type} label="Level Type">
+        <FormField field={fields.type} label="Level Type" required={!typeLocked}>
           <select
             {...inputProps(fields.type, typeLocked ? 'form-input-readonly' : undefined, `${fields.type.id}-hint`)}
             name="type"
             value={draft.type}
             disabled={typeLocked}
+            required={!typeLocked}
             onChange={(event) => setDraftField('type', event.target.value as LevelType)}
             onBlur={(event) => validateField('type', event.currentTarget, 'Level type')}
           >
@@ -423,7 +430,7 @@ export default function LevelForm({
           <h2 className="form-section-title">Metadata</h2>
         </div>
 
-        <FormField field={fields.publishedBy} label="Published by" className="form-section-full">
+        <FormField field={fields.publishedBy} label="Published by" required className="form-section-full">
           <input
             autoComplete="off"
             {...inputProps(fields.publishedBy)}
@@ -445,7 +452,7 @@ export default function LevelForm({
             maxLength={200}
             value={draft.createdBy}
             onChange={(event) => setDraftField('createdBy', event.target.value)}
-            placeholder="e.g. Riot and more (optional)"
+            placeholder="e.g. Riot and more"
             onBlur={(event) => validateField('createdBy', event.currentTarget, 'Created by')}
           />
         </FormField>
@@ -458,7 +465,7 @@ export default function LevelForm({
             maxLength={200}
             value={draft.verifiedBy}
             onChange={(event) => setDraftField('verifiedBy', event.target.value)}
-            placeholder="e.g. DoSh7t (optional)"
+            placeholder="e.g. DoSh7t"
             onBlur={(event) => validateField('verifiedBy', event.currentTarget, 'Verified by')}
           />
         </FormField>
@@ -471,7 +478,7 @@ export default function LevelForm({
             maxLength={5000}
             value={draft.description}
             onChange={(event) => setDraftField('description', event.target.value)}
-            placeholder="Optional"
+            placeholder="Copied verbatim from in-game..."
             onBlur={(event) => validateField('description', event.currentTarget, 'Description')}
           />
         </FormField>
@@ -484,7 +491,7 @@ export default function LevelForm({
             type="url"
             value={draft.videoUrl}
             onChange={(event) => setDraftField('videoUrl', event.target.value)}
-            placeholder="Paste a YouTube link (optional)"
+            placeholder="Paste a YouTube link..."
             onBlur={(event) => validateField('videoUrl', event.currentTarget, 'Verification video URL')}
           />
         </FormField>
@@ -504,7 +511,7 @@ export default function LevelForm({
           </dl>
         )}
 
-        <FormField field={fields.rank} label="Proposed Rank" className={initialValues ? undefined : 'form-section-full'}>
+        <FormField field={fields.rank} label="Proposed Rank" required className={initialValues ? undefined : 'form-section-full'}>
           <div className="form-number-control">
             <input
               autoComplete="off"

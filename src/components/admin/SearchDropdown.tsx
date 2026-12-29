@@ -16,6 +16,7 @@ export function SearchDropdown<Option extends { id: string }>({
   getLabel,
   renderOption,
   emptyAction,
+  required = false,
   readOnly = false,
   keepSelectionWhileSearching = false,
 }: {
@@ -29,6 +30,7 @@ export function SearchDropdown<Option extends { id: string }>({
   getLabel: (id: string) => string
   renderOption: (option: Option) => ReactNode
   emptyAction?: ReactNode
+  required?: boolean
   readOnly?: boolean
   keepSelectionWhileSearching?: boolean
 }) {
@@ -102,7 +104,7 @@ export function SearchDropdown<Option extends { id: string }>({
   }
 
   return (
-    <FormField field={field} label={label} className="form-autocomplete-label">
+    <FormField field={field} label={label} required={required} className="form-autocomplete-label">
       <input
         {...inputProps(field, undefined, selectionHintId)}
         autoComplete="off"
@@ -110,6 +112,7 @@ export function SearchDropdown<Option extends { id: string }>({
         value={inputValue}
         placeholder={`Search ${label}…`}
         role="combobox"
+        aria-required={required || undefined}
         aria-expanded={open}
         aria-autocomplete="list"
         aria-controls={open ? listId : undefined}

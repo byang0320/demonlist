@@ -9,6 +9,7 @@ import { SearchDropdown } from '@/components/admin/SearchDropdown'
 import { useFormFieldValidation, type FormFieldState } from '@/components/admin/form-validation'
 import { Dialog, showDialog } from '@/components/dialog'
 import { ProcessingLabel } from '@/components/processing-label'
+import { RequiredFieldsHint } from '@/components/required-fields'
 import { addDateInputSeparators, formatDate, getAmbiguousDate, invalidDateMessage, parseDate, type DateFormat } from '@/lib/date-formats'
 
 type LevelOption = {
@@ -158,7 +159,7 @@ function CompletionDateField({
           }}
         />
       </div>
-      <p id={hintId} className="form-hint">{dateFormat} (optional)</p>
+      <p id={hintId} className="form-hint">{dateFormat}</p>
     </FormField>
   )
 }
@@ -291,6 +292,7 @@ export default function CompletionForm({
             <Link className="form-hint-link" href="/admin/players/new" prefetch={false}>Create New Player</Link>{' '}
             <span>(if you have not created your Stream VC profile yet)</span>
           </p>
+          <RequiredFieldsHint />
         </div>
 
         <div className="form-grid">
@@ -302,6 +304,7 @@ export default function CompletionForm({
             value={levelId}
             onSelect={setLevelId}
             onValidate={(id) => setFieldError('levelId', id ? undefined : 'Level is required')}
+            required
             readOnly={readOnlySelections}
             renderOption={(level) => (
               <><span className="form-option-name">{level.name}</span><span className="form-option-detail">by {level.publishedBy}</span></>
@@ -317,6 +320,7 @@ export default function CompletionForm({
             value={playerId}
             onSelect={setPlayerId}
             onValidate={(id) => setFieldError('playerId', id ? undefined : 'Player is required')}
+            required
             readOnly={readOnlySelections}
             renderOption={(player) => player.name}
             getLabel={playerLabel}
@@ -335,7 +339,7 @@ export default function CompletionForm({
             onDateChange={updateDate}
             setError={(error) => setFieldError('completedAt', error)}
           />
-          <FormField key={submittedValues?.times} field={fields.times} label="How many times did you beat this?">
+          <FormField key={submittedValues?.times} field={fields.times} label="How many times did you beat this?" required>
             <input
               autoComplete="off"
               {...inputProps(fields.times, undefined, `${fields.times.id}-hint`)}
@@ -358,7 +362,7 @@ export default function CompletionForm({
             name="videoUrl"
             type="url"
             defaultValue={submittedValues?.videoUrl ?? initialValues?.videoUrl ?? ''}
-            placeholder="Paste a video link... (optional)"
+            placeholder="Paste a video link..."
             onBlur={(event) => validateField('videoUrl', event.currentTarget, 'Video URL')}
           />
         </FormField>
@@ -370,7 +374,7 @@ export default function CompletionForm({
             name="notes"
             maxLength={2000}
             defaultValue={submittedValues?.notes ?? initialValues?.notes ?? ''}
-            placeholder="Leave some notes about this completion that will be only visible to other admins (optional)"
+            placeholder="Leave some notes about this completion that will be only visible to other admins..."
             onBlur={(event) => validateField('notes', event.currentTarget, 'Notes')}
           />
         </FormField>

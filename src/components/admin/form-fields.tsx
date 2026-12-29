@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 
 import type { FormFieldState } from '@/components/admin/form-validation'
+import { RequiredFieldMark } from '@/components/required-fields'
 
 export function inputProps(field: FormFieldState, extraClass?: string, hintId?: string) {
   const invalid = Boolean(field.errors?.length)
@@ -14,15 +15,19 @@ export function inputProps(field: FormFieldState, extraClass?: string, hintId?: 
   }
 }
 
-export function FormField({ field, label, className, children }: {
+export function FormField({ field, label, required = false, className, children }: {
   field: FormFieldState
   label: string
+  required?: boolean
   className?: string
   children: ReactNode
 }) {
   return (
     <div className={className ? `form-label ${className}` : 'form-label'}>
-      <label htmlFor={field.id}>{label}</label>
+      <label htmlFor={field.id}>
+        {label}
+        {required && <>&nbsp;<RequiredFieldMark /></>}
+      </label>
       {children}
       {field.errors?.length ? <p id={`${field.id}-error`} className="form-error">{field.errors[0]}</p> : null}
     </div>
