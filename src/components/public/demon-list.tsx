@@ -82,13 +82,11 @@ export async function AdminDemonList({ searchParams }: { searchParams: RouteSear
   )
 
   return (
-    <main className="public-page">
-      <div className="content-width">
-        <header className="demonlist-header">
-          <div>
-            <h1 className="demonlist-title">Manage Levels</h1>
-          </div>
-          <Link href="/admin/levels/new" className="create-level-link">+ Create New Level</Link>
+    <main className="admin-page">
+      <div className="admin-page-content">
+        <header className="admin-page-header-split">
+          <h1 className="admin-page-title">Manage Levels</h1>
+          <Link href="/admin/levels/new" className="admin-create-link">Add level</Link>
         </header>
         <div className="demonlist-toggle-wrapper">
           <LevelModeNavigation

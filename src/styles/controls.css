@@ -42,8 +42,8 @@
     .admin-action-link, .admin-action-link-primary,
     .admin-confirmation-cancel, .admin-confirmation-delete, .admin-confirmation-save,
     .admin-create-link, .admin-delete-button, .admin-edit-link,
-    .create-level-link, .form-copy-button, .form-secondary-button,
-    .form-submit, .level-card-edit-link, .level-summary-link, .preferences-cancel,
+    .form-copy-button, .form-secondary-button,
+    .form-submit, .level-summary-link, .preferences-cancel,
     .preferences-save, .profile-link, .recovery-action
   ) {
     @apply inline-flex min-h-action cursor-pointer items-center justify-center rounded-control border border-transparent px-4 py-2 text-center text-label font-semibold no-underline transition-control;
@@ -63,7 +63,7 @@
 
   :is(
     .admin-action-link, .admin-confirmation-cancel, .admin-create-link, .admin-edit-link,
-    .create-level-link, .form-copy-button, .form-secondary-button, .level-card-edit-link,
+    .form-copy-button, .form-secondary-button,
     .preferences-cancel, .profile-link
   ) {
     @apply border-accent-line text-accent-bright;
@@ -73,7 +73,7 @@
     }
   }
 
-  :is(.admin-delete-button, .admin-edit-link, .level-card-edit-link, .profile-link) {
+  :is(.admin-delete-button, .admin-edit-link, .profile-link) {
     @apply min-h-action-compact px-3;
   }
 

@@ -18,7 +18,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import Link from 'next/link'
-import { useEffect, useId, useRef, useState, useTransition } from 'react'
+import { useEffect, useId, useRef, useState, useTransition, type CSSProperties } from 'react'
 
 import { moveLevelAction } from '@/app/admin/demonlist/actions'
 import { Dialog, showDialog } from '@/components/dialog'
@@ -62,17 +62,22 @@ function SortableLevel({ level, disabled }: { level: AdminRankedLevel; disabled:
         </button>
         <Link
           className="level-card-admin-link"
-          href={`/levels/${level.slug}`}
+          href={`/levels/${encodeURIComponent(level.slug)}`}
           aria-label={`Rank ${level.rank}: ${level.name} by ${level.publishedBy}`}
           draggable={false}
         >
           <span className="level-card-rank">{level.rank}</span>
           <span className="level-card-admin-details">
-            <span className="level-card-name entity-link-name" title={level.name}>{level.name}</span>
-            <span className="level-card-publisher mt-0" title={level.publishedBy}>by {level.publishedBy}</span>
+            <span className="level-card-name entity-link-name">{level.name}</span>
+            <span className="level-card-publisher">by {level.publishedBy}</span>
           </span>
         </Link>
-        <Link className="level-card-edit-link" href={`/admin/levels/${level.slug}/edit`} draggable={false}>
+        <Link
+          className="admin-action-link"
+          href={`/admin/levels/${encodeURIComponent(level.slug)}/edit`}
+          aria-label={`Edit ${level.name}`}
+          draggable={false}
+        >
           Edit
         </Link>
       </div>
@@ -89,6 +94,7 @@ function RankChangeDialog({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeResult = useRef<'saved' | 'stale'>(undefined)
+  const copying = useRef(false)
   const saving = useRef(false)
   const dialogId = useId()
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copying' | 'copied' | 'error'>('idle')
@@ -106,6 +112,9 @@ function RankChangeDialog({
   }
 
   async function copyChangelogMessage() {
+    if (copying.current || saving.current) return
+
+    copying.current = true
     setCopyStatus('copying')
 
     try {
@@ -113,11 +122,13 @@ function RankChangeDialog({
       setCopyStatus('copied')
     } catch {
       setCopyStatus('error')
+    } finally {
+      copying.current = false
     }
   }
 
   function confirmMove() {
-    if (copyStatus !== 'copied' || saving.current) return
+    if (copyStatus !== 'copied' || copying.current || saving.current) return
 
     saving.current = true
     setSaveError(false)
@@ -205,9 +216,10 @@ export function AdminRankedLevels({ levels, type }: { levels: AdminRankedLevel[]
   const from = move ? levels.findIndex((level) => level.id === move.levelId && level.rank === move.originalRank) : -1
   const to = move ? levels.findIndex((level) => level.id === move.targetLevelId && level.rank === move.targetRank) : -1
   const displayedLevels = from >= 0 && to >= 0 ? arrayMove(levels, from, to) : levels
+  const rankDigits = Math.max(3, String(levels.at(-1)?.rank ?? 0).length)
 
-  function proposeMove({ active, over }: DragEndEvent) {
-    if (!over || active.id === over.id) return
+  function reviewDraggedMove({ active, over }: DragEndEvent) {
+    if (move || !over || active.id === over.id) return
 
     const level = levels.find(({ id }) => id === active.id)
     const target = levels.find(({ id }) => id === over.id)
@@ -241,6 +253,8 @@ export function AdminRankedLevels({ levels, type }: { levels: AdminRankedLevel[]
   function closeDialog(result?: 'saved' | 'stale') {
     if (result === 'stale') {
       setNotice('The list changed while you were reviewing this move. Review the updated placements and try again.')
+    } else if (result === 'saved' && move) {
+      setNotice(`Moved ${move.name} to rank ${move.targetRank}.`)
     }
 
     setMove(null)
@@ -254,7 +268,7 @@ export function AdminRankedLevels({ levels, type }: { levels: AdminRankedLevel[]
         collisionDetection={closestCenter}
         modifiers={verticalModifiers}
         sensors={sensors}
-        onDragEnd={proposeMove}
+        onDragEnd={reviewDraggedMove}
         accessibility={{
           screenReaderInstructions: {
             draggable: 'Press space to pick up a level. Move it with the up and down arrow keys, then press space to review the placement or Escape to cancel.',
@@ -268,7 +282,11 @@ export function AdminRankedLevels({ levels, type }: { levels: AdminRankedLevel[]
         }}
       >
         <SortableContext items={displayedLevels} strategy={verticalListSortingStrategy}>
-          <ol className="level-list" aria-label={`${type} ranked demon levels`}>
+          <ol
+            className="level-list"
+            aria-label={`${type} ranked demon levels`}
+            style={{ '--admin-rank-digits': rankDigits } as CSSProperties}
+          >
             {displayedLevels.map((level) => (
               <SortableLevel key={level.id} level={level} disabled={levels.length < 2} />
             ))}
