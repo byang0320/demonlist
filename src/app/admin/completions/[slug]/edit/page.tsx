@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 
 import CompletionForm from '@/components/admin/CompletionForm'
 import { updateCompletionAction } from '@/app/admin/completions/[slug]/edit/actions'
+import { getAdminCompletionsPath, readCompletionListFilters } from '@/features/completions/navigation'
 import { getCompletionForAdmin, getCompletionFormOptions } from '@/features/completions/queries'
 import { getAdminPlayerProfilePath, getPlayerProfileViewParams, playerProfileSource } from '@/features/players/navigation'
 import { getDateFormat } from '@/lib/date-preference'
@@ -41,12 +42,13 @@ export default async function EditCompletionPage({
   }
 
   const requestedParams = await searchParams
+  const listFilters = readCompletionListFilters(requestedParams)
   const fromPlayerProfile = requestedParams.from === playerProfileSource
   const profileQuery = fromPlayerProfile ? getPlayerProfileViewParams(requestedParams).toString() : null
   const backHref = profileQuery === null
-    ? '/admin/completions'
+    ? getAdminCompletionsPath(listFilters)
     : getAdminPlayerProfilePath(completion.player.slug, profileQuery)
-  const updateAction = updateCompletionAction.bind(null, completion.id, dateFormat, profileQuery)
+  const updateAction = updateCompletionAction.bind(null, completion.id, dateFormat, profileQuery, listFilters)
 
   return (
     <main className="admin-page">

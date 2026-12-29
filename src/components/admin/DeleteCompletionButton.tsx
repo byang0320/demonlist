@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useId, useRef, useState, useTransition } from 'react'
 
 import { deleteCompletionAction } from '@/app/admin/completions/actions'
@@ -15,7 +14,6 @@ export default function DeleteCompletionButton({
   levelName: string
   playerName: string
 }) {
-  const router = useRouter()
   const dialog = useRef<HTMLDialogElement>(null)
   const submitting = useRef(false)
   const id = useId()
@@ -26,6 +24,8 @@ export default function DeleteCompletionButton({
     if (submitting.current) return
     submitting.current = true
     setError(null)
+    const row = dialog.current?.closest('.admin-record-row')
+    const nearby = (row?.nextElementSibling ?? row?.previousElementSibling)?.querySelector<HTMLAnchorElement>('.admin-record-link')
 
     startDelete(async () => {
       try {
@@ -36,8 +36,8 @@ export default function DeleteCompletionButton({
         }
 
         dialog.current?.close()
-        document.getElementById('admin-completions-heading')?.focus()
-        router.replace('/admin/completions', { scroll: false })
+        const focusTarget = nearby?.isConnected ? nearby : document.getElementById('admin-completions-heading')
+        focusTarget?.focus({ preventScroll: true })
       } catch {
         setError('Unable to delete the completion. Please try again.')
       } finally {

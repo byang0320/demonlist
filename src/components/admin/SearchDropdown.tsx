@@ -16,6 +16,7 @@ export function SearchDropdown<Option extends { id: string }>({
   getLabel,
   renderOption,
   readOnly = false,
+  keepSelectionWhileSearching = false,
 }: {
   field: FormFieldState
   label: string
@@ -27,6 +28,7 @@ export function SearchDropdown<Option extends { id: string }>({
   getLabel: (id: string) => string
   renderOption: (option: Option) => ReactNode
   readOnly?: boolean
+  keepSelectionWhileSearching?: boolean
 }) {
   const [draft, setDraft] = useState<{ value: string; text: string } | null>(null)
   const [open, setOpen] = useState(false)
@@ -34,8 +36,11 @@ export function SearchDropdown<Option extends { id: string }>({
   const selectedLabel = getLabel(value)
   const search = draft?.value === value ? draft.text : null
   const inputValue = search ?? selectedLabel
-  const selectedId = inputValue === selectedLabel ? value : ''
+  const selectedId = keepSelectionWhileSearching || inputValue === selectedLabel ? value : ''
   const listId = `${field.id}-options`
+  const selectionHintId = keepSelectionWhileSearching && open && value && inputValue !== selectedLabel
+    ? `${field.id}-selection`
+    : undefined
   const filtered = useMemo(() => {
     const query = search?.trim().toLowerCase()
     return query ? options.filter((option) => getLabel(option.id).toLowerCase().includes(query)) : options
@@ -86,7 +91,7 @@ export function SearchDropdown<Option extends { id: string }>({
   return (
     <FormField field={field} label={label} className="form-autocomplete-label">
       <input
-        {...inputProps(field, readOnly ? 'form-input-readonly' : undefined)}
+        {...inputProps(field, readOnly ? 'form-input-readonly' : undefined, selectionHintId)}
         autoComplete="off"
         name={`${name}Search`}
         value={inputValue}
@@ -107,12 +112,18 @@ export function SearchDropdown<Option extends { id: string }>({
         onKeyDown={readOnly ? undefined : handleKeyDown}
         onBlur={readOnly ? undefined : () => {
           close()
+          if (keepSelectionWhileSearching) setDraft(null)
           onValidate?.(selectedId)
         }}
       />
       <input type="hidden" name={name} value={selectedId} />
       {!readOnly && open && (
         <div className="autocomplete-menu">
+          {selectionHintId && (
+            <p id={selectionHintId} className="autocomplete-empty">
+              Current filter <span className="block">{selectedLabel}</span>
+            </p>
+          )}
           <ul id={listId} role="listbox" aria-label={label}>
             {filtered.map((option, index) => (
               <li

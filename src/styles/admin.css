@@ -24,29 +24,16 @@
     @apply self-start sm:self-auto;
   }
 
-  /* Filter panel on the admin completions page. */
-  .admin-filter-panel {
-    @apply mb-8 rounded-surface border border-line bg-surface/80 p-5 sm:p-7;
+  .admin-completion-filters {
+    @apply mb-6 grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))_auto];
   }
 
-  /* Heading row inside the completion filter panel. */
-  .admin-filter-header {
-    @apply mb-5 flex items-center justify-between gap-4;
-  }
-
-  /* Clear-filters button in the completion filter panel. */
   .admin-clear-filters {
-    @apply inline-flex min-h-action-compact cursor-pointer items-center text-label font-semibold text-ink-muted underline underline-offset-4 transition-control hover:text-ink-strong;
+    @apply justify-self-start disabled:cursor-not-allowed disabled:opacity-60;
   }
 
-  /* Full-width text search alternative for completion filters. */
   .admin-completion-search {
-    @apply block;
-  }
-
-  /* Separator between text search and tag-based completion filters. */
-  .admin-filter-or {
-    @apply py-4 text-center text-label font-semibold text-ink-muted;
+    @apply block min-w-0 sm:col-span-3 lg:col-span-1;
   }
 
   .admin-task-list {
@@ -111,24 +98,42 @@
     @apply text-success;
   }
 
-  /* Stacked list wrapper for admin completion records. */
   .admin-record-list {
-    @apply grid gap-3;
+    @apply list-none divide-y divide-line border-y border-line;
   }
 
-  /* Row containing a completion link and its Delete button. */
+  .admin-record-row,
+  .admin-record-header {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_5.5rem];
+  }
+
   .admin-record-row {
-    @apply relative;
+    @apply transition-control hover:bg-hover;
   }
 
-  /* Clickable completion record card in the admin completions list. */
-  .admin-record-card {
-    @apply block w-full min-w-0 rounded-surface border border-line bg-field/70 p-5 pr-24 text-ink-strong no-underline transition-control hover:bg-raised sm:pr-28;
+  .admin-record-header {
+    @apply hidden py-2 text-label font-semibold text-ink-muted sm:grid;
   }
 
-  /* Main sentence inside an admin completion record card. */
-  .admin-record-card-text {
-    @apply m-0 text-body leading-7;
+  .admin-record-columns {
+    @apply grid min-w-0 items-center gap-x-4 gap-y-1 px-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_7rem] sm:px-3;
+  }
+
+  .admin-record-link {
+    @apply self-stretch rounded-control py-3 text-label no-underline;
+  }
+
+  .admin-record-player,
+  .admin-record-name {
+    @apply block font-semibold wrap-anywhere;
+  }
+
+  .admin-record-publisher {
+    @apply block text-caption text-ink-muted wrap-anywhere;
+  }
+
+  .admin-record-date {
+    @apply text-caption tabular-nums text-ink-muted sm:text-label;
   }
 
   /* Divided directory rows for admin players. */
@@ -170,9 +175,8 @@
     @apply shrink-0;
   }
 
-  /* Red Delete button beside each admin completion record. */
   .admin-delete-button {
-    @apply absolute right-3 top-1/2 z-10 -translate-y-1/2 sm:right-4;
+    @apply mr-2 justify-self-end sm:mr-3;
   }
 
   .admin-confirmation-title {

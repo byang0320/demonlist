@@ -15,6 +15,7 @@
     .admin-rank-handle,
     .autocomplete-option,
     .admin-player-link,
+    .admin-record-link,
     .level-mode-link,
     .form-date-picker,
     .form-number-stepper-button,
@@ -33,7 +34,7 @@
     }
 
     @media (hover: hover) {
-      :is(a, .admin-player-row, .completion-record-row):hover & {
+      :is(a, .admin-player-row, .admin-record-row, .completion-record-row):hover & {
         @apply text-accent-bright;
       }
     }
@@ -74,12 +75,12 @@
     }
   }
 
-  :is(.admin-delete-button, .admin-edit-link, .profile-link) {
+  :is(.admin-edit-link, .profile-link) {
     @apply min-h-action-compact px-3;
   }
 
   .admin-delete-button {
-    @apply border-danger/60 bg-field text-danger-text hover:bg-danger/15;
+    @apply bg-danger/15 px-3 text-danger-text;
   }
 
   .admin-confirmation-delete {
@@ -183,7 +184,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :where(a, button, input, select, textarea, .admin-player-row, .admin-rank-row, .completion-record-row) {
+    :where(a, button, input, select, textarea, .admin-player-row, .admin-rank-row, .admin-record-row, .completion-record-row) {
       transition-duration: 0s !important;
     }
   }

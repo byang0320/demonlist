@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import DeleteCompletionButton from '@/components/admin/DeleteCompletionButton'
 import CompletionFilters from '@/components/admin/CompletionFilters'
+import { getAdminCompletionEditPath, readCompletionListFilters } from '@/features/completions/navigation'
 import { getCompletionFormOptions, listCompletionsForAdmin } from '@/features/completions/queries'
 import { formatDate } from '@/lib/date-formats'
 import { getDateFormat } from '@/lib/date-preference'
@@ -12,71 +13,70 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminCompletionsPage({
   searchParams,
-}: {
-  searchParams: Promise<{ levelId?: string; playerId?: string; search?: string }>
-}) {
-  const [{ levelId, playerId, search }, dateFormat] = await Promise.all([searchParams, getDateFormat()])
+}: PageProps<'/admin/completions'>) {
+  const [requestedParams, dateFormat] = await Promise.all([searchParams, getDateFormat()])
+  const filters = readCompletionListFilters(requestedParams)
+  const hasFilters = Boolean(filters.search || filters.levelId || filters.playerId)
   const [{ levels, players }, completions] = await Promise.all([
     getCompletionFormOptions(),
-    listCompletionsForAdmin({ levelId, playerId, search, dateFormat }),
+    listCompletionsForAdmin({ ...filters, dateFormat }),
   ])
 
   return (
     <main className="admin-page">
       <div className="admin-page-content">
         <header className="admin-page-header-split">
-          <div>
-            <h1 id="admin-completions-heading" className="admin-page-title" tabIndex={-1}>Manage Completions</h1>
-            <p className="admin-page-description">
-              Newest completion records appear at the top. Click on any record to edit it.
-            </p>
-          </div>
+          <h1 id="admin-completions-heading" className="admin-page-title" tabIndex={-1}>Manage Completions</h1>
           <Link
             href="/admin/completions/new"
             className="admin-create-link"
           >
-            + Create New Completion
+            Add completion
           </Link>
         </header>
 
-        <CompletionFilters
-          levels={levels}
-          players={players}
-          selectedLevelId={levelId}
-          selectedPlayerId={playerId}
-          selectedSearch={search}
-        />
+        <CompletionFilters levels={levels} players={players} filters={filters} />
 
         {completions.length > 0 ? (
-          <div className="admin-record-list">
-            {completions.map((completion) => {
-              const date = completion.completedAt
+          <>
+            <div className="admin-record-header" aria-hidden="true">
+              <div className="admin-record-columns">
+                <span>Player</span>
+                <span>Level</span>
+                <span>Completed</span>
+              </div>
+            </div>
+            <ul className="admin-record-list" role="list" aria-label="Completion records">
+              {completions.map(({ id, player, level, completedAt }) => {
+                const date = completedAt ? formatDate(completedAt, dateFormat) : null
 
-              return (
-                <div
-                  key={completion.id}
-                  className="admin-record-row"
-                >
-                  <Link
-                    href={`/admin/completions/${completion.id}/edit`}
-                    className="admin-record-card"
-                  >
-                    <p className="admin-record-card-text">
-                      <strong>{completion.player.name}</strong> completed <strong>{completion.level.name}</strong> by <strong>{completion.level.publishedBy}</strong>{date ? <> on <strong>{formatDate(date, dateFormat)}</strong></> : null}
-                    </p>
-                  </Link>
-                  <DeleteCompletionButton
-                    completionId={completion.id}
-                    levelName={completion.level.name}
-                    playerName={completion.player.name}
-                  />
-                </div>
-              )
-            })}
-          </div>
+                return (
+                  <li key={id} className="admin-record-row">
+                    <Link
+                      href={getAdminCompletionEditPath(id, filters)}
+                      className="admin-record-columns admin-record-link"
+                      aria-label={`Edit ${player.name}'s completion of ${level.name} by ${level.publishedBy}${date ? ` on ${date}` : ''}`}
+                      draggable={false}
+                      prefetch={false}
+                    >
+                      <span className="admin-record-player entity-link-name">{player.name}</span>
+                      <span className="admin-record-level">
+                        <span className="admin-record-name entity-link-name">{level.name}</span>
+                        <span className="admin-record-publisher">by {level.publishedBy}</span>
+                      </span>
+                      <span className="admin-record-date">
+                        {completedAt ? <time dateTime={completedAt.toISOString().slice(0, 10)}>{date}</time> : '—'}
+                      </span>
+                    </Link>
+                    <DeleteCompletionButton completionId={id} levelName={level.name} playerName={player.name} />
+                  </li>
+                )
+              })}
+            </ul>
+          </>
         ) : (
-          <p className="empty-state">
-            No completion records yet.
+          <p className="empty-state" role="status">
+            {hasFilters ? 'No completions match your filters.' : 'No completion records yet.'}
           </p>
         )}
       </div>

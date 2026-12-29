@@ -8,6 +8,7 @@ import {
   COMPLETION_REFERENCE_ERROR,
   updateCompletion,
 } from '@/features/completions/actions'
+import { getAdminCompletionsPath, type CompletionListFilters } from '@/features/completions/navigation'
 import {
   getCompletionFormSubmittedValues,
   updateCompletionSchema,
@@ -21,6 +22,7 @@ export async function updateCompletionAction(
   completionId: string,
   dateFormat: DateFormat,
   profileQuery: string | null,
+  listFilters: CompletionListFilters,
   _previousState: CompletionActionState,
   formData: FormData,
 ): Promise<CompletionActionState> {
@@ -66,7 +68,7 @@ export async function updateCompletionAction(
 
   redirect(
     profileQuery === null
-      ? '/admin/completions'
+      ? getAdminCompletionsPath(listFilters)
       : getAdminPlayerProfilePath(updatedCompletion.player.slug, profileQuery),
   )
 }
