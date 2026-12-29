@@ -5,7 +5,7 @@ import type { Metadata } from 'next'
 import CompletionForm from '@/components/admin/CompletionForm'
 import { updateCompletionAction } from '@/app/admin/completions/[slug]/edit/actions'
 import { getAdminCompletionsPath, readCompletionListFilters } from '@/features/completions/navigation'
-import { getCompletionForAdmin, getCompletionFormOptions } from '@/features/completions/queries'
+import { getCompletionForAdmin } from '@/features/completions/queries'
 import { getAdminPlayerProfilePath, getPlayerProfileViewParams, playerProfileSource } from '@/features/players/navigation'
 import { getDateFormat } from '@/lib/date-preference'
 
@@ -31,9 +31,8 @@ export default async function EditCompletionPage({
   searchParams,
 }: PageProps<'/admin/completions/[slug]/edit'>) {
   const { slug } = await params
-  const [completion, options, dateFormat] = await Promise.all([
+  const [completion, dateFormat] = await Promise.all([
     getCompletionForAdmin(slug),
-    getCompletionFormOptions(),
     getDateFormat(),
   ])
 
@@ -62,8 +61,8 @@ export default async function EditCompletionPage({
         <CompletionForm
           action={updateAction}
           dateFormat={dateFormat}
-          levels={options.levels}
-          players={options.players}
+          levels={[]}
+          players={[]}
           initialValues={{
             levelId: completion.levelId,
             playerId: completion.playerId,
@@ -74,7 +73,7 @@ export default async function EditCompletionPage({
             videoUrl: completion.videoUrl ?? '',
             notes: completion.notes ?? '',
           }}
-          submitLabel="Save"
+          submitLabel="Save completion"
           readOnlySelections
         />
       </div>

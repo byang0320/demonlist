@@ -168,7 +168,7 @@ export default function CompletionForm({
   action,
   dateFormat,
   initialValues,
-  submitLabel = 'Create Completion',
+  submitLabel = 'Add completion',
   readOnlySelections = false,
 }: {
   levels: LevelOption[]
@@ -254,6 +254,11 @@ export default function CompletionForm({
     startTransition(() => formAction(formData))
   }
 
+  function editCompletionDate() {
+    dateDialog.current?.close()
+    document.getElementById(fields.completedAt.id)?.focus()
+  }
+
   return (
     <form
       ref={formRef}
@@ -263,7 +268,12 @@ export default function CompletionForm({
       className="form-layout"
       noValidate
     >
-      <FormErrorSummary result={state} fieldId={(name) => name in fields ? fieldId(name) : undefined} />
+      <FormErrorSummary
+        result={state}
+        inlineErrorForm={formRef}
+        fieldId={(name) => (readOnlySelections && (name === 'levelId' || name === 'playerId')) || !(name in fields)
+          ? undefined : fieldId(name)}
+      />
 
       <section className="form-section">
         <div>
@@ -294,6 +304,7 @@ export default function CompletionForm({
               <><span className="form-option-name">{level.name}</span><span className="form-option-detail">by {level.publishedBy}</span></>
             )}
             getLabel={levelLabel}
+            emptyAction={<Link className="form-hint-link" href="/admin/levels/new" prefetch={false}>Add level</Link>}
           />
           <SearchDropdown
             label="Player"
@@ -306,6 +317,7 @@ export default function CompletionForm({
             readOnly={readOnlySelections}
             renderOption={(player) => player.name}
             getLabel={playerLabel}
+            emptyAction={<Link className="form-hint-link" href="/admin/players/new" prefetch={false}>Add player</Link>}
           />
         </div>
 
@@ -348,7 +360,7 @@ export default function CompletionForm({
           />
         </FormField>
 
-        <FormField key={`notes-${submittedValues?.notes}`} field={fields.notes} label="Other notes">
+        <FormField key={`notes-${submittedValues?.notes}`} field={fields.notes} label="Private notes">
           <textarea
             autoComplete="off"
             {...inputProps(fields.notes, 'form-textarea-small')}
@@ -387,7 +399,7 @@ export default function CompletionForm({
               <strong>{longDate.format(dateConfirmation.date)}</strong>?
             </p>
             <div className="confirmation-actions">
-              <button type="button" className="admin-confirmation-cancel" data-dialog-initial-focus onClick={() => dateDialog.current?.close()}>
+              <button type="button" className="admin-confirmation-cancel" data-dialog-initial-focus onClick={editCompletionDate}>
                 Edit date
               </button>
               <button type="button" className="admin-confirmation-cancel" onClick={() => submitConfirmedDate(dateConfirmation.alternative)}>

@@ -133,13 +133,13 @@
     @apply grid-flow-row;
   }
 
-  @media (width >= 40rem) {
+  @media (width >= 48rem) {
     .completion-date-dialog {
-      max-inline-size: 38rem;
+      max-inline-size: 44rem;
     }
 
     .completion-date-dialog .confirmation-actions {
-      grid-template-columns: max-content minmax(0, 1fr) max-content;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1.75fr);
     }
   }
 

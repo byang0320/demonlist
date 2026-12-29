@@ -15,6 +15,7 @@ export function SearchDropdown<Option extends { id: string }>({
   onValidate,
   getLabel,
   renderOption,
+  emptyAction,
   readOnly = false,
   keepSelectionWhileSearching = false,
 }: {
@@ -27,6 +28,7 @@ export function SearchDropdown<Option extends { id: string }>({
   onValidate?: (id: string) => void
   getLabel: (id: string) => string
   renderOption: (option: Option) => ReactNode
+  emptyAction?: ReactNode
   readOnly?: boolean
   keepSelectionWhileSearching?: boolean
 }) {
@@ -88,36 +90,49 @@ export function SearchDropdown<Option extends { id: string }>({
     }
   }
 
+  if (readOnly) {
+    return (
+      <FormField field={field} label={label}>
+        <select {...inputProps(field, 'form-input-readonly')} name={`${name}Search`} value={value} disabled>
+          <option value={value}>{selectedLabel}</option>
+        </select>
+        <input type="hidden" name={name} value={value} />
+      </FormField>
+    )
+  }
+
   return (
     <FormField field={field} label={label} className="form-autocomplete-label">
       <input
-        {...inputProps(field, readOnly ? 'form-input-readonly' : undefined, selectionHintId)}
+        {...inputProps(field, undefined, selectionHintId)}
         autoComplete="off"
         name={`${name}Search`}
         value={inputValue}
-        readOnly={readOnly}
         placeholder={`Search ${label.toLowerCase()}…`}
-        role={readOnly ? undefined : 'combobox'}
-        aria-expanded={readOnly ? undefined : open}
-        aria-autocomplete={readOnly ? undefined : 'list'}
+        role="combobox"
+        aria-expanded={open}
+        aria-autocomplete="list"
         aria-controls={open ? listId : undefined}
         aria-activedescendant={activeOptionId}
-        onChange={readOnly ? undefined : (event) => {
+        onChange={(event) => {
           setDraft({ value, text: event.target.value })
           setActiveId(null)
           setOpen(true)
         }}
-        onFocus={readOnly ? undefined : () => setOpen(true)}
-        onClick={readOnly ? undefined : () => setOpen(true)}
-        onKeyDown={readOnly ? undefined : handleKeyDown}
-        onBlur={readOnly ? undefined : () => {
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onKeyDown={handleKeyDown}
+        onBlur={() => {
           close()
           if (keepSelectionWhileSearching) setDraft(null)
           onValidate?.(selectedId)
         }}
       />
       <input type="hidden" name={name} value={selectedId} />
-      {!readOnly && open && (
+      {!selectedId && filtered.length === 0 && emptyAction && (
+        <span className="absolute right-0 top-0 text-caption">{emptyAction}</span>
+      )}
+      {open && (
         <div className="autocomplete-menu">
           {selectionHintId && (
             <p id={selectionHintId} className="autocomplete-empty">
