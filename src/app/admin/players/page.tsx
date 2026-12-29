@@ -15,24 +15,19 @@ export default async function AdminPlayersPage() {
     <main className="admin-page">
       <div className="admin-page-content">
         <header className="admin-page-header-split">
-          <div>
-            <h1 className="admin-page-title">Manage Players</h1>
-            <p className="admin-page-description">
-              View and edit Stream VC player profiles.
-            </p>
-          </div>
+          <h1 className="admin-page-title">Manage Players</h1>
           <Link
             href="/admin/players/new"
             className="admin-create-link"
           >
-            + Create New Player
+            Add player
           </Link>
         </header>
 
         {players.length > 0 ? (
-          <div className="admin-player-list">
+          <ul className="admin-player-list" role="list">
             {players.map((player) => (
-              <div
+              <li
                 key={player.slug}
                 className="admin-player-row"
               >
@@ -54,12 +49,13 @@ export default async function AdminPlayersPage() {
                 <Link
                   href={`/admin/players/${player.slug}/edit`}
                   className="admin-edit-link"
+                  aria-label={`Edit ${player.name}`}
                 >
                   Edit
                 </Link>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
           <p className="empty-state">
             No Stream VC players yet.

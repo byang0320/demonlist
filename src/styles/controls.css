@@ -14,6 +14,7 @@
   :where(
     .admin-rank-handle,
     .autocomplete-option,
+    .admin-player-link,
     .level-mode-link,
     .form-date-picker,
     .form-number-stepper-button,
@@ -32,7 +33,7 @@
     }
 
     @media (hover: hover) {
-      :is(a, .completion-record-row):hover & {
+      :is(a, .admin-player-row, .completion-record-row):hover & {
         @apply text-accent-bright;
       }
     }

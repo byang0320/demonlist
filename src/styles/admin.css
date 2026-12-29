@@ -131,19 +131,23 @@
     @apply m-0 text-body leading-7;
   }
 
-  /* Stacked list wrapper for admin player records. */
+  /* Divided directory rows for admin players. */
   .admin-player-list {
-    @apply grid gap-3;
+    @apply list-none divide-y divide-line border-y border-line;
   }
 
   /* Row containing a player link and its Edit button. */
   .admin-player-row {
-    @apply flex items-center gap-3 rounded-surface border border-line bg-field/70 p-4 text-ink-strong transition-control hover:bg-raised;
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-center transition-control hover:bg-hover;
+
+    & > .admin-edit-link {
+      @apply mr-2 min-h-action sm:mr-3;
+    }
   }
 
   /* Player profile link inside the admin player list. */
   .admin-player-link {
-    @apply flex min-w-0 flex-1 items-center gap-4 no-underline;
+    @apply flex min-w-0 items-center gap-3 self-stretch px-2 py-3 no-underline sm:gap-4 sm:px-3;
   }
 
   /* Flexible text column inside an admin player row. */
@@ -153,7 +157,7 @@
 
   /* Player name in an admin player row. */
   .admin-player-name {
-    @apply block truncate font-bold;
+    @apply block font-bold wrap-anywhere;
   }
 
   /* Completion-count caption beneath an admin player name. */
