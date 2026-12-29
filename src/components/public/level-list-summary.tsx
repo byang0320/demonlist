@@ -43,7 +43,7 @@ export function LevelListSummary({ title, href, stats }: LevelListSummaryProps) 
         {stats.hardestLevel.name}
       </p>
       <p className="summary-hardest-description">
-        Completed by: {stats.hardestLevel.players.length > 0 ? stats.hardestLevel.players.join(', ') : 'No players yet'}
+        Completed by {stats.hardestLevel.players.length > 0 ? stats.hardestLevel.players.join(', ') : 'No players yet'}
       </p>
     </>
   ) : (

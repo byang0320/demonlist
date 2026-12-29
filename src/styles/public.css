@@ -23,31 +23,6 @@
     @apply accent-accent;
   }
 
-  /* Hero card on the root homepage. */
-  .home-header {
-    @apply rounded-surface relative overflow-hidden border border-line bg-panel p-6 shadow-surface sm:p-12;
-  }
-
-  /* Decorative glow inside the homepage hero card. */
-  .home-header-glow {
-    @apply pointer-events-none absolute -right-24 -top-32 h-80 w-80 bg-ambient/15 blur-3xl;
-  }
-
-  /* Positioning context for homepage hero text. */
-  .home-header-content {
-    @apply relative;
-  }
-
-  /* Small “Welcome to the” kicker in the homepage hero. */
-  .home-kicker {
-    @apply mb-3 text-caption font-bold uppercase tracking-label text-accent-bright;
-  }
-
-  /* Introductory paragraph in the homepage hero. */
-  .home-intro {
-    @apply mt-6 text-body leading-7 text-ink-secondary sm:text-item;
-  }
-
   /* Side-by-side Classic and Platformer summary cards on the homepage. */
   .home-stats {
     @apply mt-5 grid gap-3 lg:grid-cols-2;
@@ -58,19 +33,9 @@
     @apply rounded-surface mt-5 border border-line bg-surface/80 p-5 sm:p-7;
   }
 
-  /* Heading block above the homepage player cards. */
-  .home-section-heading {
-    @apply mb-5;
-  }
-
-  /* “Jump to a profile” heading on the homepage. */
+  /* Heading above the homepage player cards. */
   .home-section-title {
-    @apply m-0 text-section font-bold;
-  }
-
-  /* Supporting text beneath the homepage profile heading. */
-  .home-section-description {
-    @apply mt-2 text-label text-ink-muted;
+    @apply mb-5 text-section font-bold;
   }
 
   /* Responsive grid containing homepage player cards. */

@@ -7,7 +7,7 @@ import { getHomePageData } from '@/features/home/queries'
 
 export const metadata = {
   title: 'Home',
-  description: 'Browse the Stream VC Geometry Dash demonlists and player profiles.',
+  description: 'Welcome to the Stream VC Demonlist!',
 }
 
 export const dynamic = 'force-dynamic'
@@ -18,20 +18,7 @@ export default async function HomePage() {
   return (
     <main className="home-page">
       <div className="content-width">
-        <header className="home-header">
-          <div className="home-header-glow" />
-          <div className="home-header-content">
-            <p className="home-kicker">
-              Welcome to the
-            </p>
-            <h1 className="home-title">
-              Stream VC Demonlist
-            </h1>
-            <p className="home-intro">
-              Explore the hardest levels the Stream VC has completed, and see who beat them.
-            </p>
-          </div>
-        </header>
+        <h1 className="home-title">Stream VC Demonlist</h1>
 
         <section className="home-stats" aria-label="Demonlist statistics">
           <LevelListSummary title="Classic Demonlist" href="/demonlist" stats={stats.classic} />
@@ -39,12 +26,7 @@ export default async function HomePage() {
         </section>
 
         <section id="players" className="home-profiles-section">
-          <div className="home-section-heading">
-            <h2 className="home-section-title">Jump to a profile</h2>
-            <p className="home-section-description">
-              Choose a Stream VC member to see their completed levels.
-            </p>
-          </div>
+          <h2 className="home-section-title">Our Players</h2>
           {players.length > 0 ? (
             <div className="home-player-grid">
               {players.map((player) => (
