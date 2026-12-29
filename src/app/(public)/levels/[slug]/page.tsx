@@ -40,6 +40,16 @@ export default async function LevelProfilePage({
     notFound()
   }
 
+  const { createdBy, verifiedBy } = level
+  let creatorCredit = ''
+  if (createdBy && createdBy === verifiedBy) {
+    creatorCredit = `Created and verified by ${createdBy}`
+  } else if (createdBy) {
+    creatorCredit = `Created by ${createdBy}${verifiedBy ? `, verified by ${verifiedBy}` : ''}`
+  } else if (verifiedBy) {
+    creatorCredit = `Verified by ${verifiedBy}`
+  }
+
   const thumbnail = (
     <div
       className="profile-thumbnail level-thumbnail-frame"
@@ -83,18 +93,22 @@ export default async function LevelProfilePage({
                   )}
                 </div>
                 <h1 className="profile-title">
-                  {level.name}
+                  {level.videoUrl ? (
+                    <a
+                      href={level.videoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${level.name} verification video`}
+                      className="text-inherit no-underline"
+                    >
+                      {level.name}
+                    </a>
+                  ) : level.name}
                 </h1>
                 <p className="level-profile-publisher">
                   Published by {level.publishedBy}
                 </p>
-                {(level.createdBy || level.verifiedBy) && (
-                  <p className="level-profile-creator">
-                    {level.createdBy
-                      ? `Created by ${level.createdBy}${level.verifiedBy ? `, verified by ${level.verifiedBy}` : ''}`
-                      : `Verified by ${level.verifiedBy}`}
-                  </p>
-                )}
+                {creatorCredit && <p className="level-profile-creator">{creatorCredit}</p>}
               </div>
             </div>
 

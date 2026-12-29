@@ -50,8 +50,10 @@
   --text-title-wide--line-height: 1.15;
   --text-rank: 1.5rem;
   --text-rank--line-height: 1.25;
-  --text-rank-feature: 3rem;
+  --text-rank-feature: 4.5rem;
   --text-rank-feature--line-height: 1;
+  --text-rank-feature-wide: 8rem;
+  --text-rank-feature-wide--line-height: 1;
   --tracking-label: 0.06em;
   --tracking-display: -0.025em;
 

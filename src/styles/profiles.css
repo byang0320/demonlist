@@ -136,7 +136,7 @@
 
   /* Level ID value. */
   .level-id-value {
-    @apply m-0 text-section font-bold tabular-nums text-accent-bright;
+    @apply m-0 text-2xl font-bold tabular-nums text-accent-bright;
   }
 
   /* Section containing profile completion records. */
@@ -285,7 +285,7 @@
 
   /* Large rank column on a level profile header. */
   .level-profile-rank {
-    @apply flex h-full w-max items-center justify-start whitespace-nowrap border-r border-line pr-4 text-left text-rank-feature font-bold tabular-nums tracking-display text-accent-bright sm:pr-8;
+    @apply flex h-full w-max items-center justify-start whitespace-nowrap border-r border-line pr-4 text-left text-rank-feature font-extrabold tabular-nums tracking-display text-accent-bright sm:pr-8 sm:text-rank-feature-wide;
   }
 
   /* Type/demotion/unrated metadata row on a level profile. */
