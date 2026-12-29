@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 
 import PlayerForm, { type PlayerFormValues } from '@/components/admin/PlayerForm'
 import { updatePlayerAction } from '@/app/admin/players/[slug]/edit/actions'
+import { getAdminPlayerProfilePath, getPlayerProfileViewParams, playerProfileSource } from '@/features/players/navigation'
 import { getPlayerForAdminBySlug } from '@/features/players/queries'
 
 export async function generateMetadata({
@@ -19,9 +20,8 @@ export async function generateMetadata({
 
 export default async function EditPlayerPage({
   params,
-}: {
-  params: Promise<{ slug: string }>
-}) {
+  searchParams,
+}: PageProps<'/admin/players/[slug]/edit'>) {
   const { slug } = await params
   const player = await getPlayerForAdminBySlug(slug)
 
@@ -29,7 +29,12 @@ export default async function EditPlayerPage({
     notFound()
   }
 
-  const updateAction = updatePlayerAction.bind(null, player.id)
+  const requestedParams = await searchParams
+  const profileQuery = requestedParams.from === playerProfileSource
+    ? getPlayerProfileViewParams(requestedParams).toString()
+    : null
+  const backHref = profileQuery === null ? '/admin/players' : getAdminPlayerProfilePath(player.slug, profileQuery)
+  const updateAction = updatePlayerAction.bind(null, player.id, profileQuery)
   const initialValues: PlayerFormValues = {
     name: player.name,
     slug: player.slug,
@@ -46,21 +51,18 @@ export default async function EditPlayerPage({
   return (
     <main className="admin-page">
       <div className="admin-form-content">
-        <Link href="/admin/players" className="back-link">
-          <span aria-hidden="true">←</span> Back to Player Management
+        <Link href={backHref} className="back-link">
+          <span aria-hidden="true">←</span> {profileQuery === null ? 'Back to Player Management' : 'Back to Player Profile'}
         </Link>
         <header>
           <h1 className="admin-page-title-wrapped">
             Edit Player: {player.name}
           </h1>
-          <p className="admin-page-description">
-            Update {player.name}&apos;s profile information.
-          </p>
         </header>
         <PlayerForm
           action={updateAction}
           initialValues={initialValues}
-          submitLabel="Save"
+          submitLabel="Save player"
         />
       </div>
     </main>

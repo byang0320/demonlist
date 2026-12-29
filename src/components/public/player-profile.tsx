@@ -7,6 +7,7 @@ import { PlayerAvatar } from '@/components/public/player-avatar'
 import { LevelModeNavigation } from '@/components/public/level-mode-navigation'
 import { ProfileInfoCards } from '@/components/public/profile-components'
 import { getLevelMode, type RouteSearchParams } from '@/features/levels/navigation'
+import { getAdminPlayerEditPath } from '@/features/players/navigation'
 import { countries } from '@/lib/countries'
 
 export async function PlayerProfile({
@@ -92,7 +93,7 @@ export async function PlayerProfile({
             </div>
             {isAdmin && (
               <Link
-                href={`/admin/players/${player.slug}/edit`}
+                href={getAdminPlayerEditPath(player.slug, searchParams)}
                 className="admin-edit-link player-profile-edit-link"
                 aria-label={`Edit profile for ${player.name}`}
               >

@@ -24,16 +24,11 @@ const optionalCountry = z.preprocess(
   z.enum(ISO_COUNTRY_CODES).nullable().optional(),
 )
 
-const slug = z
-  .string()
-  .trim()
-  .min(1, 'Slug is required')
-  .max(100, 'Slug must be 100 characters or fewer')
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must contain lowercase letters, numbers, and hyphens only')
+export const playerProfileNameError = 'Use at least one letter A–Z or a number in the name to create a profile link.'
+export const playerProfileConflictError = 'This profile link is already in use. Choose a different name.'
 
 export const playerFieldsSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(200),
-  slug,
   bio: optionalText(5_000),
   avatarUrl: optionalUrl,
   discordHandle: optionalText(100),
@@ -67,14 +62,13 @@ export const updatePlayerSchema = playerFieldsSchema.extend({
 })
 
 export type PlayerFields = z.infer<typeof playerFieldsSchema>
-export type CreatePlayerInput = z.infer<typeof createPlayerSchema>
-export type UpdatePlayerInput = z.infer<typeof updatePlayerSchema>
+export type CreatePlayerInput = PlayerFields & { slug: string }
+export type UpdatePlayerInput = z.infer<typeof updatePlayerSchema> & { slug: string }
 
-export type PlayerFormSubmittedValues = Partial<Record<keyof CreatePlayerInput, string>>
+export type PlayerFormSubmittedValues = Partial<Record<keyof PlayerFields, string>>
 
-const playerFormFields: (keyof CreatePlayerInput)[] = [
+const playerFormFields: (keyof PlayerFields)[] = [
   'name',
-  'slug',
   'bio',
   'avatarUrl',
   'discordHandle',

@@ -4,11 +4,15 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import {
+  getPlayerProfileIdentity,
   isPlayerSlugConflict,
   updatePlayer,
 } from '@/features/players/actions'
+import { getAdminPlayerProfilePath, getPlayerProfileSlug } from '@/features/players/navigation'
 import {
   getPlayerFormSubmittedValues,
+  playerProfileConflictError,
+  playerProfileNameError,
   updatePlayerSchema,
 } from '@/features/players/schemas'
 import { requireAdmin } from '@/lib/auth'
@@ -16,6 +20,7 @@ import type { PlayerActionState } from '@/app/admin/players/new/actions'
 
 export async function updatePlayerAction(
   playerId: string,
+  profileQuery: string | null,
   _previousState: PlayerActionState,
   formData: FormData,
 ): Promise<PlayerActionState> {
@@ -35,23 +40,36 @@ export async function updatePlayerAction(
   }
 
   let updatedPlayer: Awaited<ReturnType<typeof updatePlayer>>
+  let previousSlug: string
 
   try {
-    updatedPlayer = await updatePlayer(parsed.data)
+    const savedPlayer = await getPlayerProfileIdentity(playerId)
+    if (!savedPlayer) return { formError: 'This player could not be found.', values }
+
+    const slug = getPlayerProfileSlug(parsed.data.name, savedPlayer)
+    if (!slug) return { fieldErrors: { name: [playerProfileNameError] }, values }
+
+    previousSlug = savedPlayer.slug
+    updatedPlayer = await updatePlayer({ ...parsed.data, slug })
   } catch (error) {
+    if (isPlayerSlugConflict(error)) {
+      return { fieldErrors: { name: [playerProfileConflictError] }, values }
+    }
+
     console.error('Unable to update player', error)
 
     return {
-      formError: isPlayerSlugConflict(error)
-        ? 'A player with this slug already exists.'
-        : 'Unable to save the player. Please try again.',
+      formError: 'Unable to save the player. Please try again.',
       values,
     }
   }
 
   revalidatePath('/')
   revalidatePath('/admin/players')
-  revalidatePath(`/players/${updatedPlayer.slug}`)
+  for (const slug of new Set([previousSlug, updatedPlayer.slug])) {
+    revalidatePath(`/players/${encodeURIComponent(slug)}`)
+    revalidatePath(getAdminPlayerProfilePath(slug))
+  }
 
-  redirect('/admin/players')
+  redirect(profileQuery === null ? '/admin/players' : getAdminPlayerProfilePath(updatedPlayer.slug, profileQuery))
 }

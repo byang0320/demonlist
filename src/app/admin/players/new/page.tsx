@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import PlayerForm from '@/components/admin/PlayerForm'
 
-export const metadata = { title: 'Create New Player' }
+export const metadata = { title: 'Add player' }
 
 export default function NewPlayerPage() {
   return (
@@ -12,10 +12,7 @@ export default function NewPlayerPage() {
           <span aria-hidden="true">←</span> Back to Player Management
         </Link>
         <header>
-          <h1 className="admin-page-title">Create New Player</h1>
-          <p className="admin-page-description">
-            Add a new player to the Stream VC demonlist.
-          </p>
+          <h1 className="admin-page-title">Add player</h1>
         </header>
         <PlayerForm />
       </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 
 import type { FormFieldState } from '@/components/admin/form-validation'
 
@@ -29,19 +29,32 @@ export function FormField({ field, label, className, children }: {
   )
 }
 
-export function FormErrorSummary({ result, fieldId }: {
+export function FormErrorSummary({ result, fieldId, inlineErrorForm }: {
   result: { formError?: string; fieldErrors?: Partial<Record<string, string[]>> }
   fieldId: (name: string) => string | undefined
+  inlineErrorForm?: RefObject<HTMLFormElement | null>
 }) {
   const titleId = useId()
   const summary = useRef<HTMLDivElement>(null)
-  const issues = Object.entries(result.fieldErrors ?? {}).flatMap(([name, errors]) => (
-    errors?.[0] ? [{ name, message: errors[0] }] : []
-  ))
+  const issues = Object.entries(result.fieldErrors ?? {}).flatMap(([name, errors]) => {
+    const id = fieldId(name)
+    return errors?.[0] && !(inlineErrorForm && id) ? [{ name, message: errors[0], id }] : []
+  })
 
   useEffect(() => {
-    summary.current?.focus()
-  }, [result])
+    if (!inlineErrorForm) {
+      summary.current?.focus()
+      return
+    }
+
+    const invalidField = result.fieldErrors && inlineErrorForm.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    const target = invalidField ?? summary.current
+    if (!target) return
+
+    target.focus({ preventScroll: true })
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'center' })
+  }, [result, inlineErrorForm])
 
   if (!result.formError && !issues.length) return null
 
@@ -51,24 +64,21 @@ export function FormErrorSummary({ result, fieldId }: {
       {result.formError && <p>{result.formError}</p>}
       {issues.length > 0 && (
         <ul>
-          {issues.map(({ name, message }) => {
-            const id = fieldId(name)
-            return (
-              <li key={name}>
-                {id ? (
-                  <a href={`#${id}`} onClick={(event) => {
-                    const field = document.getElementById(id)
-                    if (field) {
-                      event.preventDefault()
-                      field.focus()
-                    }
-                  }}>
-                    {message}
-                  </a>
-                ) : message}
-              </li>
-            )
-          })}
+          {issues.map(({ name, message, id }) => (
+            <li key={name}>
+              {id ? (
+                <a href={`#${id}`} onClick={(event) => {
+                  const field = document.getElementById(id)
+                  if (field) {
+                    event.preventDefault()
+                    field.focus()
+                  }
+                }}>
+                  {message}
+                </a>
+              ) : message}
+            </li>
+          ))}
         </ul>
       )}
     </div>

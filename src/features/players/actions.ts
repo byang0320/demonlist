@@ -13,6 +13,13 @@ export function createPlayer(input: CreatePlayerInput) {
   })
 }
 
+export function getPlayerProfileIdentity(id: string) {
+  return prisma.player.findUnique({
+    where: { id },
+    select: { name: true, slug: true },
+  })
+}
+
 export function updatePlayer(input: UpdatePlayerInput) {
   return prisma.player.update({
     where: { id: input.id },
