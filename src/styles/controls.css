@@ -4,6 +4,12 @@
   transition-timing-function: var(--default-transition-timing-function);
 }
 
+@layer utilities {
+  :disabled {
+    cursor: default;
+  }
+}
+
 @layer components {
   /* Keep focus visible on both native controls and existing link-based actions. */
   :where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -60,7 +66,7 @@
   }
 
   .recovery-action:disabled {
-    @apply cursor-wait opacity-70;
+    @apply opacity-70;
   }
 
   :is(
@@ -104,7 +110,7 @@
   }
 
   :is(.admin-confirmation-cancel, .admin-confirmation-delete, .admin-confirmation-save, .form-copy-button, .form-secondary-button, .form-submit, .preferences-cancel, .preferences-save):disabled {
-    @apply cursor-not-allowed opacity-60;
+    @apply opacity-60;
   }
 
   .modal-dialog {

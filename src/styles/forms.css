@@ -50,7 +50,7 @@
 
   /* Read-only level/player value shown when editing a completion. */
   .form-input-readonly {
-    @apply cursor-default opacity-70;
+    @apply opacity-70;
   }
 
   .form-date-control {

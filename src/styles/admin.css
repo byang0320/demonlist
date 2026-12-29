@@ -29,7 +29,7 @@
   }
 
   .admin-clear-filters {
-    @apply justify-self-start disabled:cursor-not-allowed disabled:opacity-60;
+    @apply justify-self-start disabled:opacity-60;
   }
 
   .admin-completion-search {
@@ -225,7 +225,7 @@
   }
 
   .admin-rank-handle {
-    @apply grid h-11 w-11 touch-none cursor-grab select-none place-items-center text-ink-secondary transition-control hover:bg-accent-hover hover:text-ink-strong active:cursor-grabbing disabled:cursor-default disabled:opacity-45;
+    @apply grid h-11 w-11 touch-none cursor-grab select-none place-items-center text-ink-secondary transition-control hover:bg-accent-hover hover:text-ink-strong active:cursor-grabbing disabled:opacity-45;
   }
 
   .admin-rank-handle-dots {
