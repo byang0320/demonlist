@@ -29,6 +29,10 @@
     @apply border-b border-line bg-field px-page-gutter sm:px-page-gutter-wide;
   }
 
+  .site-header-admin {
+    background-color: #332640;
+  }
+
   .site-header-inner {
     @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2;
     grid-template-areas: "brand actions" "navigation navigation";

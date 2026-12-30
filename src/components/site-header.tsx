@@ -28,10 +28,10 @@ export function SiteHeader({ admin, actions }: { admin: boolean; actions?: React
   const pathname = usePathname()
 
   return (
-    <header className="site-header">
+    <header className={admin ? 'site-header site-header-admin' : 'site-header'}>
       <div className="site-header-inner content-width">
         <Link href="/" className="site-brand" aria-current={pathname === '/' ? 'page' : undefined}>
-          Stream VC Demonlist{admin && ' (ADMIN)'}
+          Stream VC Demonlist{admin && ' (Admin)'}
         </Link>
         <div className="site-header-actions">
           <PreferencesButton />
