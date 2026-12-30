@@ -53,6 +53,24 @@
     @apply opacity-70;
   }
 
+  .form-select-trigger {
+    @apply flex items-center justify-between gap-3 text-left;
+  }
+
+  .form-select-trigger:not(:disabled) {
+    @apply cursor-pointer;
+  }
+
+  .form-select-trigger:not(:disabled)::after {
+    @apply size-2 shrink-0 border-r border-b border-ink-muted;
+    content: "";
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  .form-select-trigger[aria-expanded="true"]::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+
   .form-date-control {
     @apply relative mt-2;
   }
@@ -254,6 +272,22 @@
 
   .autocomplete-option[data-active] {
     @apply bg-selected outline outline-2 -outline-offset-2 outline-focus;
+  }
+
+  .form-select-options .autocomplete-option[aria-selected="true"] {
+    @apply bg-selected text-accent-bright;
+  }
+
+  .form-select-options[data-placement="above"] {
+    @apply top-auto bottom-full mt-0 mb-2;
+  }
+
+  .form-select-options[data-placement="overlay"] {
+    @apply max-h-none;
+  }
+
+  .form-select-options[data-placement="inline"] {
+    @apply static max-h-none overflow-visible;
   }
 
   /* Empty-state message inside an autocomplete menu. */

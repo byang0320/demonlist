@@ -9,9 +9,12 @@ import {
 import { FormErrorSummary, FormField, inputProps } from '@/components/admin/form-fields'
 import { useFormFieldValidation } from '@/components/admin/form-validation'
 import { ProcessingLabel } from '@/components/processing-label'
-import { RequiredFieldsHint } from '@/components/required-fields'
+import { SelectDropdown } from '@/components/select-dropdown'
 import { getPlayerProfileSlug } from '@/features/players/navigation'
 import { countries } from '@/lib/countries'
+
+const countriesByName = countries.map(({ code, name }) => ({ value: code, label: `${name} (${code})` }))
+const countryOptions = [{ value: '', label: 'Select a Country' }, ...countriesByName]
 
 export type PlayerFormValues = {
   name: string
@@ -49,6 +52,11 @@ export default function PlayerForm({
   const submittedValues = state.values
   const [name, setName] = useState(submittedValues?.name ?? initialValues?.name ?? '')
   const [country1, setCountry1] = useState(submittedValues?.country1 ?? initialValues?.country1 ?? '')
+  const [country2, setCountry2] = useState(submittedValues?.country2 ?? initialValues?.country2 ?? '')
+  const secondCountryOptions = [
+    { value: '', label: 'Select a Second Country' },
+    ...countriesByName.filter(({ value }) => value !== country1),
+  ]
   const { fieldId, getField, validateField } = useFormFieldValidation<PlayerFieldName>(state.fieldErrors)
   const fields = {
     name: getField('name'),
@@ -82,7 +90,6 @@ export default function PlayerForm({
       <section className="form-section form-section-grid">
         <div className="form-section-full">
           <h2 className="form-section-title">Player Information</h2>
-          <RequiredFieldsHint />
         </div>
 
         <FormField field={fields.name} label="Name" required className="form-section-full">
@@ -130,39 +137,31 @@ export default function PlayerForm({
         </FormField>
 
         <FormField field={fields.country1} label="Country">
-          <select
-            autoComplete="off"
+          <SelectDropdown
             {...inputProps(fields.country1)}
             name="country1"
-            onChange={(event) => setCountry1(event.target.value)}
-            onBlur={(event) => validateField('country1', event.currentTarget, 'Country')}
-            defaultValue={submittedValues?.country1 ?? initialValues?.country1 ?? ''}
-          >
-            <option value="">Select a Country</option>
-            {countries.map((country) => (
-              <option key={country.code} value={country.code}>
-                {country.name} ({country.code})
-              </option>
-            ))}
-          </select>
+            label="Country"
+            options={countryOptions}
+            value={country1}
+            onChange={(value) => {
+              setCountry1(value)
+              if (!value || value === country2) setCountry2('')
+            }}
+            onValidate={(control) => validateField('country1', control, 'Country')}
+          />
         </FormField>
 
         {country1 && (
           <FormField field={fields.country2} label="Country 2">
-            <select
-              autoComplete="off"
+            <SelectDropdown
               {...inputProps(fields.country2)}
               name="country2"
-              onBlur={(event) => validateField('country2', event.currentTarget, 'Country 2')}
-              defaultValue={submittedValues?.country2 ?? initialValues?.country2 ?? ''}
-            >
-              <option value="">Select a Second Country</option>
-              {countries.filter((country) => country.code !== country1).map((country) => (
-                <option key={country.code} value={country.code}>
-                  {country.name} ({country.code})
-                </option>
-              ))}
-            </select>
+              label="Country 2"
+              options={secondCountryOptions}
+              value={country2}
+              onChange={setCountry2}
+              onValidate={(control) => validateField('country2', control, 'Country 2')}
+            />
           </FormField>
         )}
       </section>

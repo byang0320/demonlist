@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import PlayerForm from '@/components/admin/PlayerForm'
+import { RequiredFieldsHint } from '@/components/required-fields'
 
 export const metadata = { title: 'Add Player' }
 
@@ -13,6 +14,7 @@ export default function NewPlayerPage() {
         </Link>
         <header>
           <h1 className="admin-page-title">Add Player</h1>
+          <RequiredFieldsHint />
         </header>
         <PlayerForm />
       </div>

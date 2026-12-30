@@ -9,7 +9,6 @@ import { SearchDropdown } from '@/components/admin/SearchDropdown'
 import { useFormFieldValidation, type FormFieldState } from '@/components/admin/form-validation'
 import { Dialog, showDialog } from '@/components/dialog'
 import { ProcessingLabel } from '@/components/processing-label'
-import { RequiredFieldsHint } from '@/components/required-fields'
 import { addDateInputSeparators, formatDate, getAmbiguousDate, invalidDateMessage, parseDate, type DateFormat } from '@/lib/date-formats'
 
 type LevelOption = {
@@ -292,7 +291,6 @@ export default function CompletionForm({
             <Link className="form-hint-link" href="/admin/players/new" prefetch={false}>Create New Player</Link>{' '}
             <span>(if you have not created your Stream VC profile yet)</span>
           </p>
-          <RequiredFieldsHint />
         </div>
 
         <div className="form-grid">

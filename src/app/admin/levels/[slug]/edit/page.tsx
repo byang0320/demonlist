@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 import LevelForm, { type LevelFormValues } from '@/components/admin/LevelForm'
+import { RequiredFieldsHint } from '@/components/required-fields'
 import { updateLevelAction } from '@/app/admin/levels/[slug]/edit/actions'
 import { getAdminDemonlistPath } from '@/features/levels/navigation'
 import { getLevelForAdminBySlug, getLevelFormCatalog, getNextAvailableRank, listLevelRankNames } from '@/features/levels/queries'
@@ -73,6 +74,7 @@ export default async function EditLevelPage({
           <h1 className="admin-page-title-wrapped">
             Edit Level: {level.name}
           </h1>
+          <RequiredFieldsHint />
         </header>
         <LevelForm
           action={updateAction}

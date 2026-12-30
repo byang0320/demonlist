@@ -95,9 +95,7 @@ export function SearchDropdown<Option extends { id: string }>({
   if (readOnly) {
     return (
       <FormField field={field} label={label}>
-        <select {...inputProps(field, 'form-input-readonly')} name={`${name}Search`} value={value} disabled>
-          <option value={value}>{selectedLabel}</option>
-        </select>
+        <input {...inputProps(field, 'form-input-readonly')} type="text" value={selectedLabel} readOnly disabled />
         <input type="hidden" name={name} value={value} />
       </FormField>
     )

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 import PlayerForm, { type PlayerFormValues } from '@/components/admin/PlayerForm'
+import { RequiredFieldsHint } from '@/components/required-fields'
 import { updatePlayerAction } from '@/app/admin/players/[slug]/edit/actions'
 import { getAdminPlayerProfilePath, getPlayerProfileViewParams, playerProfileSource } from '@/features/players/navigation'
 import { getPlayerForAdminBySlug } from '@/features/players/queries'
@@ -58,6 +59,7 @@ export default async function EditPlayerPage({
           <h1 className="admin-page-title-wrapped">
             Edit Player: {player.name}
           </h1>
+          <RequiredFieldsHint />
         </header>
         <PlayerForm
           action={updateAction}

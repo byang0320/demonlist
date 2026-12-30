@@ -3,8 +3,12 @@
     @apply max-w-sm;
   }
 
+  .preferences-dialog:has(.form-select-options[data-placement="overlay"]) {
+    @apply overflow-visible;
+  }
+
   .preferences-title {
-    @apply mb-4 text-section font-bold;
+    @apply text-section font-bold;
   }
 
   .preferences-formats {

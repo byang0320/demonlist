@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import LevelForm from '@/components/admin/LevelForm'
+import { RequiredFieldsHint } from '@/components/required-fields'
 import { getLevelFormCatalog, getNextAvailableRank, listLevelRankNames } from '@/features/levels/queries'
 
 export const metadata = { title: 'Add Level' }
@@ -22,6 +23,7 @@ export default async function NewLevelPage() {
         </Link>
         <header>
           <h1 className="admin-page-title">Add Level</h1>
+          <RequiredFieldsHint />
         </header>
         <LevelForm
           maxRanks={{ Classic: classicMaxRank, Platformer: platformerMaxRank }}

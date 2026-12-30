@@ -209,12 +209,27 @@
     @apply border-l border-line;
   }
 
-  .level-mode-link[aria-current] {
+  .level-mode-link[aria-current],
+  .level-mode-link:has(> input:checked) {
     @apply bg-selected text-accent-bright shadow-selected-control;
   }
 
-  .level-mode-link:not([aria-current]) {
+  .level-mode-link:not([aria-current], :has(> input:checked, > input:disabled)) {
     @apply hover:bg-hover hover:text-ink-strong;
+  }
+
+  .level-mode-link:has(> input:enabled) {
+    @apply cursor-pointer;
+  }
+
+  .level-mode-link:has(> input:disabled:not(:checked)) {
+    @apply cursor-default text-ink-muted;
+  }
+
+  .level-mode-link:has(> input:focus-visible) {
+    @apply z-10;
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-offset));
   }
 
   @media (prefers-reduced-motion: reduce) {

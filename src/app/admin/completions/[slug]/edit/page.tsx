@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 import CompletionForm from '@/components/admin/CompletionForm'
+import { RequiredFieldsHint } from '@/components/required-fields'
 import { updateCompletionAction } from '@/app/admin/completions/[slug]/edit/actions'
 import { getAdminCompletionsPath, readCompletionListFilters } from '@/features/completions/navigation'
 import { getCompletionForAdmin } from '@/features/completions/queries'
@@ -57,6 +58,7 @@ export default async function EditCompletionPage({
         </Link>
         <header>
           <h1 className="admin-page-title">Edit Completion</h1>
+          <RequiredFieldsHint />
         </header>
         <CompletionForm
           action={updateAction}

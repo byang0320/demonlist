@@ -10,12 +10,16 @@ import { FormErrorSummary, FormField, inputProps } from '@/components/admin/form
 import { useFormFieldValidation } from '@/components/admin/form-validation'
 import { Dialog, showDialog } from '@/components/dialog'
 import { ProcessingLabel } from '@/components/processing-label'
-import { RequiredFieldsHint } from '@/components/required-fields'
+import { RequiredFieldMark } from '@/components/required-fields'
 import { buildChangelogMessage, type LevelNameCounts } from '@/features/levels/changelog'
 import { getLevelSlugPreview } from '@/features/levels/navigation'
 import type { LevelRankName, LevelType } from '@/features/levels/queries'
 
 const initialState: LevelActionState = {}
+const levelTypeOptions = [
+  { value: 'Classic', label: 'Classic' },
+  { value: 'Platformer', label: 'Platformer' },
+] as const
 
 export type LevelFormValues = {
   ingameId: number
@@ -135,6 +139,14 @@ export default function LevelForm({
     videoUrl: getField('videoUrl'),
   }
   const levelLinkId = `${fields.name.id}-level-link`
+  const levelTypeHintId = `${fields.type.id}-hint`
+  const levelTypeHint = (
+    <p id={levelTypeHintId} className="form-hint">
+      {typeLocked
+        ? 'You cannot change the level type retroactively. Delete this (by messaging Whisper) and create a new level if you need to change the type.'
+        : 'Make sure the correct level type is chosen; it cannot be changed later.'}
+    </p>
+  )
   const takenSlugSet = useMemo(() => new Set(takenSlugs), [takenSlugs])
   const levelSlug = getLevelSlugPreview(draft.name, draft.publishedBy, takenSlugSet, initialValues)
 
@@ -312,7 +324,6 @@ export default function LevelForm({
       <section className="form-section form-section-grid">
         <div className="form-section-full">
           <h2 className="form-section-title">Level Information</h2>
-          <RequiredFieldsHint />
         </div>
 
         <div className={`form-row ${allowAutofill ? 'form-row-autofill' : ''}`}>
@@ -374,26 +385,31 @@ export default function LevelForm({
           </p>
         </FormField>
 
-        <FormField field={fields.type} label="Level Type" required={!typeLocked}>
-          <select
-            {...inputProps(fields.type, typeLocked ? 'form-input-readonly' : undefined, `${fields.type.id}-hint`)}
-            name="type"
-            value={draft.type}
-            disabled={typeLocked}
-            required={!typeLocked}
-            onChange={(event) => setDraftField('type', event.target.value as LevelType)}
-            onBlur={(event) => validateField('type', event.currentTarget, 'Level type')}
-          >
-            <option value="Classic">Classic</option>
-            <option value="Platformer">Platformer</option>
-          </select>
-          {typeLocked && <input name="type" type="hidden" value={draft.type} />}
-          <p id={`${fields.type.id}-hint`} className="form-hint">
-            {typeLocked
-              ? 'You cannot change the level type retroactively. Delete this (by messaging Whisper) and create a new level if you need to change the type.'
-              : 'Make sure the correct level type is chosen; it cannot be changed later.'}
-          </p>
-        </FormField>
+        {typeLocked && <input name="type" type="hidden" value={draft.type} />}
+        <fieldset className="form-label min-w-0" disabled={typeLocked} aria-describedby={levelTypeHintId}>
+          <legend>Level Type{!typeLocked && <>&nbsp;<RequiredFieldMark /></>}</legend>
+          <div className={`level-mode-navigation mt-2 grid grid-cols-2 ${fields.type.errors?.length ? 'border-danger' : ''}`}>
+            {levelTypeOptions.map(({ value, label }, index) => (
+              <label key={value} className="level-mode-link relative">
+                <input
+                  {...inputProps(fields.type, undefined, levelTypeHintId)}
+                  id={index === 0 ? fields.type.id : `${fields.type.id}-${value.toLowerCase()}`}
+                  className="sr-only"
+                  type="radio"
+                  name="type"
+                  value={value}
+                  checked={draft.type === value}
+                  required={!typeLocked}
+                  onChange={() => setDraftField('type', value)}
+                  onBlur={(event) => validateField('type', event.currentTarget, 'Level type')}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          {levelTypeHint}
+          {fields.type.errors?.length ? <p id={`${fields.type.id}-error`} className="form-error">{fields.type.errors[0]}</p> : null}
+        </fieldset>
 
         <div className="form-toggle-stack form-toggle-pair">
           <label className="form-toggle-row form-toggle-copy">

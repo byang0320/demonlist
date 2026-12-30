@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { createCompletionAction } from '@/app/admin/completions/new/actions'
 import CompletionForm from '@/components/admin/CompletionForm'
+import { RequiredFieldsHint } from '@/components/required-fields'
 import { getCompletionFormOptions } from '@/features/completions/queries'
 import { getDateFormat } from '@/lib/site-preferences'
 
@@ -20,6 +21,7 @@ export default async function NewCompletionPage() {
         </Link>
         <header>
           <h1 className="admin-page-title">Add Completion</h1>
+          <RequiredFieldsHint />
         </header>
         <CompletionForm
           action={createCompletionAction.bind(null, dateFormat)}
