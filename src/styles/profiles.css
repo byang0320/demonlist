@@ -1,7 +1,7 @@
 @layer components {
   /* Shared card shell for player and level profile headers. */
   .profile-header {
-    @apply rounded-surface overflow-hidden border border-line bg-panel shadow-surface;
+    @apply rounded-surface overflow-hidden border border-line border-t-accent-line bg-surface shadow-surface;
   }
 
   /* Responsive content layout inside a player profile header. */
@@ -80,7 +80,7 @@
 
   /* Individual bordered card inside the player completion-summary row. */
   .profile-info-card {
-    @apply rounded-surface border border-line bg-hover/50 p-4;
+    @apply rounded-surface border border-line bg-surface p-4;
   }
 
   /* Shared value style for the count and hardest completion. */
@@ -88,9 +88,13 @@
     @apply mt-2 text-title font-bold tabular-nums tracking-display text-ink-strong;
   }
 
+  .profile-info-card .profile-info-value {
+    @apply font-display text-score;
+  }
+
   /* Clickable hardest-level card on player profiles. */
   .profile-hardest-link {
-    @apply rounded-surface block border border-line bg-hover/50 p-4 text-ink-strong no-underline transition-control hover:bg-hover;
+    @apply rounded-surface block border border-line bg-surface p-4 text-ink-strong no-underline transition-control hover:border-accent-line hover:bg-raised;
   }
 
   /* Hardest-level name inside a player profile card. */
@@ -110,7 +114,7 @@
 
   /* Description card beneath a level profile header. */
   .level-description-card {
-    @apply grid gap-6 border-t border-line p-5 sm:grid-cols-[minmax(0,1fr)_max-content] sm:gap-8 sm:p-8;
+    @apply grid gap-6 border-t border-line bg-inset p-5 sm:grid-cols-[minmax(0,1fr)_max-content] sm:gap-8 sm:p-8;
   }
 
   /* Flexible description column beside the level ID. */
@@ -179,7 +183,7 @@
 
   /* Selected sort option on a profile. */
   .sort-button-active {
-    @apply bg-selected text-accent-bright;
+    @apply bg-selected text-accent-bright shadow-selected-control;
   }
 
   /* Unselected sort option on a profile. */
@@ -188,7 +192,7 @@
   }
 
   .completion-table-shell {
-    @apply hidden overflow-hidden rounded-surface border border-line bg-surface/80 sm:block;
+    @apply hidden overflow-hidden rounded-surface border border-line bg-surface sm:block;
   }
 
   .completion-table {
@@ -196,7 +200,7 @@
   }
 
   .completion-table thead {
-    @apply border-b border-line bg-hover/50 text-caption font-semibold text-ink-muted;
+    @apply border-b border-line bg-raised text-caption font-semibold text-ink-secondary;
   }
 
   .completion-table tbody,
@@ -227,7 +231,7 @@
   }
 
   .completion-record-row {
-    @apply cursor-pointer transition-[background-color] hover:bg-hover/50 focus-within:bg-hover/50;
+    @apply cursor-pointer transition-[background-color] hover:bg-hover focus-within:bg-hover;
   }
 
   .completion-entity-link {
@@ -256,7 +260,7 @@
   }
 
   .completion-mobile-list {
-    @apply rounded-surface border border-line bg-surface/80 sm:hidden;
+    @apply rounded-surface border border-line bg-surface sm:hidden;
   }
 
   .completion-mobile-row {

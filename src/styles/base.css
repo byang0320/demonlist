@@ -1,6 +1,6 @@
 @layer base {
   body {
-    @apply font-body text-body;
+    @apply bg-canvas font-body text-body text-ink;
   }
 }
 
@@ -26,11 +26,11 @@
   }
 
   .site-header {
-    @apply border-b border-line bg-field px-page-gutter sm:px-page-gutter-wide;
+    @apply border-b border-line bg-navigation px-page-gutter sm:px-page-gutter-wide;
   }
 
   .site-header-admin {
-    background-color: #332640;
+    @apply border-admin-header-line bg-admin-header;
   }
 
   .site-header-inner {
@@ -44,7 +44,7 @@
   }
 
   .site-brand {
-    @apply flex min-h-action items-center font-bold text-ink-strong no-underline;
+    @apply flex min-h-action items-center font-bold text-accent-bright no-underline;
     grid-area: brand;
   }
 
@@ -75,14 +75,18 @@
   }
 
   .site-nav-link[aria-current] {
-    @apply bg-selected text-ink-strong;
+    @apply bg-selected text-accent-bright shadow-selected-control;
   }
 
   .public-page,
   .home-page,
   .admin-page,
   .auth-page {
-    @apply bg-canvas px-page-gutter text-ink sm:px-page-gutter-wide;
+    @apply px-page-gutter text-ink sm:px-page-gutter-wide;
+    background-color: var(--pattern-canvas);
+    background-image: var(--page-pattern);
+    background-size: var(--pattern-size, auto);
+    background-position: var(--pattern-position, left top);
   }
 
   .public-page,
@@ -96,12 +100,8 @@
     @apply pb-6 sm:pb-12;
   }
 
-  .public-page {
-    @apply bg-public;
-  }
-
   .home-page {
-    @apply overflow-hidden bg-home;
+    @apply overflow-hidden;
   }
 
   .admin-page {
@@ -129,7 +129,31 @@
   .admin-page-title-wrapped,
   .recovery-title,
   .auth-title {
-    @apply text-title font-bold tracking-display sm:text-title-wide;
+    @apply font-display text-title font-extrabold tracking-display sm:text-title-wide;
+  }
+
+  /* Keep the existing line breaks where mobile content has less room. */
+  .home-title,
+  .profile-title,
+  .admin-page-title,
+  .admin-page-title-wrapped,
+  .recovery-title,
+  .auth-title {
+    @apply max-sm:font-body max-sm:font-bold;
+  }
+
+  .home-section-title,
+  .level-summary-title,
+  .completion-records-title,
+  .preferences-title,
+  .admin-task-title,
+  .admin-confirmation-title,
+  .form-section-title {
+    @apply font-display;
+  }
+
+  .level-summary-title {
+    @apply max-sm:font-body;
   }
 
   .eyebrow {
@@ -141,7 +165,7 @@
   }
 
   .player-avatar {
-    @apply relative grid shrink-0 place-items-center overflow-hidden rounded-control border border-line bg-media font-bold text-accent-bright;
+    @apply relative grid shrink-0 place-items-center overflow-hidden rounded-control border border-line-strong bg-media font-bold text-accent-bright;
   }
 
   .player-avatar-compact {

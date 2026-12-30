@@ -14,7 +14,6 @@ type NavigationLink = {
 
 const publicLinks: NavigationLink[] = [
   { label: 'Demonlist', href: '/demonlist', section: '/levels' },
-  { label: 'Players', href: '/#players', section: '/players' },
 ]
 
 const adminLinks: NavigationLink[] = [

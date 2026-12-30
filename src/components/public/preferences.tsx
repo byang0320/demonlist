@@ -2,22 +2,27 @@
 
 import { createContext, useContext, useId, useRef, useState, useTransition, type FormEvent } from 'react'
 
-import { saveDateFormat } from '@/app/preferences-actions'
+import { savePreferences } from '@/app/preferences-actions'
 import { Dialog, showDialog } from '@/components/dialog'
 import { ProcessingLabel } from '@/components/processing-label'
 import { RequiredFieldMark, RequiredFieldsHint } from '@/components/required-fields'
-import { dateFormats, defaultDateFormat, formatDate, type DateFormat } from '@/lib/date-formats'
+import { backgroundPatterns, defaultBackgroundPattern } from '@/lib/background-patterns'
+import { dateFormats, defaultDateFormat, formatDate } from '@/lib/date-formats'
+import type { SitePreferences } from '@/lib/site-preferences'
 
-const DateFormatContext = createContext<DateFormat>(defaultDateFormat)
+const PreferencesContext = createContext<SitePreferences>({
+  dateFormat: defaultDateFormat,
+  backgroundPattern: defaultBackgroundPattern,
+})
 const exampleDate = new Date('2026-01-23T00:00:00Z')
-export const DateFormatProvider = DateFormatContext.Provider
+export const PreferencesProvider = PreferencesContext.Provider
 
 export function useDateFormat() {
-  return useContext(DateFormatContext)
+  return useContext(PreferencesContext).dateFormat
 }
 
 export function PreferencesButton() {
-  const dateFormat = useDateFormat()
+  const { dateFormat, backgroundPattern } = useContext(PreferencesContext)
   const id = useId()
   const dialog = useRef<HTMLDialogElement>(null)
   const form = useRef<HTMLFormElement>(null)
@@ -35,7 +40,7 @@ export function PreferencesButton() {
 
     startSave(async () => {
       try {
-        if (await saveDateFormat(data)) dialog.current?.close()
+        if (await savePreferences(data)) dialog.current?.close()
         else setError(true)
       } catch {
         setError(true)
@@ -67,6 +72,12 @@ export function PreferencesButton() {
               </label>
             ))}
           </fieldset>
+          <label className="form-label mt-4 block">
+            Background Pattern
+            <select key={backgroundPattern} className="form-input font-normal" name="backgroundPattern" defaultValue={backgroundPattern} disabled={pending}>
+              {backgroundPatterns.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
           <RequiredFieldsHint />
           {error && <p className="form-error" role="alert">Unable to save your preferences. Please try again.</p>}
           <div className="modal-actions">

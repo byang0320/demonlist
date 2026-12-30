@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { createCompletionAction } from '@/app/admin/completions/new/actions'
 import CompletionForm from '@/components/admin/CompletionForm'
 import { getCompletionFormOptions } from '@/features/completions/queries'
-import { getDateFormat } from '@/lib/date-preference'
+import { getDateFormat } from '@/lib/site-preferences'
 
 export const metadata = { title: 'Add Completion' }
 

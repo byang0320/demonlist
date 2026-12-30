@@ -6,7 +6,7 @@
 
   /* Standard bordered form section, used by completion forms. */
   .form-section {
-    @apply grid gap-5 rounded-surface border border-line bg-surface/80 p-5 sm:p-7;
+    @apply grid gap-5 rounded-surface border border-line bg-surface p-5 sm:p-7;
   }
 
   /* Two-column form-section variant used by level and player forms. */

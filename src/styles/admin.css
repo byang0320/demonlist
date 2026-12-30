@@ -66,7 +66,7 @@
 
   /* Shared freeform notes panel on the admin dashboard. */
   .admin-notes-panel {
-    @apply rounded-surface border border-line bg-surface/80 p-5 sm:p-7;
+    @apply rounded-surface border border-line bg-surface p-5 sm:p-7;
   }
 
   /* Actions and save feedback beneath admin notes. */

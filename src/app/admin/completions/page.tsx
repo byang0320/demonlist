@@ -5,7 +5,7 @@ import CompletionFilters from '@/components/admin/CompletionFilters'
 import { getAdminCompletionEditPath, readCompletionListFilters } from '@/features/completions/navigation'
 import { getCompletionFormOptions, listCompletionsForAdmin } from '@/features/completions/queries'
 import { formatDate } from '@/lib/date-formats'
-import { getDateFormat } from '@/lib/date-preference'
+import { getDateFormat } from '@/lib/site-preferences'
 
 export const metadata = { title: 'Completions' }
 

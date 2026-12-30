@@ -1,8 +1,8 @@
 import './globals.css'
 import type { Metadata } from 'next'
 
-import { DateFormatProvider } from '@/components/public/preferences'
-import { getDateFormat } from '@/lib/date-preference'
+import { PreferencesProvider } from '@/components/public/preferences'
+import { getSitePreferences } from '@/lib/site-preferences'
 
 export const metadata: Metadata = {
     title: {
@@ -13,14 +13,14 @@ export const metadata: Metadata = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-    const dateFormat = await getDateFormat()
+    const preferences = await getSitePreferences()
 
     return (
-        <html lang="en">
+        <html lang="en" data-background-pattern={preferences.backgroundPattern}>
         <body>
-          <DateFormatProvider value={dateFormat}>
+          <PreferencesProvider value={preferences}>
             {children}
-          </DateFormatProvider>
+          </PreferencesProvider>
         </body>
         </html>
     );

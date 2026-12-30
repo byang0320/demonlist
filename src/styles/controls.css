@@ -86,10 +86,10 @@
   }
 
   :is(.admin-action-link-primary, .admin-confirmation-save, .form-submit, .level-summary-link, .preferences-save, .recovery-action) {
-    @apply bg-accent text-on-accent;
+    @apply bg-accent text-on-accent shadow-primary-control;
 
     &:not(:disabled):hover {
-      @apply bg-accent-bright;
+      @apply bg-accent-fill-hover;
     }
   }
 
@@ -102,10 +102,10 @@
     .form-copy-button, .form-secondary-button,
     .preferences-cancel, .profile-link
   ) {
-    @apply border-accent-line text-accent-bright;
+    @apply border-line-strong bg-inset text-accent-bright;
 
     &:not(:disabled):hover {
-      @apply bg-accent-hover;
+      @apply border-accent-line bg-raised;
     }
   }
 
@@ -198,7 +198,7 @@
   }
 
   .level-mode-navigation {
-    @apply flex w-full overflow-hidden rounded-control border border-accent-line bg-surface text-label font-semibold text-ink-secondary;
+    @apply flex w-full overflow-hidden rounded-control border border-line-strong bg-inset text-label font-semibold text-ink-secondary;
   }
 
   .level-mode-link {
@@ -206,11 +206,11 @@
   }
 
   .level-mode-link + .level-mode-link {
-    @apply border-l border-accent-line;
+    @apply border-l border-line;
   }
 
   .level-mode-link[aria-current] {
-    @apply bg-selected text-ink-strong;
+    @apply bg-selected text-accent-bright shadow-selected-control;
   }
 
   .level-mode-link:not([aria-current]) {

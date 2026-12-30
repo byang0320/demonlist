@@ -6,7 +6,7 @@
 
   /* Centered admin login card. */
   .auth-card {
-    @apply grid w-full max-w-md gap-4 rounded-surface border border-line bg-surface/90 p-5 sm:p-8;
+    @apply grid w-full max-w-md gap-4 rounded-surface border border-line bg-surface p-5 sm:p-8;
   }
 
   .auth-sign-in {

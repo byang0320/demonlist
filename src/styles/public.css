@@ -30,7 +30,7 @@
 
   /* Profile-selection panel on the homepage. */
   .home-profiles-section {
-    @apply rounded-surface mt-5 border border-line bg-surface/80 p-5 sm:p-7;
+    @apply rounded-surface mt-5 border border-line bg-surface p-5 shadow-surface sm:p-7;
   }
 
   /* Heading above the homepage player cards. */
@@ -45,7 +45,7 @@
 
   /* Clickable player profile card on the homepage. */
   .home-player-card {
-    @apply rounded-surface flex items-center gap-4 border border-line bg-field/70 p-4 text-ink-strong no-underline transition-control hover:bg-raised;
+    @apply rounded-surface flex items-center gap-4 border border-line bg-inset p-4 text-ink-strong no-underline transition-control hover:border-line-strong hover:bg-raised;
   }
 
   /* Flexible text column in a homepage player card. */
@@ -128,12 +128,16 @@
 
   /* Visual shell for admin level cards. */
   .level-card {
-    @apply rounded-surface relative overflow-hidden border border-line bg-level-card text-inherit transition-control hover:bg-panel;
+    @apply rounded-surface relative overflow-hidden border border-line border-l-line-strong bg-surface text-inherit shadow-surface transition-control hover:border-line-strong hover:border-l-accent hover:bg-raised;
   }
 
   /* Rank column in a level card. */
   .level-card-rank {
     @apply relative z-10 self-center pl-4 text-left text-rank font-bold tabular-nums tracking-display text-accent-bright sm:pl-6;
+  }
+
+  .level-card-public .level-card-rank {
+    @apply font-display;
   }
 
   /* Level name in a level card. */
@@ -148,7 +152,7 @@
 
   /* Shared slanted image frame used by public tiles, summaries, and profiles. */
   .level-thumbnail-frame {
-    @apply relative overflow-hidden bg-media text-accent-bright/80 shadow-media;
+    @apply relative overflow-hidden bg-media text-accent-bright/80;
     clip-path: var(--thumbnail-clip);
   }
 
@@ -156,7 +160,6 @@
   .level-thumbnail-frame:empty {
     clip-path: none;
     background-color: transparent;
-    box-shadow: none;
   }
 
   /* Level image loaded from the Geometry Dash level-thumbnail service. */
@@ -166,12 +169,12 @@
 
   /* Summary card shown for Classic/Platformer stats on the homepage. */
   .level-summary {
-    @apply rounded-surface overflow-hidden border border-line bg-surface/80;
+    @apply rounded-surface overflow-hidden border border-line border-t-accent-line bg-surface shadow-surface;
   }
 
   /* Header row inside a homepage level summary card. */
   .level-summary-heading {
-    @apply flex items-center justify-between gap-3 p-5 pb-4 sm:p-6 sm:pb-5;
+    @apply flex items-center justify-between gap-3 bg-raised p-5 pb-4 sm:p-6 sm:pb-5;
   }
 
   /* Title inside a homepage level summary card. */
@@ -206,7 +209,7 @@
 
   /* Large number in a homepage summary statistic. */
   .level-summary-number {
-    @apply m-0 text-title font-bold tabular-nums tracking-display text-ink-strong;
+    @apply m-0 font-display text-title font-bold tabular-nums tracking-display text-score;
   }
 
   /* Caption beneath a homepage summary statistic. */

@@ -7,7 +7,7 @@ import { updateCompletionAction } from '@/app/admin/completions/[slug]/edit/acti
 import { getAdminCompletionsPath, readCompletionListFilters } from '@/features/completions/navigation'
 import { getCompletionForAdmin } from '@/features/completions/queries'
 import { getAdminPlayerProfilePath, getPlayerProfileViewParams, playerProfileSource } from '@/features/players/navigation'
-import { getDateFormat } from '@/lib/date-preference'
+import { getDateFormat } from '@/lib/site-preferences'
 
 export async function generateMetadata({
   params,
