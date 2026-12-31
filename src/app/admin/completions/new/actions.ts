@@ -61,6 +61,8 @@ export async function createCompletionAction(
   revalidatePath('/')
   revalidatePath('/admin')
   revalidatePath('/admin/completions')
+  revalidatePath('/admin/demonlist')
+  revalidatePath('/admin/players')
   revalidatePath('/demonlist')
 
   redirect('/admin/completions')

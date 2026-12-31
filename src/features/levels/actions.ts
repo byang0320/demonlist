@@ -133,7 +133,7 @@ export async function createLevel(input: CreateLevelInput) {
         rank: true,
       },
     })
-  })
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 }
 
 /**
@@ -258,7 +258,35 @@ export async function updateLevel(input: UpdateLevelInput) {
       },
     })
     return { ...updatedLevel, previousSlug: currentLevel.slug }
-  })
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+}
+
+export function deleteLevel(id: string) {
+  return prisma.$transaction(async (tx) => {
+    const level = await tx.level.delete({
+      where: { id, completions: { none: {} } },
+      select: { rank: true, type: true },
+    })
+    const followingLevels = { type: level.type, rank: { gt: level.rank } }
+    const lastLevel = await tx.level.findFirst({
+      where: followingLevels,
+      orderBy: { rank: 'desc' },
+      select: { rank: true },
+    })
+
+    if (!lastLevel) return
+
+    // Free the following rank slots before shifting them down by one, including archived levels.
+    const offset = lastLevel.rank + 1
+    await tx.level.updateMany({
+      where: followingLevels,
+      data: { rank: { decrement: offset } },
+    })
+    await tx.level.updateMany({
+      where: { type: level.type, rank: { lt: 0 } },
+      data: { rank: { increment: offset - 1 } },
+    })
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 }
 
 /**

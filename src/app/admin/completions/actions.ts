@@ -22,6 +22,8 @@ export async function deleteCompletionAction(completionId: string) {
   revalidatePath('/')
   revalidatePath('/admin')
   revalidatePath('/admin/completions')
+  revalidatePath('/admin/demonlist')
+  revalidatePath('/admin/players')
   revalidatePath('/demonlist')
 
   return { error: null }

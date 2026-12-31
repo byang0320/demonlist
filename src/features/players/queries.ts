@@ -5,6 +5,7 @@ export type PlayerCompletionSort = 'rank' | 'alphabetical' | 'date'
 export function listPlayersForAdmin() {
   return prisma.player.findMany({
     select: {
+      id: true,
       name: true,
       slug: true,
       avatarUrl: true,

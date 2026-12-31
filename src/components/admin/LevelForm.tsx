@@ -565,7 +565,7 @@ export default function LevelForm({
           <p id={`${fields.rank.id}-hint`} className="form-hint">
             {typeLocked
               ? 'If changed, the ranks of other levels will be adjusted automatically!'
-              : 'Levels currently placed at this rank and below will move down by one.'} This number should be between 1 and {maxRank}
+              : 'Levels currently placed at and below this rank will move down by one.'} This number should be between 1 and {maxRank}
           </p>
         </FormField>
 

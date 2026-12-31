@@ -1,7 +1,8 @@
 import Link from 'next/link'
 
+import { deletePlayerAction } from '@/app/admin/players/actions'
+import DeleteRecordButton from '@/components/admin/DeleteRecordButton'
 import { PlayerAvatar } from '@/components/public/player-avatar'
-
 import { listPlayersForAdmin } from '@/features/players/queries'
 
 export const metadata = { title: 'Players' }
@@ -15,7 +16,7 @@ export default async function AdminPlayersPage() {
     <main className="admin-page">
       <div className="admin-page-content">
         <header className="admin-page-header-split">
-          <h1 className="admin-page-title">Manage Players</h1>
+          <h1 className="admin-page-title" tabIndex={-1}>Manage Players</h1>
           <Link
             href="/admin/players/new"
             className="admin-create-link"
@@ -46,13 +47,25 @@ export default async function AdminPlayersPage() {
                     </span>
                   </span>
                 </Link>
-                <Link
-                  href={`/admin/players/${player.slug}/edit`}
-                  className="admin-edit-link"
-                  aria-label={`Edit ${player.name}`}
-                >
-                  Edit
-                </Link>
+                <div className="admin-row-actions">
+                  {player._count.completions === 0 && (
+                    <DeleteRecordButton
+                      recordId={player.id}
+                      recordType="Player"
+                      label={`Delete ${player.name}`}
+                      deleteAction={deletePlayerAction}
+                    >
+                      <strong>{player.name}</strong>
+                    </DeleteRecordButton>
+                  )}
+                  <Link
+                    href={`/admin/players/${player.slug}/edit`}
+                    className="admin-edit-link"
+                    aria-label={`Edit ${player.name}`}
+                  >
+                    Edit
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>

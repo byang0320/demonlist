@@ -138,12 +138,16 @@
     @apply list-none divide-y divide-line border-y border-line;
   }
 
-  /* Row containing a player link and its Edit button. */
+  /* Row containing a player link and its actions. */
   .admin-player-row {
     @apply grid grid-cols-[minmax(0,1fr)_auto] items-center transition-control hover:bg-hover;
 
-    & > .admin-edit-link {
-      @apply mr-2 min-h-action sm:mr-3;
+    & > .admin-row-actions {
+      @apply mr-2 sm:mr-3;
+    }
+
+    & .admin-edit-link {
+      @apply min-h-action;
     }
   }
 
@@ -172,7 +176,11 @@
     @apply shrink-0;
   }
 
-  .admin-delete-button {
+  .admin-row-actions {
+    @apply flex items-center gap-2;
+  }
+
+  .admin-record-row > .admin-delete-button {
     @apply mr-2 justify-self-end sm:mr-3;
   }
 
@@ -187,7 +195,7 @@
   .level-card-admin {
     @apply grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 sm:gap-4;
 
-    & > .admin-action-link {
+    & > .admin-row-actions > .admin-action-link {
       @apply px-3;
     }
   }

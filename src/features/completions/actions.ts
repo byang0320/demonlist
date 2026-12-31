@@ -32,8 +32,9 @@ export async function createCompletion(input: AddCompletionInput) {
       },
     })
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      throw new Error(COMPLETION_DUPLICATE_ERROR)
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2002') throw new Error(COMPLETION_DUPLICATE_ERROR)
+      if (error.code === 'P2003') throw new Error(COMPLETION_REFERENCE_ERROR)
     }
 
     throw error

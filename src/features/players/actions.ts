@@ -45,3 +45,10 @@ export function updatePlayer(input: UpdatePlayerInput) {
 export function isPlayerSlugConflict(error: unknown) {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
 }
+
+export function deletePlayer(id: string) {
+  return prisma.player.delete({
+    where: { id, completions: { none: {} } },
+    select: { slug: true },
+  })
+}

@@ -20,14 +20,15 @@ import {
 import Link from 'next/link'
 import { useEffect, useId, useRef, useState, useTransition, type CSSProperties } from 'react'
 
-import { moveLevelAction } from '@/app/admin/demonlist/actions'
+import { deleteLevelAction, moveLevelAction } from '@/app/admin/demonlist/actions'
+import DeleteRecordButton from '@/components/admin/DeleteRecordButton'
 import { Dialog, showDialog } from '@/components/dialog'
 import { ProcessingLabel } from '@/components/processing-label'
 import { buildChangelogMessage, type LevelNameCounts } from '@/features/levels/changelog'
 import type { LevelType, RankedLevel } from '@/features/levels/queries'
 import type { MoveLevelInput } from '@/features/levels/schemas'
 
-type AdminRankedLevel = Pick<RankedLevel, 'id' | 'name' | 'slug' | 'rank' | 'publishedBy'>
+type AdminRankedLevel = Pick<RankedLevel, 'id' | 'name' | 'slug' | 'rank' | 'publishedBy'> & { canDelete: boolean }
 
 type ProposedMove = MoveLevelInput & { name: string }
 
@@ -73,14 +74,26 @@ function SortableLevel({ level, disabled }: { level: AdminRankedLevel; disabled:
             <span className="level-card-publisher">by {level.publishedBy}</span>
           </span>
         </Link>
-        <Link
-          className="admin-action-link"
-          href={`/admin/levels/${encodeURIComponent(level.slug)}/edit`}
-          aria-label={`Edit ${level.name}`}
-          draggable={false}
-        >
-          Edit
-        </Link>
+        <div className="admin-row-actions">
+          {level.canDelete && (
+            <DeleteRecordButton
+              recordId={level.id}
+              recordType="Level"
+              label={`Delete ${level.name}`}
+              deleteAction={deleteLevelAction}
+            >
+              <strong>{level.name}</strong> by <strong>{level.publishedBy}</strong>
+            </DeleteRecordButton>
+          )}
+          <Link
+            className="admin-action-link"
+            href={`/admin/levels/${encodeURIComponent(level.slug)}/edit`}
+            aria-label={`Edit ${level.name}`}
+            draggable={false}
+          >
+            Edit
+          </Link>
+        </div>
       </div>
     </li>
   )

@@ -1,7 +1,8 @@
 import Link from 'next/link'
 
-import DeleteCompletionButton from '@/components/admin/DeleteCompletionButton'
+import { deleteCompletionAction } from '@/app/admin/completions/actions'
 import CompletionFilters from '@/components/admin/CompletionFilters'
+import DeleteRecordButton from '@/components/admin/DeleteRecordButton'
 import { getAdminCompletionEditPath, readCompletionListFilters } from '@/features/completions/navigation'
 import { getCompletionFormOptions, listCompletionsForAdmin } from '@/features/completions/queries'
 import { formatDate } from '@/lib/date-formats'
@@ -68,7 +69,14 @@ export default async function AdminCompletionsPage({
                         {completedAt ? <time dateTime={completedAt.toISOString().slice(0, 10)}>{date}</time> : '—'}
                       </span>
                     </Link>
-                    <DeleteCompletionButton completionId={id} levelName={level.name} playerName={player.name} />
+                    <DeleteRecordButton
+                      recordId={id}
+                      recordType="Completion"
+                      label={`Delete ${player.name}'s completion of ${level.name}`}
+                      deleteAction={deleteCompletionAction}
+                    >
+                      <strong>{level.name}</strong> completed by <strong>{player.name}</strong>
+                    </DeleteRecordButton>
                   </li>
                 )
               })}

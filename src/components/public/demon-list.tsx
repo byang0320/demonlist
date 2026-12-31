@@ -76,7 +76,9 @@ export async function AdminDemonList({ searchParams }: { searchParams: RouteSear
       ) : (
         <AdminRankedLevels
           type={type}
-          levels={levels.map(({ id, name, slug, rank, publishedBy }) => ({ id, name, slug, rank, publishedBy }))}
+          levels={levels.map(({ id, name, slug, rank, publishedBy, _count }) => ({
+            id, name, slug, rank, publishedBy, canDelete: _count.completions === 0,
+          }))}
           nameCounts={nameCounts}
         />
       )}
@@ -87,7 +89,7 @@ export async function AdminDemonList({ searchParams }: { searchParams: RouteSear
     <main className="admin-page">
       <div className="admin-page-content">
         <header className="admin-page-header-split">
-          <h1 className="admin-page-title">Manage Levels</h1>
+          <h1 className="admin-page-title" tabIndex={-1}>Manage Levels</h1>
           <Link href="/admin/levels/new" className="admin-create-link">Add Level</Link>
         </header>
         <div className="demonlist-toggle-wrapper">
